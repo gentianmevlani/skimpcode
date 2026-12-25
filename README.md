@@ -10,8 +10,12 @@
 <p align="center">
   <a href="https://github.com/gentianmevlani/skimpcode/releases/latest"><b>Download for Mac</b></a> ·
   <a href="https://skimpcode.com/">skimpcode.com</a> ·
+  <a href="https://skimpcode.com/banzai">Banzai</a> ·
+  <a href="https://skimpcode.com/skim">SKIM1.0</a> ·
+  <a href="https://skimpcode.com/vs/openai-skydive">vs OpenAI Skydive</a> ·
+  <a href="https://skimpcode.com/vs/claude-code">vs Claude Code</a> ·
   <a href="benchmarks/RESULTS.md">Benchmarks</a> ·
-  <a href="#before-you-jump">Questions</a>
+  <a href="https://skimpcode.com/pricing">Pricing</a>
 </p>
 
 <p align="center"><sub>Free workspace · Apple silicon · Signed and notarized by Apple</sub></p>
