@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in SkimpCode for Mac doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out API keys, email addresses, private code and personal details.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - SKIM1.0
+        - Banzai or Kamikaze
+        - Full-stack app builder
+        - Claude Code
+        - Codex
+        - Antigravity
+        - OpenRouter
+        - Ollama
+        - Night Shift
+        - My Business
+        - Plan or payment
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SkimpCode and macOS versions
+      placeholder: SkimpCode 1.0.0, macOS 26.1
+    validations:
+      required: true
