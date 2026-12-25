@@ -1,6 +1,6 @@
 # Terms and Conditions
 
-Last updated December 23, 2026
+Last updated December 25, 2026
 
 ## 1. Agreement
 
@@ -34,13 +34,13 @@ Apart from the paid seat in section 5, SkimpCode doesn't include model usage. It
 
 SkimpCode is free. Agent SKIM1.0 is an optional paid seat that runs Banzai and builds full-stack apps, for personal or commercial work.
 
-- Price and renewal. The seat is US $10 a month, plus any tax. That is founders pricing, for the first 500 seats. If you have one of them, you keep US $10 a month for as long as you stay subscribed. After the first 500, new seats are US $20 a month. If you cancel and come back later, you pay the price at that time. It renews every month, and Stripe charges your card each time, until you cancel.
+- Price and renewal. The seat is US $20 a month, plus any tax. If you cancel and come back later, you pay the price at that time. It renews every month, and Stripe charges your card each time, until you cancel. Where Stripe Managed Payments is active, Stripe acts as the seller of record, collects and remits applicable tax, and sends payment receipts through Link.
 - What you get. Each month includes a number of new full-stack apps and a set amount of Banzai time. The app shows what you have left. What you don't use doesn't carry over. When it's used up, the seat pauses until your next month or until you add a pack. We never charge for extra use. There are also limits on how much you can use at once and over a few hours or days.
-- Packs. A pack adds more apps and time for a one-time US $10, plus any tax. You only get one if you buy it. It's used after your month's own apps and time, carries over to later months, and works only while you have a seat.
-- Cancelling. You can cancel online at any time: in the app, open Settings, then Billing &amp; plan, then Manage billing. Stripe shows when your seat ends before you confirm, and you aren't charged again. Deleting your SkimpCode Cloud account ends the seat at once, along with any packs you have left.
+- Packs. A pack adds more apps and time for a one-time US $10, $20 or $50, plus any tax. Bigger packs include more for each dollar. You only get one if you buy it. It's used after your month's own apps and time, carries over to later months, and works only while you have a seat. While you have pack time left, the limits over a few hours or days don't apply.
+- Cancelling. You can cancel online at any time: in the app, open Settings, then Billing & plan, then Manage billing. Stripe shows when your seat ends before you confirm, and you aren't charged again. Deleting your SkimpCode Cloud account ends the seat at once, along with any packs you have left.
 - No refunds. All payments are final. We don't refund seats, packs, or months or packs you only partly used, unless the law where you live gives you a right to a refund.
 - If a payment fails. The seat pauses until the payment goes through.
-- Price changes. Founders pricing doesn't go up while you stay subscribed. If any other price goes up, we'll tell you before you pay the new price, so you can cancel first.
+- Price changes. If the price goes up, we'll tell you before you pay the new price, so you can cancel first.
 
 ## 6. Agents act on your behalf
 

@@ -28,7 +28,7 @@ This page is a skydive. You start at 13,500 feet, and every sheet you scroll pas
 | **B-01** | 5,800 ft | [Agent SKIM1.0](#agent-skim10) |
 | **M-202** | 5,000 ft | [Switch agents mid-task](#switch-agents-mid-task) |
 | **A-401** | 3,500 ft | [He waits for your nod](#he-waits-for-your-nod) |
-| **A-402** | 3,000 ft | [Kamikaze, up to 16 agents](#kamikaze-up-to-16-agents) |
+| **A-402** | 3,000 ft | [Full team, up to 16 agents](#full-team-up-to-16-agents) |
 | **A-501** | 2,000 ft | [Night Shift](#night-shift) |
 | **A-502** | 900 ft | [Price](#price) |
 | **A-601** | 0 ft | [Download](#download) |
@@ -146,13 +146,13 @@ Claude hits its limit halfway through a fix. Codex takes the next turn in the sa
 
 <br>
 
-## Kamikaze, up to 16 agents
+## Full team, up to 16 agents
 
-<p><img src="art/skim-squad.gif" width="100%" alt="Sheet A-402, 3,000 feet. Sixteen copies of Skim dive toward you in a wedge formation, eyes glowing. Headline: Kamikaze. Up to 16 agents. One job."></p>
+<p><img src="art/skim-squad.gif" width="100%" alt="Sheet A-402, 3,000 feet. Sixteen copies of Skim dive toward you in a wedge formation, eyes glowing. Headline: Full team. Up to 16 agents. One job."></p>
 
-Say one word and Banzai brings the whole squad.
+Ask for the whole team and Banzai brings it.
 
-1. Say "Kamikaze" and what you need.
+1. Say "use the whole team" and what you need.
 2. Banzai splits it into separate parts.
 3. Every agent takes one, with its own cursor.
 4. They all work at once while you keep working.
@@ -175,13 +175,13 @@ Say one word and Banzai brings the whole squad.
 
 ## Price
 
-<p><img src="art/skim-glides.gif" width="100%" alt="Sheet A-502, 900 feet. The sheet has turned white. Skim swings gently under a wide orange parachute. Headline: Start free. The whole crew is $10 a month. Founders pricing, first 500 seats. Then $20."></p>
+<p><img src="art/skim-glides.gif" width="100%" alt="Sheet A-502, 900 feet. The sheet has turned white. Skim swings gently under a wide orange parachute. Headline: Start free. The whole crew is $20 a month. Tax is extra. Cancel any time."></p>
 
 | | Workspace | SKIM1.0 seat |
 | :-- | :-- | :-- |
-| **Price** | **$0** | **$10 a month** for the first 500 seats, kept while subscribed. Then $20 |
+| **Price** | **$0**, with a free account | **$20 a month** |
 | **Agents** | Claude Code, Codex, Antigravity, OpenRouter and Ollama, on your own accounts | Everything in Workspace, plus SKIM1.0 |
-| **Banzai** | Not included | Banzai, every job you teach him, and Kamikaze with up to 16 agents |
+| **Banzai** | Not included | Banzai, every job you teach him, and Full team with up to 16 agents |
 | **Building** | My Business, Night Shift, file fences, two panes and saved functions that answer for 0 tokens | 5 new full-stack apps a month, each from one sentence |
 
 When the month's apps or Banzai time run out, they pause. No overage. Add the seat in the app. Tax is extra.
@@ -215,7 +215,7 @@ It's what we measured. SKIM1.0 passed seven coding tasks on 525,000 tokens. Clau
 <summary><b>Can I get a surprise bill?</b></summary>
 <br>
 
-No. The seat includes 5 new full-stack apps and a set amount of Banzai time each month. When that's used up, it pauses. A one-time $10 pack adds more apps and time, and only if you buy one.
+No. The seat includes 5 new full-stack apps and a set amount of Banzai time each month. When that's used up, it pauses. One-time packs of $10, $20 or $50 add more apps and time, and only if you buy one. Bigger packs give you more for your money.
 </details>
 
 <details>
@@ -254,7 +254,7 @@ No. SkimpCode is independent, and none of them endorse or sponsor it. Their name
 
 <p align="center">
   <a href="https://github.com/gentianmevlani/skimpcode/releases/latest"><b>Download SkimpCode for Mac</b></a><br>
-  <sub>Needs a Mac with Apple silicon. Signed and notarized by Apple. Every release comes with its SHA-256 checksum.</sub>
+  <sub>Needs a Mac with Apple silicon and a free account: Google, GitHub or a code by email. Signed and notarized by Apple. Every release comes with its SHA-256 checksum.</sub>
 </p>
 
 <p align="center"><sub>The banzai jump is a skydiving legend: throw the parachute out first, then go after it. Nobody has credibly shown it was ever done.<br>Do not try a banzai jump. Do try the app.</sub></p>

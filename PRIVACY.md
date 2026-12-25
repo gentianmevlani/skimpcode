@@ -1,28 +1,34 @@
 # Privacy
 
-Last updated December 23, 2026
+Last updated December 25, 2026
 
-SkimpCode runs on your Mac. You only need a SkimpCode account for the paid seat or a public profile, and usage sharing is off unless you turn it on.
+SkimpCode runs on your Mac. You sign in with a free SkimpCode account to use the app, and usage sharing is off unless you turn it on.
 
 ## What stays on your Mac
 
-Your projects, conversations, settings, Autopilot memory and receipts are stored in files on your Mac. API keys you save are encrypted with a key held in your macOS Keychain.
+Your projects, conversations, settings, Autopilot memory and receipts are stored in files on your Mac. API keys you save, and the settings of tool servers you add, are encrypted with a key held in your macOS Keychain.
+
+When Safe Preview changes your files, it keeps the originals in SkimpCode's folder for 30 days, so you can undo it, and then moves them to the Trash.
 
 ## What goes to model providers
 
-When you use a hosted model, such as Claude, Codex, Gemini, OpenRouter or Cerebras, SkimpCode sends that provider your prompt and the context the task needs. That can include code, file names, command output and recent messages. When Agent SKIM1.0 uses a subscription, the provider's own app on your Mac sends the request under your login, and SkimpCode never reads that login. The provider's own privacy policy applies. Free models can have different data terms, so check them before sending private code. Models you run locally, for example with Ollama, don't need this.
+When you use a hosted model, such as Claude, Codex, Gemini, OpenRouter, Cerebras or Fireworks AI, SkimpCode sends that provider your prompt and the context the task needs. That can include code, file names, command output and recent messages. When Agent SKIM1.0 uses a subscription, the provider's own app on your Mac sends the request under your login, and SkimpCode never reads that login. The provider's own privacy policy applies. Free models can have different data terms, so check them before sending private code. Models you run locally, for example with Ollama, don't need this.
 
 ## The paid seat
 
-When you use the Agent SKIM1.0 seat, SkimpCode sends your prompts, the context the task needs and any screenshots through our server, SkimpCode Cloud, to the model provider that answers. The server doesn't store your prompts, screenshots or replies. It keeps your account, your sign-in, how much you used and when, and a reference to your subscription. Stripe takes the payment, and we never receive your full card number.
+When you use the Agent SKIM1.0 seat, SkimpCode sends your prompts, the context the task needs and any screenshots through our server, SkimpCode Cloud, to the model provider that answers: Cerebras or Fireworks AI. The server doesn't store your prompts, screenshots or replies. It keeps your account, your sign-in (your Google or GitHub account number, or your email address if you sign in with a code), how much you used and when, and a reference to your subscription. Stripe takes the payment, and we never receive your full card number. Where Stripe Managed Payments is active, Stripe acts as the seller of record, processes payment and tax details under its own terms, and sends payment receipts through Link. Resend delivers the sign-in codes we email.
 
 ## Screen, camera and microphone
 
 Autopilot uses these only after you grant access in macOS. To act on your screen, it sends screenshots to the model you chose. Hand tracking runs on your Mac. If a live session needs to see you, it sends a single still to that model, and camera images aren't saved. Voice is handled on your Mac or by the voice provider you select.
 
+Hold to talk is off until you turn it on. It records only while you hold the key and doesn't keep the recording. Your Mac turns it into text. If your Mac can't, and you saved an OpenAI or Groq key, the recording goes to that provider, unless you set voice to local.
+
+When you ask Banzai to work in a document you have open, the model gets the names of your open documents and the text of the one he reads. Lines that look like passwords or keys are hidden first.
+
 ## Other connections
 
-The app checks GitHub for updates. Home widgets and apps you connect contact those services directly. Each service sees your IP address, as with any web request.
+The app checks GitHub for updates. Home widgets, the Latest tab, tool servers and apps you connect contact those services directly. The Latest tab loads public lists, such as GitHub's trending projects, Product Hunt and Hacker News. Each service sees your IP address, as with any web request.
 
 ## Website analytics
 
@@ -42,7 +48,7 @@ Publishing a profile is optional. It stores the name, social links and activity 
 
 ## Deleting your data
 
-If you use SkimpCode Cloud, delete your account in Settings, under Billing &amp; plan. That cancels your seat and deletes your sign-in, usage history and public profile. Stripe keeps payment records it is required to keep. To clear your Mac, delete conversations in the app, or remove SkimpCode's data folder from your Mac. Data held by a provider has to be deleted with that provider.
+If you use SkimpCode Cloud, delete your account in Settings, under Billing & plan. That cancels your seat and deletes your sign-in, usage history and public profile. Stripe keeps payment records it is required to keep. To clear your Mac, delete conversations in the app, or remove SkimpCode's data folder from your Mac. Data held by a provider has to be deleted with that provider.
 
 ## Contact
 

@@ -18,7 +18,7 @@ body:
       label: Where?
       options:
         - SKIM1.0
-        - Banzai or Kamikaze
+        - Banzai or Full team
         - Full-stack app builder
         - Claude Code
         - Codex
@@ -35,6 +35,6 @@ body:
     id: version
     attributes:
       label: SkimpCode and macOS versions
-      placeholder: SkimpCode 1.0.0, macOS 26.1
+      placeholder: SkimpCode 1.1.0, macOS 26.1
     validations:
       required: true
