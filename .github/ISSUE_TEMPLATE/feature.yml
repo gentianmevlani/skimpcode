@@ -1,0 +1,20 @@
+name: Idea
+description: Something you wish SkimpCode did
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out API keys, email addresses, private code and personal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you trying to do?
+      description: The real task where you got stuck or slowed down.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would have solved it?
+    validations:
+      required: true
