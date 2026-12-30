@@ -1,0 +1,200 @@
+{
+  "schema": "islx.ability-pack/v1",
+  "packId": "growth-intelligence",
+  "namespace": "@ship-gate/growth-intelligence",
+  "name": "Growth Intelligence Ability Pack",
+  "version": "1.0.0",
+  "category": "growth",
+  "publisher": {
+    "id": "ship-gate",
+    "name": "WholeStack Engineering / ShipGate",
+    "homepage": "https://islx.dev",
+    "signingKeyId": "shipgate-pack-ed25519-v1"
+  },
+  "runtimeCompatibility": {
+    "islxCore": ">=3.0.0 <4.0.0",
+    "node": ">=20.20.2",
+    "surfaces": ["living-desktop", "engine-cli-sdk-mcp", "enterprise-control-plane"]
+  },
+  "dependencies": {
+    "packs": [],
+    "capabilities": [],
+    "npmRuntimeDependencies": "stdlib-only (zero third-party runtime packages)"
+  },
+  "contract": "./contracts/growth-pack.isl",
+  "defaultPermissionMode": "read_only",
+  "requiresApprovalFor": [
+    "publish",
+    "outreach",
+    "production_mutation",
+    "destructive_change"
+  ],
+  "budgetConstraints": {
+    "defaultTokenBudgetPerAbility": 2000,
+    "maxAutonomousTokensPerPipeline": 8000,
+    "maxAutonomousSpendUsd": 0,
+    "deterministicAbilityTokenLimit": 0
+  },
+  "evidenceRequirements": {
+    "receiptSchema": "islx.ability-receipt/v1",
+    "requireEvidenceHash": true,
+    "requireAuthenticatedSignatureForProduction": true,
+    "unsignedSha256IsAuthenticatedProof": false,
+    "maxEvidenceAgeSeconds": 86400
+  },
+  "lifecycle": {
+    "installIsolation": "isolated_pack_directory_no_global_mutation",
+    "supportsUpgrade": true,
+    "supportsRollback": true,
+    "supportsRevocation": true,
+    "failureHandling": "fail_closed_with_receipt"
+  },
+  "abilities": [
+    {
+      "id": "growth.audit",
+      "version": "1.0.0",
+      "title": "Website Discovery & Technical Audit",
+      "islBehavior": "GrowthAudit",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "outbound_public_http_get_head_only",
+      "expectedTokens": 0,
+      "preconditions": ["domain_non_empty", "public_host_ssrf_validated"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation"],
+      "inputs": ["domain", "timeoutMs", "maxLinksToCheck", "htmlSnapshot"],
+      "outputs": ["status", "dns", "redirects", "crawlerAccess", "metadata", "brokenLinks", "findings", "evidenceHash"]
+    },
+    {
+      "id": "growth.search",
+      "version": "1.0.0",
+      "title": "Search Console Opportunity Analysis",
+      "islBehavior": "GrowthSearch",
+      "executionMode": "hybrid",
+      "permissionScope": "read_only",
+      "networkAccess": "none_or_authorized_gsc_read",
+      "expectedTokens": 0,
+      "optionalInferenceStage": "buyer_intent_clustering",
+      "preconditions": ["domain_non_empty"],
+      "postconditions": ["evidence_hash_present", "inference_within_budget"],
+      "invariants": ["no_external_state_mutation", "no_fabricated_gsc_rows"],
+      "inputs": ["domain", "gscRows", "gscCsv", "minImpressions"],
+      "outputs": ["summary", "ctrOpportunities", "strikingDistance", "cannibalization", "intentClusters", "evidenceHash"]
+    },
+    {
+      "id": "growth.claims",
+      "version": "1.0.0",
+      "title": "Evidence-Backed Claims Verification",
+      "islBehavior": "GrowthClaims",
+      "executionMode": "hybrid",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "optionalInferenceStage": "implicit_claim_review",
+      "preconditions": ["domain_non_empty"],
+      "postconditions": ["evidence_hash_present", "prohibited_claims_flagged"],
+      "invariants": ["no_external_state_mutation", "prompt_injection_contained"],
+      "inputs": ["domain", "pages", "claimLedgerPath", "repoRoot", "prohibitedPatterns"],
+      "outputs": ["ledgerValid", "verifiedClaimCount", "violations", "implicitClaimFlags", "promptInjectionWarnings", "evidenceHash"]
+    },
+    {
+      "id": "growth.opportunities",
+      "version": "1.0.0",
+      "title": "Prioritized Growth Opportunities",
+      "islBehavior": "GrowthOpportunities",
+      "executionMode": "hybrid",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "optionalInferenceStage": "positioning_and_copy_proposals",
+      "preconditions": ["domain_non_empty", "upstream_evidence_present"],
+      "postconditions": ["evidence_hash_present", "every_opportunity_cites_evidence_id", "mutating_actions_require_approval"],
+      "invariants": ["no_autonomous_publish_or_outreach", "inference_within_budget"],
+      "inputs": ["domain", "auditResult", "searchResult", "claimsResult"],
+      "outputs": ["opportunities", "topActions", "approvalRequiredActions", "evidenceHash"]
+    },
+    {
+      "id": "growth.report",
+      "version": "1.0.0",
+      "title": "Evidence-Backed Growth Report",
+      "islBehavior": "GrowthReport",
+      "executionMode": "hybrid",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "optionalInferenceStage": "executive_summary_synthesis",
+      "preconditions": ["portfolio_results_array"],
+      "postconditions": ["evidence_hash_present", "receipts_attached"],
+      "invariants": ["no_fabricated_metrics", "no_external_state_mutation"],
+      "inputs": ["portfolioResults", "receipts", "priorSnapshot", "generatedAt"],
+      "outputs": ["jsonReport", "markdown", "diff", "receipts", "evidenceHash"]
+    }
+  ],
+  "reflexes": [
+    {
+      "id": "reflex.ctr_drop",
+      "triggerTopic": "growth.ctr.dropped",
+      "abilities": ["growth.audit", "growth.search", "growth.opportunities"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.competitor_pricing",
+      "triggerTopic": "growth.competitor.pricing_changed",
+      "abilities": ["growth.opportunities", "growth.report"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.ai_citation_competitor",
+      "triggerTopic": "growth.ai.competitor_cited",
+      "abilities": ["growth.claims", "growth.opportunities"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.benchmark_completed",
+      "triggerTopic": "benchmark.completed",
+      "abilities": ["growth.claims", "growth.report"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.release_published",
+      "triggerTopic": "release.published",
+      "abilities": ["growth.audit", "growth.claims"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.onboarding_failed",
+      "triggerTopic": "onboarding.failed",
+      "abilities": ["growth.audit", "growth.opportunities"],
+      "autonomous": false,
+      "requiresApproval": true,
+      "approvalReason": "Onboarding repair proposals require owner review before publishing changes."
+    },
+    {
+      "id": "reflex.deploy_completed",
+      "triggerTopic": "deploy.completed",
+      "abilities": ["growth.audit", "growth.claims"],
+      "autonomous": true,
+      "requiresApproval": false
+    },
+    {
+      "id": "reflex.unsupported_claim",
+      "triggerTopic": "growth.claim.unsupported_detected",
+      "abilities": ["growth.claims", "growth.report"],
+      "autonomous": false,
+      "requiresApproval": true,
+      "approvalReason": "Flagged publication requires owner sign-off or remediation."
+    },
+    {
+      "id": "reflex.weekly_digest",
+      "triggerTopic": "schedule.weekly",
+      "abilities": ["growth.audit", "growth.search", "growth.claims", "growth.opportunities", "growth.report"],
+      "autonomous": true,
+      "requiresApproval": false
+    }
+  ]
+}

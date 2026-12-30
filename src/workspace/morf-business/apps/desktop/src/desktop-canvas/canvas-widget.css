@@ -1,0 +1,139 @@
+/* A pane of liquid glass on the wallpaper: the material and the ink are the desktop's own (mac-desktop.css). */
+.canvas-widget {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 14px;
+  border-radius: var(--macd-radius);
+  background: var(--macd-glass);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  color: var(--fg);
+  /* The kit's frame and text read these; the card supplies them so the kit adds no second card. */
+  --w-card: transparent;
+  --w-line: transparent;
+  --w-pad: 0px;
+  --w-radius: 0px;
+  --w-ink: var(--fg);
+  --w-muted: var(--fg-2);
+  --w-gap: 0.5rem;
+  --w-text: 13px;
+  --w-text-sm: 11.5px;
+  --w-text-figure: 28px;
+  transition: opacity 180ms ease;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Lifted while it moves: it passes over the others and settles on a free spot. */
+.canvas-widget[data-dragging] { z-index: 5; cursor: grabbing; transition: none; box-shadow: var(--macd-edge), 0 40px 80px -24px rgba(60, 30, 90, 0.55); }
+/* A card being dragged on another monitor, drawn where it reaches this one: it is the other window's to move, so it
+   never takes the pointer (nor makes this window catch the mouse). */
+.canvas-widget[data-carried] { pointer-events: none; }
+
+.canvas-widget__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.canvas-widget__body > section { flex: 1 1 auto; }
+
+/* A card with more inside than its height shows a soft fade at the foot until it is scrolled to the end, so cut-off
+   content reads as "more below" and not as a mistake. The fade length animates from the scroll position; with
+   nothing to scroll the timeline is inactive and --cw-fade stays 0, so a card that fits has no fade. */
+@property --cw-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes cw-fade-out { from { --cw-fade: 36px; } to { --cw-fade: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .canvas-widget__body {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cw-fade)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cw-fade)), transparent);
+    animation: cw-fade-out linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - 36px) 100%;
+  }
+}
+
+.canvas-widget__empty { font-size: calc(15px * var(--text-scale, 1)); color: var(--fg-2); }
+.canvas-widget__source { margin: 0; font-size: calc(11.5px * var(--text-scale, 1)); color: var(--fg-3); }
+
+.canvas-widget__grip,
+.canvas-widget__remove {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control, 999px);
+  background: var(--fill-3);
+  color: var(--fg-2);
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 140ms ease, transform 120ms ease-out;
+}
+.canvas-widget__grip { right: 40px; cursor: grab; }
+/* The button is the 28pt hit target; the badge inside is what shows. Above the grips and edges, so nothing takes its click. */
+.canvas-widget__remove { z-index: 6; top: 7px; right: 11px; width: 28px; height: 28px; background: transparent; cursor: default; }
+.canvas-widget__remove-badge { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fill-3); transition: background-color 120ms ease, transform 120ms ease-out; }
+.canvas-widget__remove:hover { background: transparent; color: var(--fg); }
+.canvas-widget__remove:hover .canvas-widget__remove-badge { background: var(--fill-4); transform: scale(1.08); }
+.canvas-widget__remove:focus-visible { outline: none; }
+.canvas-widget__remove:focus-visible .canvas-widget__remove-badge { outline: 2px solid var(--accent, #007aff); outline-offset: 2px; }
+.canvas-widget__grip:active,
+.canvas-widget__remove:active { transform: scale(0.94); }
+
+.canvas-widget:hover .canvas-widget__grip,
+.canvas-widget:hover .canvas-widget__remove,
+.canvas-widget:hover .canvas-widget__resize,
+.canvas-widget:focus-within .canvas-widget__grip,
+.canvas-widget:focus-within .canvas-widget__remove,
+.canvas-widget:focus-within .canvas-widget__resize,
+.canvas-widget[data-dragging] .canvas-widget__grip,
+.canvas-widget[data-dragging] .canvas-widget__resize { opacity: 1; }
+
+.canvas-widget__resize {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 10px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 140ms ease;
+  background: linear-gradient(135deg, transparent 50%, var(--fg-3) 50%, var(--fg-3) 58%, transparent 58%, transparent 72%, var(--fg-3) 72%, var(--fg-3) 80%, transparent 80%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-widget,
+  .canvas-widget__grip,
+  .canvas-widget__remove,
+  .canvas-widget__resize { transition: none; }
+}
+
+/* Cards for what the owner told Morf. Long text wraps and clamps; it never pushes the card past its size. */
+.fact-card { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.fact-card__title { margin: 0; font-size: calc(13px * var(--text-scale, 1)); font-weight: 500; color: var(--fg-2); }
+/* The owner's logo, read off their website (lib/business-brand.ts): as drawn, never stretched or cropped. */
+.fact-card__logo { display: block; flex: none; align-self: flex-start; max-width: min(100%, 160px); max-height: 44px; margin: 2px 0 4px; object-fit: contain; object-position: left center; }
+.fact-card__figure,
+.fact-card__detail { margin: 0; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.fact-card__figure { font-size: calc(28px * var(--text-scale, 1)); line-height: 1.15; -webkit-line-clamp: 2; }
+.fact-card__detail { font-size: calc(13px * var(--text-scale, 1)); color: var(--fg-2); -webkit-line-clamp: 2; }
+
+/* A card just placed is highlighted for a moment, then settles. Reduced motion: the outline stays, nothing animates. */
+.canvas-widget[data-fresh] { outline: 2px solid var(--accent, var(--fg-2)); outline-offset: 2px; animation: canvas-widget-fresh 2.4s ease-out forwards; }
+@keyframes canvas-widget-fresh {
+  0%, 70% { outline-color: var(--accent, var(--fg-2)); }
+  100% { outline-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-widget[data-fresh] { animation: none; }
+}
+
+/* Pin (Morf's workspace): beside the remove badge in Edit Widgets; a pinned card keeps no remove badge. */
+.canvas-widget__pin { position: absolute; top: -10px; left: 22px; z-index: 6; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--plate-solid) 88%, transparent); box-shadow: 0 1px 4px color-mix(in srgb, var(--fg) 25%, transparent); color: var(--fg-2); cursor: pointer; }
+.canvas-widget__pin[aria-pressed='true'] { color: var(--accent); }
+.canvas-widget__pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

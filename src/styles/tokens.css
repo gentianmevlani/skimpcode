@@ -1,0 +1,353 @@
+/* Design tokens: Antigravity's Google Sans Flex + Google Sans Code typography on Jargonaut's Obsidian + Ember system. */
+/* Google Sans Flex & Google Sans Code (variable, bundled locally in src/styles/fonts for strict font-src 'self' CSP). */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: oblique 0deg 10deg;
+  font-weight: 100 1000;
+  font-stretch: 92% 100%;
+  font-display: swap;
+  src: url('./fonts/google-sans-flex-latin-oblique.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: oblique 0deg 10deg;
+  font-weight: 100 1000;
+  font-stretch: 92% 100%;
+  font-display: swap;
+  src: url('./fonts/google-sans-flex-latin-ext-oblique.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./fonts/google-sans-code-latin-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./fonts/google-sans-code-latin-ext-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  font-style: italic;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./fonts/google-sans-code-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/geist-latin-wght-normal.woff2') format('woff2-variations'), url('./fonts/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations'), url('./fonts/geist-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+
+
+
+
+
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations'), url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/geist-mono-latin-ext-wght-normal.woff2') format('woff2-variations'), url('./fonts/geist-mono-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* The Blueprint theme's lettering, the same face as the website. */
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 400; font-display: swap; src: url('./fonts/barlow-semi-condensed-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 500 700; font-display: swap; src: url('./fonts/barlow-semi-condensed-latin-500.woff2') format('woff2'); }
+
+/* DM Sans stays available as an alternative interface face in Settings → Appearance. */
+
+
+:root {
+  /* Status signals: the only hues in the chrome, and only where they mean something. */
+  --signal-red: #dc2626;
+  --signal-green: #16a34a;
+  --signal-amber: #b45309;
+  --danger: var(--signal-red);
+  color-scheme: light;
+
+  /*
+   * Channel tokens. src/settings writes these (and the font/size/radius/motion tokens below)
+   * as inline styles on <html> before first paint; these values are the defaults
+   * (Paper & Ink theme, light). Everything else derives from them. See src/settings/README.md.
+   */
+  --stage: #f5f5f4;
+  --stage-rgb: 245, 245, 244;
+  --plate-rgb: 255, 255, 255;
+  --ink-rgb: 20, 20, 21;
+  --hi-rgb: 0, 0, 0;
+  --void-rgb: 255, 255, 255;
+  --shade-rgb: 0, 0, 0;
+  --document-paper: #fff;
+  --window-light-rgb: 255, 255, 255;
+  --accent: #141415;
+  --accent-rgb: 20, 20, 21;
+  --on-accent: #f5f5f4;
+  /* The rail: title bar, sidebar, dock and toasts keep the theme's dark palette on the paper canvas. */
+  --rail-stage: #121213;
+  --rail-stage-rgb: 18, 18, 19;
+  --rail-plate-rgb: 30, 30, 32;
+  --rail-ink-rgb: 233, 233, 230;
+  --rail-accent: #ffffff;
+  --rail-accent-rgb: 255, 255, 255;
+  --rail-on-accent: #121213;
+  /* Hand-drawn ink (Settings → Hand tracking & camera → Draw). Chromatic, theme-independent. */
+  --hand-ink-red: var(--signal-red);
+  --hand-ink-blue: #0a84ff;
+  --hand-ink-green: #30d158;
+  --hand-ink-yellow: #ffd60a;
+
+  --bone: rgb(var(--ink-rgb));
+  --white: #000000;
+
+  --fg: rgb(var(--ink-rgb));
+  --fg-2: rgba(var(--ink-rgb), 0.7);
+  --fg-3: rgba(var(--ink-rgb), 0.52);
+  --fg-4: rgba(var(--ink-rgb), 0.32);
+
+  /* Hairlines and fills are the ink at low alpha, so they stay warm on paper and cool at night. */
+  --line: rgba(var(--ink-rgb), 0.1);
+  --line-soft: rgba(var(--ink-rgb), 0.065);
+  --line-strong: rgba(var(--ink-rgb), 0.16);
+  --line-bright: rgba(var(--ink-rgb), 0.4);
+
+  --fill-1: rgba(var(--ink-rgb), 0.03);
+  --fill-2: rgba(var(--ink-rgb), 0.05);
+  --fill-3: rgba(var(--ink-rgb), 0.075);
+  --fill-4: rgba(var(--ink-rgb), 0.11);
+
+  /* Accent tints: the active tab, selection, the secondary button, focus rings. Grey, by default. */
+  --tint: rgba(var(--accent-rgb), 0.08);
+  --tint-strong: rgba(var(--accent-rgb), 0.14);
+  --ring: rgba(var(--accent-rgb), 0.26);
+  --accent-ink: color-mix(in srgb, var(--accent) 85%, var(--fg));
+
+  /* The primary action: ink on paper by day, paper on ink by night. */
+  --primary: rgb(var(--ink-rgb));
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, var(--stage));
+  --on-primary: var(--stage);
+
+  /* Verdict weights, no hue: allow recedes, ask is mid grey, deny is full ink (plus the hatch). */
+  --ok: var(--fg-2);
+  --ok-bg: var(--fill-1);
+  --warn: var(--fg);
+  --warn-bg: var(--fill-3);
+  --bad: var(--fg);
+  --bad-bg: var(--fill-4);
+  --info: var(--fg-2);
+  --info-bg: var(--fill-2);
+  --mark: var(--accent);
+  --mark-bg: var(--tint);
+
+  /* Surfaces: cards and panels are paper-white plates; wells are recessed. */
+  --plate: rgba(var(--plate-rgb), 0.96);
+  --plate-solid: rgb(var(--plate-rgb));
+  --well: rgba(var(--ink-rgb), 0.045);
+
+  /* Monochrome liquid glass (owner, 2026-11-02): menus, dialogs, toasts and floating layers. A deep blur that drains
+     colour from what is behind, a specular top edge and one hairline; prefers-reduced-transparency turns it solid below. */
+  --glass: rgba(var(--plate-rgb), 0.66);
+  --glass-strong: rgba(var(--plate-rgb), 0.8);
+  --glass-blur: blur(40px) saturate(0%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(var(--ink-rgb), 0.08);
+
+  /* Depth: long, soft and low-alpha; never a hard dark drop. */
+  --card-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.04), 0 4px 14px rgba(var(--shade-rgb), 0.03);
+  --lift-shadow: 0 2px 4px rgba(var(--shade-rgb), 0.04), 0 10px 22px rgba(var(--shade-rgb), 0.07);
+  --float-shadow: 0 8px 12px rgba(var(--shade-rgb), 0.03), 0 22px 72px rgba(var(--shade-rgb), 0.12);
+  --primary-shadow: 0 6px 16px -6px rgba(var(--ink-rgb), 0.45);
+
+  --hatch: repeating-linear-gradient(135deg, rgba(var(--ink-rgb), 0.08) 0 1px, transparent 1px 6px);
+  --stipple: radial-gradient(rgba(var(--ink-rgb), 0.1) 0.8px, transparent 1.2px) 0 0 / 6px 6px;
+
+  --font-size: 13px;
+  --text-scale: 1;
+  --app-text-scale: 1;
+  --line-height: 1.5;
+  --density: 1;
+  --radius-scale: 1;
+
+  /* Two shape families. Controls (buttons, inputs, tabs, chips, selects) are pills: --r-control.
+     Containers are soft squircles: xs tags and kbd, sm rows and menu items, md wells and small
+     cards, lg cards and panels, xl floating sheets. Nested corners subtract the padding. */
+  --r-control: 999px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-serif: ui-serif, 'New York', Charter, Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --scrollbar-thumb: rgba(var(--ink-rgb), 0.46);
+  --scrollbar-track: transparent;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  /* A lightly damped spring (about 4% overshoot) for anything that slides between positions. */
+  --spring: linear(
+    0, 0.0096 1%, 0.0384 2.1%, 0.1526 4.4%, 0.3305 7%, 0.6082 11.1%, 0.7894 14.6%, 0.9056 18.2%, 0.9786 22.1%,
+    1.0217 26.4%, 1.0388 30.3%, 1.0422 34.3%, 1.0362 39.2%, 1.0161 49.6%, 1.0035 60.4%, 0.9994 72.6%, 1
+  );
+  --spring-dur: 520ms;
+  --fast: 140ms;
+  --base: 220ms;
+
+  --topbar-h: 52px;
+  --sidebar-w: 268px;
+  --gutter: 32px;
+
+  /* Spacing, type steps and fixed sizes (first used by Slabworks, packages/slabworks). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-s: 14px;
+  --text-m: 16px;
+  --text-l: 20px;
+  --text-xl: 28px;
+  --target: 44px;
+  --slab-min: 220px;
+  --form-max: 420px;
+  --card-ratio: 63 / 88;
+
+  /* The intro is the lyric film's board: black in every theme. */
+  --film-black: #050505;
+  --film-ink: #fafafa;
+  --film-seam: #2a2a2a;
+  --film-ink-rgb: 250, 250, 250;
+  --film-black-rgb: 5, 5, 5;
+}
+
+/* Night: the same system; src/settings sets data-mode from Appearance → Mode. */
+html[data-mode='dark'] {
+  --signal-red: #e5484d;
+  --signal-green: #4cc38a;
+  --signal-amber: #f5a524;
+  --tint: rgba(var(--accent-rgb), 0.1);
+  --tint-strong: rgba(var(--accent-rgb), 0.16);
+  --ring: rgba(var(--accent-rgb), 0.3);
+  --accent-ink: color-mix(in srgb, var(--accent) 85%, var(--fg));
+  /* Hairlines on obsidian are light, not ink: ink-at-alpha reads muddy on near-black. */
+  --line: rgba(var(--hi-rgb), 0.075);
+  --line-soft: rgba(255, 255, 255, 0.05);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --line-bright: rgba(255, 255, 255, 0.34);
+  --fill-1: rgba(255, 255, 255, 0.025);
+  --fill-2: rgba(255, 255, 255, 0.045);
+  --fill-3: rgba(255, 255, 255, 0.07);
+  --fill-4: rgba(255, 255, 255, 0.1);
+  --fg-2: rgba(var(--ink-rgb), 0.68);
+  --fg-3: rgba(var(--ink-rgb), 0.5);
+  --fg-4: rgba(var(--ink-rgb), 0.32);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  /* One quiet edge for surfaces; floating menus get a soft shadow rather than stacked bezels. */
+  --card-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px rgba(var(--shade-rgb), 0.2);
+  --lift-shadow: 0 4px 16px -4px rgba(var(--shade-rgb), 0.35);
+  --float-shadow: 0 12px 32px -8px rgba(var(--shade-rgb), 0.55), 0 2px 8px rgba(var(--shade-rgb), 0.22);
+  --primary-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.25);
+  --hatch: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 6px);
+  --stipple: radial-gradient(rgba(255, 255, 255, 0.09) 0.8px, transparent 1.2px) 0 0 / 6px 6px;
+}
+
+/* Until the page is drawn, the window's own colour shows, which is the theme's; a dark one would flash in a light theme. */
+html[data-mode='dark']:has(> body > #root:empty) { color-scheme: normal; }
+
+/* Obsidian night channels (Morf writes these from Settings; Jargonaut ships the dark default). */
+html[data-mode='dark'] {
+  color-scheme: dark;
+  --stage: #0b0b0c;
+  --stage-rgb: 11, 11, 12;
+  --plate-rgb: 22, 22, 24;
+  --ink-rgb: 233, 233, 230;
+  --hi-rgb: 255, 255, 255;
+  --void-rgb: 0, 0, 0;
+  --shade-rgb: 0, 0, 0;
+  --accent: #f2f2ef;
+  --accent-rgb: 242, 242, 239;
+  --on-accent: #0b0b0c;
+  --white: #ffffff;
+  --primary: #f2f2ef;
+  --primary-hover: color-mix(in srgb, #f2f2ef 84%, #0b0b0c);
+  --on-primary: #0b0b0c;
+  --plate: rgba(var(--plate-rgb), 0.92);
+  --well: rgba(0, 0, 0, 0.28);
+  --glass: rgba(var(--plate-rgb), 0.7);
+}
+
+/* Monochrome with a hint of red (owner, 2026-12-02): black stage, white ink, grays. White marks the primary
+   action and the leading data series; the logo's red (--signal) only marks where you are. Verdicts read by
+   shape + word. The --orange* names stay so every component keeps working; they now hold white. */
+html[data-mode='dark'] {
+  --stage: #050505;
+  --stage-rgb: 5, 5, 5;
+  --plate-rgb: 17, 17, 17;
+  --ink-rgb: 245, 245, 242;
+  --orange: #f5f5f2;
+  --orange-rgb: 245, 245, 242;
+  --orange-deep: #a3a3a0;
+  /* The one hue: the red of the SkimpCode logo's X, for small marks only (current place, pressed tool). */
+  --signal: #db0207;
+  --signal-rgb: 219, 2, 7;
+  --accent: var(--orange);
+  --accent-rgb: var(--orange-rgb);
+  --on-accent: #0a0a0a;
+  --primary: var(--orange);
+  --primary-hover: #ffffff;
+  --on-primary: #0a0a0a;
+  --primary-shadow: 0 0 0 1px rgba(var(--orange-rgb), 0.35), 0 6px 22px -8px rgba(0, 0, 0, 0.9);
+  --ring: rgba(var(--orange-rgb), 0.35);
+  --tint: rgba(var(--orange-rgb), 0.1);
+  --tint-strong: rgba(var(--orange-rgb), 0.2);
+  --plate: linear-gradient(180deg, rgba(24, 24, 24, 0.96), rgba(14, 14, 14, 0.96));
+  --well: rgba(0, 0, 0, 0.55);
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 28px -16px rgba(0, 0, 0, 0.9);
+  --chart-1: var(--orange);
+  --chart-2: rgba(245, 245, 242, 0.62);
+  --chart-3: rgba(245, 245, 242, 0.32);
+  --chart-4: rgba(var(--orange-rgb), 0.45);
+  --chart-5: rgba(245, 245, 242, 0.14);
+  --scrollbar-thumb: rgba(var(--ink-rgb), 0.42);
+}

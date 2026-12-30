@@ -1,0 +1,324 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Home's one Customize panel: docked right, Home stays live beside it. */
+.morf-home .home-customize {
+  /* The liquid-glass sidebar (owner, 2026-11-18, after the "Liquid Glass Expandable Sidebar" reference): clear glass with a
+     bright edge and a lit top face, rows of icons with a light that slides to the open one, folding to a rail of icons. */
+  --hc-edge: rgba(255, 255, 255, .9);
+  --hc-row: 44px;
+  position: absolute;
+  z-index: 90;
+  top: 12px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100% - 32px));
+  padding: 12px;
+  border-radius: calc(26px * var(--radius-scale, 1));
+  color: var(--fg);
+  outline: none;
+  isolation: isolate;
+  transition: width 500ms cubic-bezier(.65, 0, .35, 1), padding 500ms cubic-bezier(.65, 0, .35, 1), border-radius 500ms ease;
+  animation: home-customize-in 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.morf-home .home-customize[data-expanded='false'] { width: 68px; padding-inline: 8px; border-radius: calc(32px * var(--radius-scale, 1)); bottom: auto; }
+/* Keep the toolbar's height so opening the panel doesn't move the scrolled board. */
+.morf-home .home-shell.is-customizing > .home-toolbar { visibility: hidden; }
+.morf-home .home-customize__head .home-customize__done {
+  flex: none;
+  padding-inline: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: transparent;
+  font-weight: 600;
+}
+.morf-home .home-customize__head .home-customize__done:hover { background: var(--primary-hover); }
+.morf-home .home-customize__head .home-customize__done:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.morf-home .home-customize__surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--hc-edge) 7%, transparent), transparent 44%),
+    color-mix(in srgb, var(--plate-solid) 66%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 0 0 .75px color-mix(in srgb, var(--hc-edge) 42%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--hc-edge) 80%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--hc-edge) 50%, transparent),
+    inset 0 7px 10px -7px color-mix(in srgb, var(--hc-edge) 28%, transparent),
+    inset 0 -7px 10px -7px rgba(var(--shade-rgb), 0.1),
+    0 30px 80px -24px rgba(var(--shade-rgb, 0, 0, 0), .55);
+}
+@media (prefers-reduced-transparency: reduce) { .morf-home .home-customize__surface { background: var(--plate-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+.morf-home .home-customize__head { display: flex; align-items: center; gap: 9px; padding: 0 0 12px; }
+.morf-home .home-customize[data-expanded='false'] .home-customize__head { flex-direction: column; gap: 4px; }
+.morf-home .home-customize__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: calc(11px * var(--radius-scale, 1));
+  background: color-mix(in srgb, var(--accent) 15%, var(--plate-solid));
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--hc-edge) 60%, transparent);
+}
+.morf-home .home-customize__mark svg, .morf-home .home-customize__fold svg, .morf-home .home-customize__tabs svg { width: 17px; height: 17px; stroke-width: 1.8; flex: none; }
+.morf-home .home-customize__title { min-width: 0; margin-right: auto; }
+.morf-home .home-customize__head h2 { margin: 0; font-size: calc(14px * var(--text-scale, 1)); font-weight: 700; letter-spacing: -0.01em; }
+.morf-home .home-customize__title small { display: block; margin-top: 2px; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.morf-home .home-customize__fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: calc(12px * var(--radius-scale, 1));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.morf-home .home-customize__fold:hover { background: color-mix(in srgb, var(--plate-solid) 30%, transparent); }
+
+/* The tabs as the sidebar's rows; one light slides to the open one. */
+.morf-home .home-customize__tabs { position: relative; display: flex; flex-direction: column; gap: 0; margin: 0 0 6px; padding: 0 0 8px; border-bottom: 1px solid var(--line-soft); }
+.morf-home .home-customize__light {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hc-row);
+  border-radius: calc(17px * var(--radius-scale, 1));
+  pointer-events: none;
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 15%, var(--plate-solid)) 68%, transparent);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--hc-edge) 60%, transparent), inset 0 -1px 1px color-mix(in srgb, var(--line) 60%, transparent);
+  transform: translateY(calc(var(--hc-at, 0) * var(--hc-row)));
+  transition: transform 400ms cubic-bezier(.22, 1, .36, 1);
+}
+.morf-home .home-customize__tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--hc-row);
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(15px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--fg-2, var(--fg));
+  font: 560 calc(13px * var(--text-scale, 1)) var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.morf-home .home-customize__tabs button:hover { color: var(--fg); }
+.morf-home .home-customize__tabs button[aria-selected='true'] { color: var(--fg); font-weight: 700; }
+.morf-home .home-customize__tabs button[aria-selected='true']::after { content: ''; flex: 0 0 4px; height: 4px; margin-left: auto; border-radius: 50%; background: currentColor; }
+.morf-home .home-customize[data-expanded='false'] .home-customize__tabs { border-bottom: 0; padding: 0; }
+.morf-home .home-customize[data-expanded='false'] .home-customize__tabs button { justify-content: center; padding: 0; }
+.morf-home .home-customize[data-expanded='false'] .home-customize__tabs button::after { position: absolute; right: 5px; }
+.morf-home .home-customize[data-expanded='false'] .home-customize__tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .morf-home .home-customize, .morf-home .home-customize__light { transition: none; } }
+
+.morf-home .home-customize__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 20px;
+  overscroll-behavior: contain;
+}
+
+.morf-home .home-customize__section { padding: 16px 0; border-top: 1px solid var(--line-soft); }
+.morf-home .home-customize__section:first-child { border-top: 0; }
+
+.morf-home .home-customize__section h3 {
+  margin: 0 0 12px;
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.morf-home .home-customize__section h3::first-letter { text-transform: uppercase; }
+
+.morf-home .home-customize__hint { margin: -4px 0 12px; color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.45; }
+
+/* the theme samples, two to a row */
+.morf-home .home-customize .home-theme-menu__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.morf-home .home-customize__choices { display: grid; gap: 6px; }
+
+.morf-home .home-customize__choices button, .morf-home .home-customize__add button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 12px;
+  border: 0;
+  border-radius: var(--r-md, calc(14px * var(--radius-scale, 1)));
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast, 120ms), box-shadow var(--fast, 120ms);
+}
+
+.morf-home .home-customize__choices button:hover, .morf-home .home-customize__add button:hover { background: var(--fill-2); }
+.morf-home .home-customize__choices button[aria-checked='true'] { box-shadow: inset 0 0 0 1.5px var(--fg-2); background: var(--fill-2); }
+.morf-home .home-customize__choices b, .morf-home .home-customize__add strong { font-size: calc(13px * var(--text-scale, 1)); font-weight: 500; }
+.morf-home .home-customize__choices span, .morf-home .home-customize__add span { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+
+.morf-home .home-customize__swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.morf-home .home-customize__swatches button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: var(--r-md, calc(14px * var(--radius-scale, 1)));
+  background: transparent;
+  color: var(--fg-2);
+  font: 500 calc(11.5px * var(--text-scale, 1)) var(--font-sans);
+  cursor: pointer;
+}
+
+.morf-home .home-customize__swatches button:hover { background: var(--fill-1); color: var(--fg); }
+.morf-home .home-customize__swatches button[aria-checked='true'] { background: var(--fill-2); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg-2); }
+.morf-home .home-customize__swatches .home-bg-menu__swatch { width: 100%; height: 40px; border-radius: var(--r-sm); }
+
+/* Text colour: round swatches, the theme's own ink first (half paper, half ink) and any colour last. */
+.morf-home .home-ink { display: flex; flex-wrap: wrap; gap: 6px; }
+.morf-home .home-ink__swatch {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  transition: transform var(--fast, 120ms), box-shadow var(--fast, 120ms);
+}
+.morf-home .home-ink__swatch:hover { transform: scale(1.08); }
+.morf-home .home-ink__swatch.is-theme { background: linear-gradient(135deg, var(--plate-solid) 50%, var(--fg) 50%); }
+.morf-home .home-ink__swatch.is-custom { background: var(--swatch, conic-gradient(var(--signal-red), var(--signal-amber), #22c55e, #06b6d4, #3b82f6, #a855f7, var(--signal-red))); }
+.morf-home .home-ink__swatch.is-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.morf-home .home-ink__swatch:is([aria-checked='true'], .is-on) { box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 2px var(--plate-solid), 0 0 0 4px var(--fg-2); }
+.morf-home .home-ink__swatch:focus-visible, .morf-home .home-ink__swatch:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+.morf-home .home-customize__add { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.morf-home .home-customize__add button { grid-template-columns: 1fr auto; column-gap: 8px; }
+.morf-home .home-customize__add span { grid-column: 1; }
+.morf-home .home-customize__add i { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-size: calc(18px * var(--text-scale, 1)); color: var(--fg-3); }
+
+.morf-home .home-customize .hero-set { position: static; width: auto; max-height: none; padding: 0; box-shadow: none; background: none; border: 0; animation: none; }
+.morf-home .home-customize .home-card-style { display: grid; gap: 8px; }
+
+/* Home makes room for the panel instead of hiding under it */
+.morf-home .home-shell.is-customizing .home { padding-right: 412px; transition: padding-right 240ms var(--ease-out, ease); }
+.morf-home .home-customize[data-expanded='false'] ~ .home { padding-right: 100px; }
+@media (max-width: 760px) {
+  .morf-home .home-shell.is-customizing .home { padding-right: var(--gutter); }
+}
+
+@keyframes home-customize-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .home-customize, .morf-home .home-shell.is-customizing .home { animation: none; transition: none; }
+}
+.morf-home .home-customize__search {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--fill-1);
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.morf-home .home-customize__search:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Edit Widgets › Text size: a small A, the slider, a large A, and the size it is at. */
+.morf-home .home-customize__text-size { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.morf-home .home-customize__text-size input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.morf-home .home-customize__text-size output { min-width: 4ch; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; text-align: right; }
+.morf-home .home-customize__text-step { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: calc(8px * var(--radius-scale, 1)); background: var(--fill-2); color: var(--fg); font-weight: 600; line-height: 1; cursor: pointer; }
+.morf-home .home-customize__text-step:hover:not(:disabled) { background: var(--fill-3); }
+.morf-home .home-customize__text-step:disabled { opacity: 0.4; cursor: default; }
+.morf-home .home-customize__text-step:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Add widgets, by category: a row per category that folds. The chevron turns; the count says how many are left to add. */
+.morf-home .home-customize__cats { display: grid; gap: 4px; }
+.morf-home .home-customize__cat { border-radius: var(--r-md, calc(14px * var(--radius-scale, 1))); }
+.morf-home .home-customize__cat[data-open] { background: var(--fill-1); }
+.morf-home .home-customize__cat-head { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: inherit; background: none; color: var(--fg); font: inherit; text-align: left; cursor: default; }
+.morf-home .home-customize__cat-head:hover:not(:disabled) { background: var(--fill-2); }
+.morf-home .home-customize__cat-head b { font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; }
+.morf-home .home-customize__cat-head small { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--fill-3); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; text-align: center; }
+.morf-home .home-customize__cat-chevron { width: 7px; height: 7px; margin-left: 3px; border-right: 1.5px solid var(--fg-3); border-bottom: 1.5px solid var(--fg-3); transform: rotate(-45deg); transition: transform 180ms var(--ease-out, ease); }
+.morf-home .home-customize__cat[data-open] .home-customize__cat-chevron { transform: rotate(45deg); }
+.morf-home .home-customize__cat .home-customize__add { padding: 0 4px 6px; }
+@media (prefers-reduced-motion: reduce) { .morf-home .home-customize__cat-chevron { transition: none; } }
+
+.morf-home .home-customize__modes { display: flex; width: 100%; }
+.morf-home .home-customize__modes button { flex: 1; }
+
+/* Adjust glass, inline: the same controls that used to float over the desktop, now under the Style they change. */
+.morf-home .home-customize .gw-material { position: static; width: auto; max-height: none; padding: 0; overflow: visible; border-radius: 0; background: none; box-shadow: none; color: var(--fg); font: inherit; }
+.morf-home .home-customize .gw-material-sample { height: 64px; margin-bottom: 12px; color: var(--fg); background: linear-gradient(135deg, #b9e3ea, #b79be0 55%, #f0b78f); position: relative; overflow: hidden; }
+.morf-home .home-customize .gw-material-sample::before { content: ''; position: absolute; inset: 8px; border-radius: calc(9px * var(--radius-scale, 1)); background: color-mix(in srgb, var(--gw-tint) calc(var(--gw-opacity) * 100%), transparent); -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur)); box-shadow: inset 0 1px 0 color-mix(in srgb, white calc(var(--gw-edge) * 100%), transparent); }
+.morf-home .home-customize .gw-material-sample > * { position: relative; }
+.morf-home .home-customize .gw-material > .gw-note { margin: 0 0 12px; background: var(--fill-2); color: var(--fg); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize .gw-range output, .morf-home .home-customize .gw-tint { color: var(--fg-2); }
+.morf-home .home-customize .gw-range, .morf-home .home-customize .gw-tint { font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize .gw-material .gw-reset { margin-top: 14px; border-color: var(--line-strong); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize .gw-material .gw-reset:disabled { opacity: 0.45; }
+.morf-home .home-customize .gw-material .gw-presets button { border-color: var(--line-strong); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize .gw-material .gw-presets button:hover, .morf-home .home-customize .gw-material .gw-reset:hover:not(:disabled) { background: var(--fill-2); }
+
+/* Made by Morf: the cards he made for this business, newest first, each to put back or forget. */
+.morf-home .home-customize__made { display: grid; gap: 4px; margin: 0; padding: 0 4px 6px; list-style: none; }
+.morf-home .home-customize__made li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm, calc(10px * var(--radius-scale, 1))); }
+.morf-home .home-customize__made li:hover { background: var(--fill-2); }
+.morf-home .home-customize__made li > span { display: grid; min-width: 0; }
+.morf-home .home-customize__made strong { overflow: hidden; font-size: calc(13px * var(--text-scale, 1)); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.morf-home .home-customize__made small { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize__made em { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); font-style: normal; }
+.morf-home .home-customize__made button { padding: 4px 10px; border: 0; border-radius: 999px; background: var(--fill-3); color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1)); font-weight: 600; cursor: default; }
+.morf-home .home-customize__made .home-customize__made-forget { background: none; color: var(--fg-3); font-weight: 500; }
+.morf-home .home-customize__made button:hover { background: var(--fill-2); color: var(--fg); }
+.morf-home .home-customize__made button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-home .home-customize__made .home-customize__hint { grid-template-columns: 1fr; }
+
+/* Customize's groups (owner, 2026-11-15): the one Clock with every clock it can be, Add a website and Add a custom widget. */
+.morf-home .home-customize__cat-body { padding: 0 4px 6px; }
+.morf-home .home-customize__cat-body > .home-customize__add, .morf-home .home-customize__cat-body > .home-customize__made, .morf-home .home-customize__custom .home-customize__add { padding: 0; }
+.morf-home .home-customize__plus-mark { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 999px; background: var(--fill-3); color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; line-height: 1; }
+.morf-home .home-customize__plus-mark::before { content: '+'; }
+.morf-home .home-customize__clock { display: grid; gap: 10px; margin: 0 0 6px; padding: 10px 12px 12px; border-radius: var(--r-sm, calc(10px * var(--radius-scale, 1))); background: var(--fill-1); }
+.morf-home .home-customize__clock-head { display: grid; gap: 2px; }
+.morf-home .home-customize__clock-head strong { font-size: calc(13px * var(--text-scale, 1)); font-weight: 500; }
+.morf-home .home-customize__clock-head span { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.morf-home .home-customize__clock-styles { display: flex; flex-wrap: wrap; gap: 6px; }
+.morf-home .home-customize__clock-styles button { padding: 5px 11px; border: 0; border-radius: 999px; background: var(--fill-2); color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1)); font-weight: 500; cursor: default; }
+.morf-home .home-customize__clock-styles button:hover { background: var(--fill-3); }
+.morf-home .home-customize__clock-styles button[aria-checked='true'] { background: var(--fill-3); box-shadow: inset 0 0 0 1.5px var(--fg-2); font-weight: 600; }
+.morf-home .home-customize__clock-styles button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.morf-home .home-customize__clock-pick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .home-customize__clock-pick select { min-height: 28px; padding: 0 8px; border: 0; border-radius: calc(8px * var(--radius-scale, 1)); background: var(--fill-2); color: var(--fg); font: inherit; }
+.morf-home .home-customize__clock-add { justify-self: start; }
+.morf-home .home-customize__website { display: grid; gap: 8px; padding: 2px 8px 6px; }
+.morf-home .home-customize__website-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.morf-home .home-customize__website-row .home-customize__search { margin: 0; }
+.morf-home .home-customize__website .home-customize__hint { margin: 0; }
+.morf-home .home-customize__website .home-customize__hint[data-website-said='problem'] { color: var(--danger, var(--fg-2)); }
+.morf-home .home-customize__custom + .home-customize__custom { margin-top: 8px; }
+.morf-home .home-customize__custom h4 { margin: 6px 8px 6px; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }

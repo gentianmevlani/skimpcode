@@ -1,0 +1,54 @@
+/*
+ * Grow (GrowPanel.tsx): the Staff and Import panels' glass, with classes of its own. Theme tokens only.
+ */
+.morf-grow {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: start center;
+  padding: 96px 24px 24px;
+  pointer-events: auto;
+  background: rgba(var(--void-rgb), 0.18);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.morf-grow__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 20px 16px;
+  border-radius: calc(26px * var(--radius-scale, 1));
+  background: var(--macd-glass-strong);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  color: var(--fg);
+}
+.morf-grow__panel:focus { outline: none; }
+.morf-grow__panel > * { flex: none; }
+.morf-grow__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.morf-grow__head h2 { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; }
+.morf-grow__status { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-grow__hint { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-3); }
+.morf-grow__said { margin: 0; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.45; color: var(--fg); }
+.morf-grow__note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--signal-red); }
+.morf-grow__kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.morf-grow__card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: calc(16px * var(--radius-scale, 1)); background: var(--fill-2); }
+.morf-grow__queue { margin: 0; font-size: calc(14px * var(--text-scale, 1)); font-weight: 600; }
+.morf-grow__field { font: inherit; font-size: calc(13px * var(--text-scale, 1)); width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: calc(9px * var(--radius-scale, 1)); border: 1px solid var(--line); background: var(--fill-1); color: var(--fg); resize: vertical; }
+.morf-grow__label { display: flex; flex-direction: column; gap: 4px; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-2); }
+.morf-grow__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.morf-grow__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: calc(12px * var(--text-scale, 1)); }
+.morf-grow__list li { display: flex; justify-content: space-between; gap: 8px; }
+.morf-grow__list em { font-style: normal; color: var(--fg-3); }
+.morf-grow__btn { font: inherit; font-size: calc(12px * var(--text-scale, 1)); padding: 5px 10px; border-radius: calc(9px * var(--radius-scale, 1)); border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent); white-space: nowrap; }
+.morf-grow__btn:disabled { opacity: 0.5; cursor: default; }
+.morf-grow__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-grow__quiet { background: var(--fill-3); color: var(--fg); }
+.morf-grow__quiet:hover:not(:disabled) { background: var(--fill-4); }
+.morf-grow__quiet[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.morf-grow__close { background: none; color: var(--fg-2); font-size: calc(20px * var(--text-scale, 1)); line-height: 1; padding: 2px 6px; }
+.morf-grow details summary { cursor: pointer; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-2); }

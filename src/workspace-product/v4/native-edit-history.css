@@ -1,0 +1,18 @@
+.v4 .ob-edits .table-wrap { max-height: 320px; }
+.v4 .ob-edits .data-table { font-variant-numeric: tabular-nums; }
+.v4 .ob-edits .data-table :is(th, td) { padding: 9px 10px; text-align: right; }
+.v4 .ob-edits .data-table th { font-size: 12px; color: var(--muted); }
+.v4 .ob-edits .data-table thead th { position: sticky; top: 0; z-index: 1; }
+.v4 .ob-edits .data-table th:first-child { position: sticky; left: 0; text-align: left; padding-left: 15px; }
+.v4 .ob-edits .data-table thead th:first-child { z-index: 2; }
+.v4 .ob-edits .data-table tbody th {
+  color: var(--text);
+  font-size: 12px;
+  min-width: 135px;
+  max-width: 210px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.v4 .ob-edits .panel-body { font-size: 12px; line-height: 1.5; padding: 10px 15px; }
+.v4 .ob-edits details { margin-bottom: 4px; }
+.v4 .ob-edits summary { cursor: pointer; color: var(--text); }

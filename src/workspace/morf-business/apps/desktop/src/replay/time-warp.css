@@ -1,0 +1,45 @@
+/* Time warp (TimeWarp.tsx): the LightSpeed shader fades in over the whole screen, holds, fades out. Never takes the pointer. */
+.time-warp {
+  --warp-ink: rgba(236, 242, 255, 0.95);
+  --warp-dark: rgba(4, 6, 14, 0.62);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  contain: strict;
+}
+.time-warp__light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: time-warp-light 2.2s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+.time-warp__words {
+  position: relative;
+  margin: 0;
+  color: var(--warp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 12px var(--warp-dark);
+  opacity: 0;
+  animation: time-warp-words 2.2s ease both;
+}
+@keyframes time-warp-light {
+  0% { opacity: 0; transform: scale(1.08); }
+  14% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(0.98); }
+}
+@keyframes time-warp-words {
+  0%, 12% { opacity: 0; transform: translateY(6px); }
+  26%, 72% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .time-warp__light { display: none; }
+  .time-warp { background: var(--warp-dark); animation: time-warp-words 2.2s ease both; }
+}

@@ -1,0 +1,223 @@
+/* Settings › Appearance › Layout › Modes. Everything here is scoped to it, so Classic is untouched. */
+.v4[data-layout="modes"] {
+  --m-line: color-mix(in srgb, var(--t-text) 10%, transparent);
+  --m-hover: color-mix(in srgb, var(--t-text) 5%, transparent);
+  --m-sel: color-mix(in srgb, var(--t-text) 9%, transparent);
+  --m-ease: cubic-bezier(.32, .72, 0, 1);
+
+  .shell { grid-template: 56px minmax(0, 1fr) / minmax(0, 1fr); }
+  .main { grid-column: 1; min-width: 0; }
+
+  /* ---------- title bar ---------- */
+  .mode-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding-inline: 20px;
+    background: var(--t-canvas);
+    border-bottom: 1px solid var(--m-line);
+    font-size: 14px;
+    .workspace-brand { min-width: 0; gap: 14px; justify-self: start; max-width: 100%; }
+    .v4-brand { flex: none; width: auto; min-width: 0; }
+    .v4-logo, .v4-logo img { width: 84px; }
+    .bar-right { justify-self: end; display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+  &.v4-mac-window .mode-bar { padding-left: 92px; }
+  /* On the desktop there are no window buttons to leave room for. */
+  .mode-tabs {
+    -webkit-app-region: no-drag;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--m-hover);
+    button { padding: 5px 20px; border-radius: 8px; color: var(--muted); font-weight: 500; line-height: 20px; }
+    button:hover { color: var(--text); }
+    [aria-current="page"] { background: var(--m-sel); color: var(--text); }
+  }
+  .mode-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    &:hover, &.is-on { background: var(--m-hover); color: var(--text); }
+    .icon { width: 15px; height: 15px; }
+    kbd { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; }
+  }
+  @media (max-width: 1180px) {
+    .mode-bar { gap: 10px; }
+    .mode-tabs button { padding-inline: 12px; }
+    .mode-ghost { padding-inline: 8px; kbd { display: none; } }
+  }
+  .mode-need { color: var(--text); &::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); } }
+  .mode-tools {
+    position: fixed;
+    inset: auto;
+    position-area: bottom span-left;
+    margin: 6px 0 0;
+    width: 320px;
+    max-height: calc(100dvh - 80px);
+    padding: 8px;
+    border: 1px solid var(--m-line);
+    border-radius: 16px;
+    background: var(--t-chrome);
+    color: var(--text);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 38%);
+    -webkit-app-region: no-drag;
+    button { display: block; width: 100%; padding: 9px 12px; border-radius: 10px; text-align: left; font-size: 14px; }
+    button:is(:hover, :focus-visible, [aria-current]) { background: var(--m-hover); }
+    small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  }
+
+  /* ---------- Command: list, conversation, needs you ---------- */
+  .v4-work-host:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; min-height: 0; }
+  .v4-work-host:has(> .need-pane:not(.is-drawer)) { grid-template-columns: minmax(0, 1fr) 340px; }
+  .v4-work { min-width: 0; min-height: 0; }
+  .v4-split { background: var(--m-line); }
+
+  .v4-rail {
+    --chat-muted: var(--muted);
+    background: var(--t-rail);
+    font-size: 14px;
+    .v4-rail-tools { gap: 1px; padding: 10px 8px 4px; }
+    .v4-project-pick .v4-csel .v4-model-btn.v4-model-btn { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
+    .v4-rail-search-row { margin-top: 5px; }
+    .search-input { height: 30px; box-sizing: border-box; background: none; border-color: transparent; padding: 0 10px; &:is(:hover, :focus-within) { background: var(--m-hover); } input { font-size: 13px; } }
+    .v4-rail-list { padding: 0 8px 14px; gap: 0; scrollbar-width: none; }
+    .v4-rail-foot {
+      display: grid;
+      gap: 2px;
+      flex: none;
+      padding: 6px 8px;
+      border-top: 1px solid var(--m-line);
+      .icon-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+      .icon-btn:is(:hover, .active) { background: var(--m-hover); color: var(--text); }
+      .rail-glyph { width: 15px; height: 15px; }
+    }
+  }
+
+  .conversation { --chat-width: 664px; background: none; }
+  .chat-panes, .chat-pane-slot { background: var(--t-canvas); }
+  .conversation .work-title { background: none; border-bottom-color: transparent; }
+  .conversation .thread { padding-top: 28px; }
+  .conversation .thread .message.message-assistant .bubble { font-size: 16px; }
+  .conversation .composer-wrap { background: none; border-top: 0; padding-bottom: 24px; }
+
+  .need-pane {
+    min-width: 0;
+    overflow: auto;
+    scrollbar-width: none;
+    padding: 24px 14px;
+    border-left: 1px solid var(--m-line);
+    background: var(--t-canvas);
+    font-size: 14px;
+    animation: need-in 240ms var(--m-ease);
+    h2 { margin: 0; padding: 0 12px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0; }
+    section { padding-top: 18px; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+  .need-pane.is-drawer { position: absolute; inset: 0 0 0 auto; z-index: 20; width: min(340px, 100%); box-shadow: -20px 0 60px rgb(0 0 0 / 40%); }
+  .need-head { display: flex; justify-content: space-between; align-items: start; .icon-btn { width: 30px; height: 30px; margin-top: -6px; display: grid; place-items: center; } }
+  .need-card {
+    margin-bottom: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--t-chrome);
+    h3 { display: flex; gap: 9px; align-items: baseline; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; overflow-wrap: anywhere; }
+    h3::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--red); translate: 0 -1.5px; }
+    > p { margin: 4px 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+    .btn { height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--m-sel); color: var(--text); font-size: 13.5px; font-weight: 550; box-shadow: none; }
+    .btn .icon { display: none; }
+    .btn:hover { background: color-mix(in srgb, var(--t-text) 14%, transparent); }
+    /* :not(#_) as in signatures.css, whose plain buttons would otherwise win and leave these words unreadable. */
+    &.is-first:not(#_) :is([data-testid="approval-approve-btn"], .need-actions .btn) { background: var(--text); color: var(--t-canvas); }
+    &.is-first:not(#_) :is([data-testid="approval-approve-btn"], .need-actions .btn):hover { opacity: .88; }
+  }
+  .need-actions { display: flex; align-items: center; gap: 4px; .need-later { margin: 0; } }
+  .need-card .v4-approval {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    outline: 0;
+    /* The heading above already says it is waiting; only a high-risk mark is worth the room. */
+    h3 + .tag:not(.accent) { display: none; }
+    p { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+    .tiny { font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  }
+  .need-link { display: block; max-width: 100%; margin: -4px 0 8px -8px; padding: 4px 8px; border-radius: 8px; color: var(--muted); font-size: 13px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; &:hover { color: var(--text); background: var(--m-hover); } }
+  .need-later { height: 34px; margin: 6px 0 -6px -10px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 13.5px; &:hover { color: var(--text); background: var(--m-hover); } }
+  .need-done { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; outline: 0; .icon { width: 17px; height: 17px; } }
+  .need-row { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; color: var(--muted); text-align: left; &:hover { background: var(--m-hover); color: var(--text); } }
+  .need-row span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .need-row span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+  .need-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* ---------- Tools pages, Settings and dialogs: the dashboard's edges, cards, buttons and tabs ---------- */
+  .main { --view-pad: 28px; --view-width: 1704px; background: var(--t-canvas); }
+  .main > :is(.page, .vc), .modal {
+    --border-structural: var(--m-line);
+    --line: var(--m-line);
+    --radius-lg: 20px;
+    --field: var(--t-canvas);
+    --field-radius: 10px;
+    background: none;
+  }
+  .modal { border-radius: 20px; background: var(--t-chrome); }
+  .shell .main:has(> :is(.page, .vc)) { background: var(--t-canvas); }
+  .v4-set-sections { max-width: none; }
+  .v4-settings-page .v4-set-nav button.active { background: var(--m-sel); }
+  .main > .page.page.page { padding-top: 20px; }
+  .main > .vc .view-head { margin-top: 20px; }
+  .main > :is(.page, .vc) .view-head h1 { font-size: 26px; font-weight: 550; letter-spacing: -.025em; }
+  .main > .page :is(.ws-card, .v4-set-section, .night-list, .night-options, .metric-grid, .panel, .my-business-next, .morf), .main > .vc .jg-list {
+    border-color: transparent;
+    background: var(--t-chrome);
+    box-shadow: none;
+  }
+  .main > .page .ws-card.current { border-color: var(--dim); }
+  :is(.page, .vc, .modal) :is(.btn, .hb-add__btn, .morf__btn) {
+    border-color: transparent;
+    background: var(--m-sel);
+    color: var(--text);
+    box-shadow: none;
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--t-text) 14%, transparent); }
+    &:not(.small, .tiny, .hb-add__btn) { border-radius: 10px; }
+  }
+  :is(.page, .vc, .modal) .btn.primary {
+    background: var(--text);
+    color: var(--t-canvas);
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 86%, var(--t-canvas)); color: var(--t-canvas); }
+  }
+  .ab-top {
+    display: flex;
+    gap: 2px;
+    padding-bottom: 10px;
+    .tab { padding: 5px 12px; border: 0; border-radius: 8px; line-height: 20px; }
+    .tab.active { background: var(--m-hover); color: var(--text); }
+  }
+  .view-tabs {
+    gap: 2px;
+    border-bottom: 0;
+    button { padding: 5px 12px; border: 0; border-radius: 8px; line-height: 20px; }
+    button:first-of-type { margin-left: 0; }
+    button[aria-selected=true] { background: var(--m-hover); color: var(--text); }
+  }
+
+  @media (max-width: 1180px) {
+    .main { --view-pad: 20px; }
+    .mode-bar .v4-brand { display: none; }
+    .mode-tabs button { padding-inline: 14px; }
+  }
+}
+.v4 .v4-approval-problem { margin: 8px 0 0; color: var(--red) !important; font-size: 13px; }
+@keyframes need-in { from { opacity: 0; transform: translateX(24px); } }
+@media (prefers-reduced-motion: reduce) { .v4 .need-pane { animation: none !important; } }

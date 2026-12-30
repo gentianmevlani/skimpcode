@@ -1,0 +1,1058 @@
+/* Read aloud, never shown. */
+.v4 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The Mac's own face has no 550 or 580: left alone, the browser draws those twice to look bold, and they smear. */
+.v4 { font-synthesis-weight: none; }
+
+/* Shared by Work, split conversations and detached windows. */
+.v4 .conversation,
+.v4 .home-hero__ask,
+.v4 .v4-rail {
+  --sans: var(--conversation-font, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif);
+  --radius-sm: 9px;
+  --radius-lg: 15px;
+  --chat-muted: var(--t-muted);
+  --chat-hover: color-mix(in oklab, var(--text) 6%, transparent);
+  --chat-ease: cubic-bezier(.22, 1, .36, 1);
+  font-family: var(--sans);
+  font-variation-settings: normal;
+  font-feature-settings: normal;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.v4 .conversation {
+  container: conversation / inline-size;
+  --chat-width: 752px;
+  --gutter: clamp(14px, 4cqi, 36px);
+}
+
+.v4 .v4-rail-head,
+.v4 .conversation .work-title {
+  height: 50px;
+  gap: 4px;
+  padding-inline: 12px;
+}
+.v4 .conversation .work-title {
+  strong { max-width: 100%; font-size: 14px; letter-spacing: -.015em; }
+  .stretch { margin-inline: 4px 8px; }
+  .icon-btn { flex: none; width: 30px; height: 30px; padding: 0; }
+  .icon-btn .icon { width: 16px; height: 16px; }
+  .v4-xray-chip { max-width: 33%; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn:is(:hover, :has(+ :popover-open)) { background: var(--chat-hover); color: var(--text); }
+}
+.v4 .conversation-actions {
+  position: fixed;
+  inset: auto;
+  position-area: bottom span-left;
+  justify-self: end;
+  translate: 0 6px;
+  position-try-fallbacks: flip-inline;
+  margin: 0;
+  width: max-content;
+  padding: 5px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-structural);
+  color: var(--text);
+  box-shadow: var(--lift), var(--specular);
+  transform-origin: right top;
+  -webkit-app-region: no-drag;
+  button { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 8px 12px; border-radius: 10px; text-align: left; }
+  button:hover:not(:disabled), button:focus-visible { background: var(--chat-hover); }
+  .icon, svg { width: 15px; height: 15px; color: var(--chat-muted); }
+  button:disabled { opacity: .55; cursor: default; }
+  hr { height: 1px; border: 0; background: var(--line); margin: 4px 8px; }
+  kbd { margin-left: auto; color: var(--muted); font: inherit; font-size: 12px; }
+  .v4-pop-row.copied { color: var(--green); }
+}
+.v4 .v4-rail {
+  .v4-rail-head strong { font-size: 13px; }
+  .v4-rail-head small { color: var(--chat-muted); font-size: 12px; }
+  .v4-rail-tools { padding-block: 12px 8px; }
+  /* Actions, groups and conversations are one line each. */
+  .v4-rail-row { display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 500; text-align: left;
+    svg { flex: none; width: 15px; height: 15px; } kbd { margin-left: auto; padding: 0; border: 0; background: none; color: var(--chat-muted); font: inherit; font-size: 12px; }
+    &:not(.v4-new-task):is(:hover, [aria-pressed="true"]) { background: var(--chat-hover); } }
+  .v4-rail-group { flex: none; display: flex; align-items: center; gap: 5px; height: 26px; margin-top: 8px; padding: 0 10px; color: var(--chat-muted); font-size: 12px; font-weight: 550; text-align: left;
+    svg { width: 12px; height: 12px; margin-left: -3px; transition: rotate 140ms; } small { margin-left: auto; font: inherit; font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0; }
+    &[aria-expanded="true"] svg { rotate: 90deg; } &:is(:hover, :focus-visible) { color: var(--text); } &:is(:hover, :focus-visible, [aria-expanded="false"]) small { opacity: 1; } }
+  .v4-thread { flex: none; border-radius: 8px; }
+  .v4-thread-main { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; > .dot { flex: none; &[data-waiting] { background: var(--amber); } }
+    time { flex: none; color: var(--chat-muted); font-size: 12px; font-variant-numeric: tabular-nums; } }
+  .v4-thread:is(:hover, :focus-within) .v4-thread-main { padding-right: 34px; time { display: none; } }
+  .v4-thread-title { display: block; flex: 1; font-size: 13px; line-height: 30px; }
+  .v4-thread-project { flex: 0 1 auto; max-width: 38%; padding: 0; border: 0; overflow: hidden; color: var(--chat-muted); font: inherit; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .v4-thread-failed { flex: none; color: var(--red); font-size: 12px; }
+  .v4-thread.active { background: var(--chat-hover); box-shadow: none; }
+  .v4-thread.active .v4-thread-title { font-weight: 550; }
+  .v4-thread.shown { background: color-mix(in oklab, var(--text) 3%, transparent); }
+}
+
+.v4 .thread .thread-welcome {
+  width: 100%;
+  margin: auto;
+  flex: none;
+  padding: 20px 0;
+  .assistant-avatar { background: transparent; box-shadow: none; border: 0; border-radius: 15px; }
+  .assistant-avatar svg { width: 32px; height: 32px; }
+  h2 { margin: 12px 0 24px; font-size: clamp(21px, 5.5cqi, 28px); font-weight: 580; letter-spacing: -.035em; }
+}
+
+.v4 .artifact {
+  --radius-sm: 9px;
+  --radius-lg: 15px;
+  &.switcher-inline > .mode-switcher,
+  .engineering-surface > .mode-toolbar,
+  .tool-dock-head { height: 50px; min-height: 50px; }
+  .mode-switcher > .icon-btn { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; }
+  .eng-term-form .eng-term-cwd { color: color-mix(in oklab, var(--accent) 72%, var(--text)); }
+  .eng-term-form .eng-term-branch { color: var(--muted); }
+  .eng-term-form .eng-term-arrow { color: var(--green); }
+  .eng-term-form :is(.eng-term-cwd, .eng-term-branch) { max-width: 26%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eng-term-form input, .eng-terminal-body { font-size: 12px; }
+}
+
+/* One measure for both the transcript and the composer. */
+.v4 .conversation .thread {
+  background: none;
+  /* Its size comes from the pane, never from the messages, so typing below it does not lay them all out again. */
+  contain: size layout style;
+  --side: max(var(--gutter), (100% - var(--chat-width) - 24px) / 2);
+  /* The scroll bar's 6px come out of the margin, so messages and the message box end on the same line. */
+  scrollbar-gutter: stable;
+  padding: 24px calc(var(--side) - 6px) 12px var(--side);
+  overscroll-behavior: contain;
+  /* Messages slip under the title instead of being cut off by it. */
+  mask-image: linear-gradient(transparent, #000 22px);
+  .thread-date { font-size: 12px; color: var(--chat-muted); letter-spacing: 0; }
+  .message { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+  .message { flex: none; min-width: 0; margin-bottom: 20px; }
+  .message:last-child { margin-bottom: 4px; }
+  .message + .message-user { margin-top: 12px; }
+  .message.message-user {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .message.message-user .bubble.user {
+    max-width: min(84%, 590px);
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: color-mix(in oklab, var(--text) 8%, var(--g34));
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .message-user.queued .bubble.user {
+    border: 1px dashed var(--border-structural);
+    color: var(--muted);
+    background: transparent;
+  }
+  .message-assistant .message-head {
+    min-height: 24px;
+    gap: 7px;
+    margin-bottom: 6px;
+    color: var(--chat-muted);
+    strong { color: var(--text); font-size: 13px; font-weight: 590; }
+    small { font-size: 12px; color: var(--chat-muted); }
+    .assistant-avatar, .assistant-avatar svg { width: 17px; height: 17px; }
+  }
+  .v4-prompt-copy, .message-head .v4-reply-copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--chat-muted);
+    opacity: 0;
+    transition: opacity .15s ease-out, background-color .15s ease-out;
+    .icon { width: 14px; height: 14px; }
+    &:hover { background: var(--chat-hover); color: var(--text); }
+    &.copied { color: var(--green); opacity: 1; }
+  }
+  .message:is(:hover, :focus-within) :is(.v4-prompt-copy, .v4-reply-copy, .message-head small) { opacity: 1; }
+  .message.message-assistant .bubble {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .bubble code, .v4-code, .v4-file-pill { font-size: .87em; line-height: 1.55; }
+  .bubble code { border: 0; background: var(--chat-hover); border-radius: 6px; }
+  .v4-file-pill { background: var(--chat-hover); border-color: transparent; color: inherit; }
+  .v4-file-pill:hover { color: var(--accent); }
+  .v4-code { border-radius: var(--radius-lg); padding: 14px 42px 14px 16px; tab-size: 2; }
+  .v4-code[data-lang]::before { content: attr(data-lang); position: sticky; left: 0; display: block; width: max-content; margin: -4px 0 6px; color: var(--chat-muted); font-size: .86em; }
+  .v4-code :is(.add, .del) { display: block; margin-inline: -16px -42px; padding-inline: 16px 42px; }
+  .v4-code .add { color: color-mix(in oklab, var(--green) 72%, var(--text)); background: color-mix(in oklab, var(--green) 9%, transparent); }
+  .v4-code .del { color: color-mix(in oklab, var(--red) 72%, var(--text)); background: color-mix(in oklab, var(--red) 9%, transparent); }
+  .reply-prose {
+    margin-block: 6px 12px;
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+    .v4-md-h { font-size: 1.06em; letter-spacing: -.015em; }
+    .v4-md-list li { margin-block: 4px; padding-left: 3px; &::marker { color: var(--chat-muted); font-variant-numeric: tabular-nums; } }
+    :is(p, li) { text-wrap: pretty; }
+    .v4-md-h { text-wrap: balance; }
+    a { color: inherit; text-decoration-color: var(--chat-muted); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: currentColor; }
+  }
+  .reply-prose:last-child { margin-bottom: 0; }
+  .turn-error {
+    display: flex;
+    gap: 9px;
+    margin: 4px 0 12px;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in oklab, var(--amber) 34%, transparent);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--amber) 8%, transparent);
+    font-size: 14px;
+    line-height: 1.5;
+    .icon { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--amber); }
+  }
+  .turn-error:last-child { margin-bottom: 0; }
+}
+
+/* Evidence stays available without filling the reply with receipt hashes. */
+.v4 .conversation {
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .turn-meta, .turn-usage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 12px;
+    color: var(--chat-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .turn-meta { margin-top: 8px; }
+  .turn-receipt > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    .icon { width: 13px; height: 13px; }
+    &:hover { color: var(--text); }
+  }
+  .turn-usage { padding: 4px 0; gap: 6px; }
+  .receipt {
+    background: color-mix(in oklab, var(--text) 3%, var(--g34));
+    border-color: var(--border-structural);
+    border-radius: var(--radius-lg);
+    color: var(--text);
+    .title { color: var(--text); font-size: 13px; }
+    .line { color: var(--muted); }
+    .line .v4-link { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+    .line .mono { flex: none; font-size: 12px; }
+    .receipt-foot { border-color: var(--border-structural); gap: 8px; flex-wrap: wrap; align-items: center; }
+    .receipt-foot .turn-meta { margin-top: 0; }
+    .receipt-foot > .row { margin-left: auto; }
+  }
+  .turn-proof { font-size: 12.5px; }
+  .turn-proof-item { flex-wrap: wrap; }
+  .turn-plan { padding: 10px 14px; border-radius: var(--radius-lg); font-size: 13px; }
+  .turn-plan header > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+  .turn-plan .plan-box { border-radius: 50%; }
+}
+
+/* Only expanded activity exposes command syntax. */
+.v4 .conversation {
+  .turn-activity { margin: 0 0 6px; }
+  .turn-activity > summary {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 28px;
+    gap: 9px;
+    margin-left: -5px;
+    padding: 3px 7px 3px 4px;
+    color: var(--chat-muted);
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+    &:hover { color: var(--text); background: var(--chat-hover); }
+  }
+  .turn-activity-head { flex: none; }
+  .turn-activity-head + .turn-activity-detail > span:first-child:not(:empty)::before { content: '·'; padding-right: 8px; }
+  .turn-activity-detail {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    color: var(--chat-muted);
+    font-size: 12.5px;
+    > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .activity-failure { display: flex; align-items: center; white-space: nowrap; gap: 4px; flex: none; color: var(--red); }
+  .turn-activity > .turn-steps { margin: 4px 0 6px 6px; padding-left: 12px; border-left: 1px solid var(--border-structural); }
+  .turn-steps { grid-template-columns: minmax(0,1fr); font: 13px/1.55 var(--sans); }
+  .turn-steps .step :is(.step-head, summary) { margin-inline: 0; align-items: center; min-height: 28px; gap: 7px; padding: 3px 6px; }
+  .turn-steps .step-head { padding-left: 26px; }
+  .step-icon { flex: none; color: var(--chat-muted); }
+  .running .step-icon { color: var(--accent); }
+  .failed .step-icon { color: var(--red); }
+  .turn-steps .step-target { min-width: 0; overflow-wrap: anywhere; border: 0; background: none; padding: 0; font-size: 12px; color: var(--muted); }
+  .turn-steps .step-name { flex: none; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .turn-steps .step .step-target { flex: 1 1 0%; min-width: 0; }
+  .turn-steps .step.failed .step-meta { flex: none; max-width: 35%; padding-left: 0; }
+  .turn-steps .step details[open] > summary { align-items: baseline; }
+  .turn-steps .step details[open] .step-meta { white-space: normal; overflow-wrap: anywhere; }
+  .turn-steps .step-output { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+  .turn-progress-toggle > summary { cursor: pointer; list-style: none; }
+  .turn-progress-toggle > summary::-webkit-details-marker { display: none; }
+  .turn-progress {
+    margin: 5px 0 12px 6px; padding: 2px 0 2px 14px; border-left: 2px solid var(--border-structural);
+    font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; color: var(--text);
+    p { margin: 0 0 6px; }
+    strong { display: block; font-weight: 600; }
+    ul { list-style: none; padding: 0; margin: 0; color: var(--chat-muted); }
+    li + li { margin-top: 3px; }
+  }
+  .turn-steps .step-meta, .turn-working .step-meta {
+    font: 12px/1.4 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--chat-muted);
+  }
+  .turn-steps .step-meta:has(+ .diff-stats) { margin-left: 0; }
+  .step-chevron { color: var(--chat-muted); }
+  .step details[open] .step-target, .step-head .step-target { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .step-output, .step-diff { border-radius: 12px; font-size: 12.5px; }
+  .turn-activity-chev, .step-chevron { flex: none; transition: transform 180ms var(--chat-ease); }
+  details[open] > summary :is(.step-chevron, .turn-activity-chev) { transform: rotate(90deg); }
+  .turn-working {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--chat-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    .step-meta { margin: 0; padding: 0; }
+    [role="status"] { min-width: 0; display: flex; }
+    .v4-shimmer { --dim: var(--chat-muted); }
+  }
+  .work-pulse {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    height: 14px;
+    i { width: 3px; height: 9px; background: currentColor; border-radius: 3px; }
+    i:nth-child(2) { height: 14px; }
+  }
+}
+
+/* Composer and its separate project context (shared between Work and Home). */
+.v4 .conversation .composer-wrap {
+  padding: 10px max(var(--gutter), (100% - var(--chat-width) - 24px) / 2) 12px;
+  background: transparent;
+}
+.v4 :is(.conversation, .home-hero__ask) {
+  .composer {
+    padding: 12px 11px 10px;
+    border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+    border-radius: 22px;
+    background: color-mix(in oklab, var(--text) 4%, var(--t-chrome));
+    box-shadow: var(--specular), 0 6px 22px -10px rgb(0 0 0 / .2);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .v4-editor-wrap { padding-inline: 6px; }
+  .v4-editor-wrap textarea, .v4-enhancing-overlay {
+    font: 15px/1.55 var(--sans);
+    min-height: 56px;
+    padding-block: 2px;
+    &::placeholder { color: var(--chat-muted); }
+  }
+  .v4-enhancing-overlay { padding-inline: 6px; }
+  .composer-grip { top: 7px; right: 12px; }
+  .v4-pop, .v4-slash-menu { border-radius: var(--radius-lg); box-shadow: var(--lift), var(--specular); }
+  .v4-composer-context {
+    position: relative;
+    margin: 7px 10px 0;
+    color: var(--chat-muted);
+    font-size: 12px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    .branch-chip { color: inherit; font-size: inherit; }
+    .v4-composer-folder { max-width: 42%; }
+    .branch-picker { min-width: 0; }
+    .branch-label { max-width: 34cqi; }
+    .plan-meter-wrap {
+      position: relative;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+    }
+    .plan-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 2px 7px 2px 4px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      &:hover, &[aria-expanded="true"] {
+        color: var(--text);
+        background: color-mix(in oklab, var(--t-text) 6%, transparent);
+        border-color: color-mix(in oklab, var(--line) 70%, transparent);
+      }
+    }
+  }
+}
+
+/* Home and Work render the same composer, including in detached windows. */
+.v4 .composer-wrap {
+  .v4-composer-row { gap: 6px; }
+  .composer-models { display: flex; align-items: center; min-width: 0; gap: 3px; }
+  .composer-models > .v4-pop-anchor { min-width: 0; }
+  .composer-models > :first-child { flex: none; }
+  .composer-models .v4-model-btn {
+    height: 28px;
+    max-width: min(100%, 166px);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .composer-models .composer-provider-name { display: none; }
+  .composer-models .v4-csel-face { flex: none; }
+  .composer-models .v4-model-btn > span:not(.v4-csel-face) {
+    overflow: hidden;
+    line-height: 1.4; /* the clip would cut the g in "Agent" */
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .v4-composer-tools { gap: 2px; margin: 0; }
+  .v4-composer-tools .icon-btn, .fast-toggle, .v4-mic { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  .v4-composer-tools .icon-btn:first-child { background: var(--chat-hover); color: var(--text); }
+  .v4-composer-tools .icon-btn:first-child:is(:hover, .active) { background: var(--bg-active); }
+  .send { width: 30px; height: 30px; }
+  .send .icon { width: 16px; height: 16px; }
+  .send:not(.stop):not(.idle), .send.stop {
+    background: var(--text);
+    color: var(--t-canvas);
+    box-shadow: none;
+    &:hover { opacity: .88; }
+  }
+  .send.idle { color: var(--muted); background: var(--chat-hover); box-shadow: none; }
+
+  /* The border only lights up on send. */
+  .composer.is-skimmer {
+    position: relative;
+    isolation: isolate;
+    .composer-provider-name { display: inline; }
+    border-color: color-mix(in oklab, var(--skimmer) 42%, var(--border-structural));
+    box-shadow: var(--specular), var(--lift);
+    .v4-skimmer-lightning {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      display: block;
+      canvas { display: block; width: 100%; height: 100%; }
+    }
+    .v4-editor-wrap,
+    .v4-composer-row { position: relative; z-index: 1; }
+    .composer-grip { z-index: 2; }
+    .send:not(.stop):not(.idle) {
+      background: var(--skimmer);
+      color: var(--on-accent);
+      box-shadow: none;
+      &:hover { opacity: .9; }
+    }
+  }
+}
+.v4:is([data-theme="ice"],[data-theme="alabaster"],[data-theme="chrome"],[data-theme="espresso"],[data-theme="porcelain"]) :is(.conversation, .home-hero__ask) .composer { background: var(--t-card); }
+.v4 .step.skimmer-phase > .step-head .step-icon,
+.v4 .step.skimmer-phase > details > summary .step-icon { color: var(--skimmer); }
+.v4 .step.skimmer-phase > .step-head .step-name,
+.v4 .step.skimmer-phase > details > summary .step-name { color: var(--skimmer); font-weight: 560; }
+
+/* Instant Skimmer 3-beat progress rail, <100ms file scope pills, and compiled ISL layer cascade. */
+.v4 .conversation .skimmer-pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--skimmer) 24%, var(--border-structural));
+  background: color-mix(in oklab, var(--skimmer) 5%, var(--t-card, var(--g34)));
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.v4 .conversation .skimmer-pulse.is-done {
+  border-color: var(--border-structural);
+  background: color-mix(in oklab, var(--text) 2.5%, transparent);
+}
+.v4 .conversation .skimmer-beats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.v4 .conversation .skimmer-beat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--chat-muted);
+  font-weight: 500;
+  svg { flex: none; }
+  &.done { color: var(--text); svg { color: var(--green); } }
+  &.active { color: var(--skimmer); font-weight: 580; svg { color: var(--skimmer); } }
+  &.failed { color: var(--red); svg { color: var(--red); } }
+}
+.v4 .conversation .skimmer-beat + .skimmer-beat::before {
+  content: "";
+  margin-right: 3px;
+  width: 14px;
+  height: 1px;
+  background: var(--border-structural);
+  flex: none;
+}
+.v4 .conversation .skimmer-chip-meta {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--chat-muted);
+}
+.v4 .conversation .skimmer-scope,
+.v4 .conversation .skimmer-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.v4 .conversation .skimmer-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in oklab, var(--skimmer) 24%, var(--border-structural));
+  background: color-mix(in oklab, var(--skimmer) 8%, transparent);
+  color: var(--text);
+  max-width: 100%;
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  font: 500 12px/1.4 var(--mono, ui-monospace, monospace);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease;
+  svg { color: var(--skimmer); flex: none; }
+  &:hover, &:focus-visible {
+    border-color: color-mix(in oklab, var(--skimmer) 60%, transparent);
+    background: color-mix(in oklab, var(--skimmer) 15%, transparent);
+  }
+}
+.v4 .conversation .skimmer-cascade {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-structural);
+}
+.v4 .conversation .skimmer-cascade-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+  svg { color: var(--skimmer); flex: none; }
+  strong { font-weight: 600; }
+  code { font-size: 12px; padding: 0 4px; }
+}
+.v4 .conversation .skimmer-layer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 7px;
+  border-radius: 99px;
+  background: var(--chat-hover);
+  color: var(--chat-muted);
+  font-size: 12px;
+  b { color: var(--text); font-weight: 600; }
+}
+@keyframes skimmer-pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v4:not(.v4-reduce-motion) .conversation .skimmer-pulse { animation: chat-enter .16s var(--chat-ease); }
+  .v4:not(.v4-reduce-motion) .conversation .skimmer-beat.active svg { animation: skimmer-pulse-glow 1.1s ease-in-out infinite; }
+}
+
+@container conversation (width < 560px) {
+  .v4 .conversation .work-title {
+    gap: 1px;
+    padding-inline: 7px;
+    .icon-btn { width: 27px; height: 28px; }
+    .stretch { margin-right: 2px; }
+    .v4-xray-chip { max-width: 20%; padding-inline: 5px; }
+  }
+  .v4 .conversation .thread {
+    .message.message-user .bubble.user, .message.message-assistant .bubble { font-size: 14.5px; }
+    .message.message-user .bubble.user { padding-inline: 14px; }
+  }
+  .v4 .conversation .composer-wrap { padding-inline: 10px; }
+  .v4 .conversation .v4-composer-context { margin-inline: 5px; }
+  .v4 .conversation .v4-composer-context .branch-picker { position: static; }
+  .v4 .conversation .v4-composer-context .branch-pop { width: min(100%, 310px); left: 0; }
+}
+
+@container composer (width >= 670px) {
+  .v4 .composer-models .v4-model-btn .composer-provider-name { display: inline; }
+}
+
+/* Smallest panes give model controls a full line so names and send stay usable. */
+@container composer (width < 525px) {
+  .v4 .composer-wrap {
+    .v4-composer-row { flex-wrap: wrap; gap: 5px; }
+    .composer-models { order: -1; flex: 1 0 100%; width: 100%; }
+    .composer-models > .v4-pop-anchor, .v4-composer-tools { position: static; }
+    .composer-models > :nth-child(3) { flex: none; }
+    .composer-models > :nth-child(2) { margin-right: auto; }
+    .composer-models .v4-model-btn { padding-inline: 5px; font-size: 12px; }
+    .composer .v4-pop { left: 0; max-width: 100%; }
+    .composer-models > :nth-child(3) .v4-pop { left: auto; right: 0; }
+    /* Plan off is a plain icon like Fast; its label shows only while it is on. */
+    :is(.ultracode-toggle, .plan-toggle):not(.active) { width: 28px; padding: 0; border-color: transparent; background: none; }
+    :is(.ultracode-toggle, .plan-toggle):not(.active) span { display: none; }
+  }
+}
+/* Stacked panes are short: an agent with no model or effort to pick needs only one line. */
+@container composer (250px <= width < 525px) {
+  .v4 .chat-pane-slot.is-short .v4-composer-row:not(:has(.composer-models > :nth-child(3), .v4-context-chip)) {
+    flex-wrap: nowrap;
+    .composer-models { order: 0; flex: 0 1 auto; width: auto; }
+  }
+}
+
+/* SKIM1.0's Test app key: a real key among flat controls. It stands proud of the box, and stays down while it is on. */
+.v4 .test-app-key {
+  --key: color-mix(in oklab, var(--t-text) 11%, var(--t-chrome));
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 27px; margin: 0 4px 3px; padding: 0 11px 0 8px;
+  border: 1px solid color-mix(in oklab, var(--t-text) 20%, var(--t-chrome)); border-radius: 7px; background: var(--key); color: var(--text);
+  font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 3px 0 color-mix(in oklab, var(--key) 55%, #000), 0 6px 9px -3px rgb(0 0 0 / .45);
+  transition: translate .09s ease, box-shadow .09s ease, background-color .14s ease, color .14s ease;
+  svg { width: 16px; height: 16px; flex: none; }
+  &:hover { background: color-mix(in oklab, var(--t-text) 6%, var(--key)); }
+  &:active, &[aria-pressed="true"] { translate: 0 2px; box-shadow: inset 0 1px 2px rgb(0 0 0 / .3), 0 1px 0 color-mix(in oklab, var(--key) 55%, #000); }
+  &[aria-pressed="true"] { --key: var(--accent); border-color: color-mix(in oklab, var(--accent) 70%, #000); color: var(--on-accent); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+/* Plan mode: calm ghost button at rest, tinted when active (separate from Ultracode's chevron animation). */
+.v4 .plan-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color .14s ease, background-color .14s ease, border-color .14s ease;
+  svg { flex: none; width: 14px; height: 14px; }
+  &:hover, &:focus-visible { color: var(--text); background: var(--chat-hover); }
+  &:active { scale: .96; }
+  &.active {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 42%, transparent);
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+  }
+}
+
+/* Ultra shares the same effort state as the selector. Motion is local to the chevrons and the highlight. */
+.v4 .ultracode-toggle {
+  --ultra: light-dark(#1266a9, #78ceff);
+  &[data-provider="claude-code"] { --ultra: light-dark(#a74323, #ffa786); }
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 0 7px;
+  height: 27px;
+  border-radius: 99px;
+  border: 1px solid var(--border-structural);
+  background: var(--chat-hover);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  transition: color .2s, background-color .2s, border-color .2s, scale .15s;
+  svg { flex: none; }
+  path:first-child { opacity: .55; }
+  &:hover, &:focus-visible { color: var(--ultra); border-color: color-mix(in oklab, var(--ultra) 40%, transparent); }
+  &:active { scale: .96; }
+  &:disabled { cursor: progress; }
+  &.active {
+    color: var(--ultra);
+    border-color: color-mix(in oklab, var(--ultra) 38%, transparent);
+    background: color-mix(in oklab, var(--ultra) 13%, transparent);
+    path:first-child { opacity: 1; }
+    path:last-child { opacity: .65; }
+  }
+}
+@container composer (width < 315px) {
+  /* The Test app key is its icon alone here, so the row stays inside the pane; its title still names it. */
+  .v4 .test-app-key { padding: 0 8px; span { display: none; } }
+  .v4 .ultracode-toggle { padding: 0; width: 27px; }
+  .v4 .ultracode-toggle span { display: none; }
+}
+
+@keyframes chat-enter {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes chat-action {
+  from { opacity: 0; transform: translateY(-3px) scale(.98); }
+}
+@keyframes chat-pulse {
+  0%, 70%, 100% { transform: scaleY(.45); opacity: .55; }
+  35% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes ultra-lift {
+  0%, 100% { transform: translateY(0); }
+  38% { transform: translateY(-2.5px); opacity: 1; }
+}
+@keyframes ultra-sweep {
+  from { transform: translateX(-125%); }
+  to { transform: translateX(125%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v4:not(.v4-reduce-motion) :is(.conversation, .home-hero__ask) {
+    .message:nth-last-child(-n+2), .activity-panel:not([hidden]) { animation: chat-enter .18s var(--chat-ease); }
+    .conversation-actions:popover-open { animation: chat-action .18s var(--chat-ease); }
+    details[open] > :is(.turn-steps, .step-output, .turn-usage) { animation: chat-enter .18s var(--chat-ease); }
+    .work-pulse i { animation: chat-pulse 1.35s ease-in-out infinite; }
+    .work-pulse i:nth-child(2) { animation-delay: .12s; }
+    .work-pulse i:last-child { animation-delay: .24s; }
+    .ultracode-toggle {
+      &:is(:hover, :focus-visible, .active) path { animation: ultra-lift .48s ease-in-out; }
+      &[data-working] path, &:disabled path { animation: ultra-lift 1.8s ease-in-out infinite; }
+      & path:last-child { animation-delay: .09s; }
+      &.active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 25%, currentColor, transparent 75%);
+        opacity: .24;
+        pointer-events: none;
+        animation: ultra-sweep .72s var(--chat-ease) both;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4 .conversation *, .v4 .conversation *::before, .v4 .conversation *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .v4 .conversation :is(.v4-shimmer, .v4-enhancing-shimmer) { background: none; color: var(--muted); }
+}
+.v4.v4-reduce-motion .conversation *, .v4.v4-reduce-motion .conversation *::before, .v4.v4-reduce-motion .conversation *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Keep the Codex glyph dark, including on graphite surfaces. */
+.v4 svg[data-provider="codex"] {
+  background: light-dark(transparent, #d5d9df);
+  border-radius: 50%;
+  padding: 1.5px;
+}
+
+/* A local answer stays readable in split panes. File paths are the actions. */
+.v4 .conversation .inspection-answer {
+  margin: 6px 0 0;
+  p { margin: 0; }
+  .inspection-list {
+    margin-block: 10px;
+    border-block: 1px solid var(--border-structural);
+    padding: 4px 0;
+  }
+  .inspection-file {
+    width: 100%;
+    min-height: 36px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    border-radius: 7px;
+    padding: 8px;
+    color: var(--text);
+    font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    &:hover, &:focus-visible { background: var(--chat-hover); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    svg, .inspection-path span, .inspection-context { color: var(--chat-muted); }
+    .inspection-path { font-family: var(--mono); }
+    .inspection-context { max-width: min(20ch, 26cqi); font-size: 12px; }
+    &:hover svg:last-child, &:focus-visible svg:last-child { color: var(--accent); }
+  }
+  .inspection-note, .inspection-warning, summary { color: var(--chat-muted); font-size: 12.5px; line-height: 1.5; }
+  summary { padding: 7px 8px; }
+  summary:hover { color: var(--text); }
+  .inspection-warning { color: var(--amber, var(--text)); margin: 6px 0; }
+  @container conversation (max-width: 440px) {
+    .inspection-file { grid-template-columns: auto minmax(0,1fr) auto; gap: 2px 8px; }
+    .inspection-context { grid-column: 2; max-width: none; }
+    .inspection-context:empty { display: none; }
+    .inspection-file svg:last-child { grid-area: 1 / 3; }
+  }
+}
+.v4 .ab-reuse {
+  margin-block: 14px;
+  border-block: 1px solid var(--border-structural);
+  summary { padding: 12px 0; cursor: pointer; font-weight: 500; font-size: 13px; }
+  summary:focus-visible { outline: 2px solid var(--accent); }
+  code, dd { overflow-wrap: anywhere; }
+  .ab-function { margin: 0 0 14px; }
+}
+
+/* Centralized layering, keyboard-nav highlights, and short-window scroll hygiene. */
+.v4 {
+  --z-bar: 20;
+  --z-pop: 40;
+  --z-menu: 60;
+  --z-modal: 100;
+  --z-drawer: 120;
+  --z-toast: 140;
+}
+.v4 .work, .v4 .v4-work { min-height: 0; }
+.v4 .modal-backdrop { z-index: var(--z-modal); }
+/* Messages come in at the top, so they never cover Send. */
+.v4 .toast { z-index: var(--z-toast); top: 104px; bottom: auto; }
+.v4 .toast.is-error > .icon { color: var(--amber, var(--red)); }
+.v4 .toast-act { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin: -5px -2px; border-radius: 8px; color: inherit; opacity: .75; }
+.v4 .toast-act:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--t-text) 10%, transparent); opacity: 1; }
+.v4 .toast-act .icon { width: 14px; height: 14px; }
+.v4 :is(.modal-row, .v4-pop-row).highlighted:not(:disabled) { background: var(--chat-hover, color-mix(in oklab, var(--t-text) 5%, transparent)); }
+.v4-resizing * { transition: none !important; }
+
+/* Group the invitation and input while a thread is empty. Once a turn starts,
+   the transcript takes the available space and the composer docks below it. */
+.v4 .conversation.is-inviting {
+  .thread { contain: none; mask-image: none; flex: 0 1 auto; margin-top: auto; padding-block: 0; }
+  .thread-welcome { padding: 12px 0 0; }
+  .thread-welcome h2 { margin: 4px 0 14px; letter-spacing: -.03em; font-weight: 600; }
+  .composer-wrap { margin-bottom: auto; }
+}
+.v4 .skimmer-hero {
+  position: relative;
+  isolation: isolate;
+  width: clamp(76px, 13vh, 118px);
+  aspect-ratio: 288 / 450;
+  margin-inline: auto;
+  pointer-events: none;
+  .skimmer { filter: drop-shadow(0 6px 7px rgb(0 0 0 / .18)); }
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    inset: -16% -90%;
+    z-index: -1;
+    mask-image: radial-gradient(ellipse, #000, transparent 69%);
+  }
+  &::before {
+    background: radial-gradient(ellipse at center, color-mix(in oklab, var(--skimmer) 19%, transparent), transparent 68%);
+  }
+  &::after {
+    background: radial-gradient(circle, color-mix(in oklab, var(--skimmer) 36%, transparent) 1px, transparent 1.4px) center / 13px 13px;
+  }
+}
+.v4 .skimmer-starters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px auto 0;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-structural);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    background: color-mix(in oklab, var(--t-chrome) 65%, transparent);
+    transition: background var(--ease-micro), border-color var(--ease-micro);
+    .icon { color: var(--skimmer); width: 15px; height: 15px; }
+    &:hover { border-color: var(--skimmer); background: var(--t-chrome); }
+  }
+}
+@container conversation (max-width: 485px) {
+  .v4 .skimmer-starters { margin-top: 10px; gap: 5px; }
+  .v4 .skimmer-starters button { font-size: 12px; padding: 7px 9px; }
+}
+@media (max-height: 600px) {
+  .v4 .skimmer-starters { display: none; }
+  .v4 .skimmer-hero { width: 80px; }
+}
+.v4 .conversation .skimmer-scope button.skimmer-chip-meta {
+  color: var(--skimmer);
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+}
+.v4 .conversation .skimmer-scope span.skimmer-file-chip { cursor: default; }
+.v4 .conversation.is-inviting .thread { overflow-x: clip; }
+@media (max-width: 680px) {
+  .v4 .v4-work.pane-closed { height: 100%; min-height: 0; }
+  .v4 .v4-work.pane-closed .conversation { height: 100%; border-bottom: 0; }
+}
+@container conversation (max-width: 370px) {
+  .v4 .skimmer-hero { width: 76px; }
+  .v4 .skimmer-starters { flex-direction: column; align-items: center; }
+  .v4 .skimmer-starters button { width: min(100%, 170px); }
+}
+
+/* One stable, inspectable line. The transcript never competes with a live command log. */
+.v4 .conversation .thread {
+  .message.message-user .bubble.user {
+    border-radius: 18px 18px 5px 18px;
+    background: color-mix(in oklab, var(--text) 6%, var(--t-chrome));
+  }
+  .message.message-assistant .message-head {
+    display: flex;
+    min-height: 32px;
+    gap: 8px;
+    margin-bottom: 8px;
+    strong { font-size: 14px; font-weight: 580; }
+    small { margin-left: auto; white-space: nowrap; }
+  }
+  .message-assistant .assistant-avatar { flex: none; }
+  .message-assistant[data-skimmer] .assistant-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    .skimmer-mark, .skimmer-mark svg { width: 24px; height: 24px; border-radius: inherit; }
+  }
+  .activity-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 4px 6px;
+    border-radius: 7px;
+    font: 450 12px/1.5 var(--sans);
+    color: var(--chat-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    svg, .work-pulse { flex: none; }
+    > svg { transition: transform 140ms ease; }
+    &[aria-expanded=true] > svg { transform: rotate(90deg); }
+    .activity-label { overflow: hidden; text-overflow: ellipsis; }
+    .activity-count { color: var(--chat-muted); }
+    .activity-time { color: var(--chat-muted); }
+    :is(.activity-count, .activity-time)::before { content: '·'; margin-right: 7px; }
+    .work-pulse i { width: 2px; height: 7px; }
+    .work-pulse i:nth-child(2) { height: 12px; }
+  }
+  .message-assistant[data-skimmer][data-working] .activity-line { color: var(--skimmer); }
+  .activity-panel:not([hidden]) {
+    border-left: 2px solid var(--border-structural);
+    margin: 10px 0 16px 12px;
+    padding: 0 0 0 14px;
+    max-height: min(38vh, 360px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .activity-panel .turn-steps { margin-block: 0; }
+  .live-steps {
+    display: grid;
+    gap: 3px;
+    margin: 4px 0 8px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--chat-muted);
+    li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li:is([data-running], [data-note]) { color: var(--text); }
+    li[data-note] { white-space: normal; }
+  }
+  .message.message-assistant .bubble { line-height: 1.62; }
+  .activity-panel > small { display: block; color: var(--chat-muted); font-size: 12px; margin-top: 6px; }
+  .message-assistant .reply-prose p { margin-block: 0 12px; }
+  .message-assistant .reply-prose p:last-child { margin-bottom: 0; }
+}
+@container (max-width: 510px) {
+  .v4 .conversation .thread .activity-count,
+  .v4 .conversation .thread .message-assistant .message-head small { display: none; }
+}
+
+.v4 .turn-benefit, .v4 .route-change {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--green, var(--accent));
+}
+.v4 .route-change { margin: 4px 0 8px; overflow-wrap: anywhere; }
+
+/* ---------- thinking: the agent's own logo works while it does ----------
+   Two layers on the official mark: the shape moves in a way that suits it, and a light runs along its real outline.
+   ProviderMark adds the outline only while the agent works, so finished replies stay still. */
+.v4 .conversation .assistant-avatar .provider-mark[data-thinking] { display: block; width: 100%; height: 100%; }
+.v4 .mark-body { position: relative; display: block; width: 100%; height: 100%; }
+.v4 .conversation .assistant-avatar .mark-body svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A wedge of light goes round while the outline under it turns back by as much, so the outline itself stays put. */
+.v4 .mark-light { position: absolute; inset: -25%; display: none; mask-image: conic-gradient(transparent 55%, #000 92%, transparent); }
+.v4 .mark-trace { position: absolute; inset: 16.667%; }
+.v4 .conversation .assistant-avatar .mark-body .mark-trace svg { overflow: visible; fill: none; stroke: color-mix(in oklab, currentColor 82%, var(--mark, currentColor)); stroke-width: 1.5; stroke-linecap: round; }
+.v4 .conversation .assistant-avatar:has([data-thinking]) { position: relative; overflow: visible; color: var(--text); }
+.v4 .conversation .assistant-avatar:has([data-thinking])::before {
+  content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--mark, var(--skimmer)) 42%, transparent), transparent);
+}
+.v4 .conversation .message-head:has([data-thinking]) { isolation: isolate; }
+/* Messages off screen skip painting, which also clips them; the one at work needs room for its glow. */
+.v4 .conversation .message-assistant[data-working] { content-visibility: visible; }
+.v4 .provider-mark[data-thinking] { overflow: visible; }
+.v4 .conversation .thread .message-assistant[data-working]:not([data-skimmer]) .assistant-avatar { transform: scale(1.18); }
+.v4 .conversation .assistant-avatar { transition: transform .35s var(--chat-ease); }
+@media (prefers-reduced-motion: no-preference) {
+  .v4:not(.v4-reduce-motion) .conversation {
+    .mark-light { display: block; animation: mark-orbit 1.9s linear infinite; }
+    .mark-trace { animation: mark-orbit 1.9s linear infinite reverse; }
+    .mark-shape { animation: mark-dim 1.9s ease-in-out infinite; }
+    [data-thinking] .mark-body { animation: mark-breathe 1.9s ease-in-out infinite; }
+    /* Claude's burst turns ray by ray; Gemini's spark spins on its points; the ring marks revolve. */
+    [data-provider="claude-code"][data-thinking] .mark-body { animation: mark-burst 6s steps(12) infinite; }
+    [data-provider="gemini-cli"][data-thinking] .mark-body { animation: mark-spark 2.6s cubic-bezier(.7, 0, .2, 1) infinite; }
+    :is([data-provider="cerebras"], [data-provider="grok"])[data-thinking] .mark-body { animation: mark-turn 3.4s cubic-bezier(.6, .1, .3, .9) infinite; }
+    [data-provider="openrouter"][data-thinking] .mark-body { animation: mark-route 1.6s ease-in-out infinite; }
+    .assistant-avatar:has([data-thinking])::before { animation: mark-glow 1.9s ease-in-out infinite; }
+  }
+}
+@keyframes mark-orbit { to { transform: rotate(360deg); } }
+@keyframes mark-dim { 50% { opacity: .55; } }
+@keyframes mark-glow { 50% { opacity: .35; transform: scale(.8); } }
+@keyframes mark-breathe { 50% { transform: scale(.9); } }
+@keyframes mark-burst { to { transform: rotate(360deg); } }
+@keyframes mark-turn { to { transform: rotate(360deg); } }
+@keyframes mark-spark { 50% { transform: rotate(90deg) scale(.62); } to { transform: rotate(180deg); } }
+@keyframes mark-route { 50% { transform: translateX(1.8px); } }

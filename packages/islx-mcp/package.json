@@ -1,0 +1,42 @@
+{
+  "name": "@islx/mcp",
+  "version": "1.0.0",
+  "description": "Dual-framed stdio Model Context Protocol (MCP) server exposing @islx/sdk capabilities, contract-gated state, Ed25519 receipts, 7-stage multimodal witness, compounding JS crystallization, and 6-Arm benchmarks.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "bin": {
+    "islx-mcp": "./bin/islx-mcp.mjs"
+  },
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./server": {
+      "types": "./src/index.d.ts",
+      "import": "./src/server.mjs"
+    },
+    "./tools": {
+      "types": "./src/index.d.ts",
+      "import": "./src/tools.mjs"
+    },
+    "./resources": {
+      "types": "./src/index.d.ts",
+      "import": "./src/resources-and-prompts.mjs"
+    }
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

@@ -1,0 +1,63 @@
+/*
+ * The personal week (PersonalWeek.tsx). It sits inside the answers' `.ma` scope, so it uses their tokens: the same wells,
+ * lines and pills as every answer and the job workspace.
+ */
+
+.pw {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18px 20px 14px;
+  border-radius: calc(28px * var(--radius-scale, 1));
+  background: var(--macd-glass-strong);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pw :is(.ma-enter, .ma-meter__fill) { animation-play-state: running; }
+
+.pw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.pw-head h2 { margin: 0; font-size: calc(20px * var(--text-scale, 1)); font-weight: 680; letter-spacing: -0.02em; }
+.pw-head p { margin: 3px 0 0; color: var(--fg-2); font-size: calc(12.5px * var(--text-scale, 1)); }
+.pw-count { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.pw-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.pw-box { padding: 10px 12px; border-radius: calc(16px * var(--radius-scale, 1)); background: var(--ma-well); box-shadow: 0 0 0 1px var(--ma-line) inset; min-width: 0; }
+.pw-box h3 { margin: 0 0 6px; font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+.pw-none { margin: 0; color: var(--fg-3); font-size: calc(12.5px * var(--text-scale, 1)); }
+
+.pw-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .pw-days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pw-day { padding: 8px; border-radius: calc(14px * var(--radius-scale, 1)); background: var(--ma-well); box-shadow: 0 0 0 1px var(--ma-line) inset; min-height: 120px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pw-day[data-today='true'] { box-shadow: 0 0 0 1.5px var(--accent) inset; }
+.pw-day > header { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 2px; }
+.pw-day > header b { font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 650; }
+.pw-day > header span { color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+
+.pw-item { display: flex; align-items: flex-start; gap: 6px; padding: 4px 2px; border-radius: 8px; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.3; min-width: 0; position: relative; }
+.pw-item:hover { background: var(--ma-line); }
+.pw-check { flex: none; width: 15px; height: 15px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--fg-3); background: none; color: var(--on-accent); font-size: 10px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.pw-check[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); }
+.pw-check:focus-visible, .pw-star:focus-visible, .pw-move:focus-visible, .pw-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Wrap at word boundaries; break-word only splits a single token longer than the column. `anywhere` shrank the text to one letter wide in the narrow day columns (real app, 2026-11-17). */
+.pw-text { flex: 1; min-width: 0; word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.pw-text small { display: block; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.pw-item[data-done='true'] .pw-text { color: var(--fg-3); text-decoration: line-through; }
+.pw-item[data-kind='event'] .pw-text b { font-weight: 600; }
+/* Overlay the tools so their hidden buttons stop taking width from the text (real app, 2026-11-17). */
+.pw-tools { position: absolute; top: 2px; right: 2px; border-radius: 6px; background: var(--ma-well); display: flex; gap: 2px; opacity: 0; transition: opacity 160ms ease; }
+.pw-item:hover .pw-tools, .pw-item:focus-within .pw-tools { opacity: 1; }
+.pw-star, .pw-x, .pw-move { border: 0; background: none; color: var(--fg-3); cursor: pointer; padding: 0 2px; font: inherit; font-size: calc(12px * var(--text-scale, 1)); }
+.pw-star[aria-pressed='true'] { color: var(--accent); }
+.pw-star:hover, .pw-x:hover, .pw-move:hover { color: var(--fg); }
+.pw-move { max-width: 70px; }
+
+.pw-add { display: flex; gap: 8px; }
+.pw-add input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 999px; border: 0; background: var(--ma-well); box-shadow: 0 0 0 1px var(--ma-line) inset; color: var(--fg); font: inherit; font-size: calc(13px * var(--text-scale, 1)); }
+.pw-add input::placeholder { color: var(--fg-3); }
+.pw-add input:focus-visible { outline: 2px solid var(--accent); }
+.pw-add button { padding: 8px 16px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 600; cursor: pointer; }
+.pw-foot { margin: 0; color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); }

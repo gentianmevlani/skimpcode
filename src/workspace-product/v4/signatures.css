@@ -1,0 +1,340 @@
+/* The ten other themes. Each is a made thing, not a tint: its own material, second colour, corners, heading face and one
+   drawn signature. The shared half below only reads these properties; a theme changes by changing its block.
+     --s2      second colour: charts, live marks, small details   --mat/--lit   the ground: pattern, then light
+     --r/--rc  card and control corners                           --card/--edge/--cut  card fill, line, depth
+     --face    heading face (dropped once the person picks a font)
+   Blueprint has its own sheet, blueprint.css. Clip the stats strip, never hide its overflow: hidden lets the grid squash it. */
+
+/* The only texture: a grain finer than a pixel of type, there to stop wide gradients banding. Never a picture of a material. */
+.v4 { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.8 0 0 0 -.4 1.8 0 0 0 -.4 1.8 0 0 0 -.4 0 0 0 0 .03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+
+/* ---------- Carbon: gunmetal. Blue-black slate, one slow fall of light across it, brushed-steel keys. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="pitch"] {
+  --s2: #7fa3bc; --r: 12px; --rc: 8px;
+  --material: var(--grain);
+  --light: linear-gradient(118deg, #1a2127, #242d35 26%, #171d22 52%, #1e262d 74%, #12171b);
+}
+.v4[data-theme="pitch"]:not(#_) {
+  --red: #ff8b7e; --green: #8fd0a6; --amber: #e9c27c; --violet: #b3bce6;
+  --card: linear-gradient(174deg, #ffffff0a, transparent 40%), linear-gradient(#20282f, #191f25);
+  --edge: #ffffff12; --cut: inset 0 1px #ffffff1c, 0 1px 0 #0006, 0 18px 36px -24px #000;
+  --face: 'SF Pro Display', system-ui, sans-serif; --face-w: 600; --face-track: -.028em;
+  --bar: linear-gradient(#1d242a, #151a1f);
+  --tab: linear-gradient(#36434e, #2a353e); --tab-ink: #f4f8fb; --tab-cut: inset 0 1px #ffffff24, 0 1px 2px #0008;
+  --btn-fill: linear-gradient(#dbe5ed, #afbfcc); --btn-cut: inset 0 1px #ffffffb3, 0 1px 2px #0009;
+  .mode-bar { border-bottom-color: #0a0d10; }
+  .mode-tabs { background: #0d111480; box-shadow: inset 0 1px 2px #0007; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: inset 0 1px #ffffff1f; }
+  .mc-tape { border-block: 1px solid #ffffff14; }
+  .conversation .composer { border-color: #ffffff1f; }
+}
+
+/* ---------- Classic: a rangefinder camera. Satin black body, silver top plate, one red dot. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="classic"] {
+  --s2: #f0554c; --r: 14px; --rc: 8px;
+  --material: var(--grain);
+  --light: linear-gradient(#ffffff05, transparent 40%);
+}
+.v4[data-theme="classic"]:not(#_) {
+  --red: #ff7d74; --green: #9fd3a8; --amber: #e9c078; --violet: #c3bbd9;
+  --card: linear-gradient(#22211f, #191817); --edge: #ffffff17; --cut: inset 0 1px #ffffff26, 0 1px 0 #000, 0 12px 26px -18px #000;
+  --face: 'Helvetica Neue', Helvetica, sans-serif; --face-w: 700; --face-track: -.03em;
+  --bar: linear-gradient(#2b2a28, #1d1c1b);
+  --tab: linear-gradient(#eceae6, #b9b5af); --tab-ink: #131211; --tab-cut: inset 0 1px #fff, 0 1px 2px #000;
+  --btn-fill: var(--tab); --btn-cut: var(--tab-cut);
+  /* The red dot, and nothing else red: bars stay silver. */
+  .mc-hero { background: radial-gradient(circle 8px, #ff8a80, #e0362d 60%, #b3221b 90%, transparent) calc(100% - 22px) 20px / 16px 16px no-repeat, var(--card); }
+  .mc-switch [aria-pressed="true"] { background: none; box-shadow: inset 0 -2px var(--s2); border-radius: 0; }
+  --key-fill: radial-gradient(circle at 16px 50%, #c92521 4px, transparent 5px), var(--tab);
+  .v4-new-task { padding-left: 32px; }
+  .mc-tape { border-top: 1px solid #ffffff20; border-bottom: 2px solid #a4998e; }
+  .skimmer-starters button { border-bottom: 2px solid var(--s2); }
+  /* Subtle optical rangefinder framelines around Agent SKIM1.0. */
+  .skimmer-hero::before {
+    inset: -24% -56%; mask-image: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 180' fill='none' stroke='%23eceae6' stroke-opacity='.28' stroke-width='1.5'%3E%3Cpath d='M24 44V20h24M256 44V20h-24M24 136v24h24M256 136v24h-24'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* ---------- Shore: a beach from above. Sand runs into foam, then deep water, left to right across the page. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="espresso"] {
+  --s2: #b47c50; --r: 18px; --rc: 999px;
+  --material: var(--grain), url('./shore.svg'); --tile: auto, 100% 100%;
+  --light: linear-gradient(transparent, transparent);
+}
+.v4[data-theme="espresso"]:not(#_) {
+  --red: #a62a35; --green: #1d6350; --amber: #7d4c0c; --violet: #5b4785;
+  --card: linear-gradient(#fffcfafa, #fdf7f3f5); --edge: #ffffffd9;
+  --cut: inset 0 1px #fff, 0 1px 2px #8a5a3a14, 0 22px 44px -28px #0b4e6573;
+  --face: 'Avenir Next', Avenir, sans-serif; --face-w: 500; --face-track: -.03em;
+  --bar: linear-gradient(90deg, #fcf6f2, #faf1eb 60%, #e3ebee);
+  --tab: #0b4e65; --tab-ink: #fff; --tab-cut: 0 4px 10px -5px #0b4e6599;
+  --btn-fill: linear-gradient(#135d77, #0b4a60); --btn-cut: inset 0 1px #ffffff33, 0 6px 14px -8px #0b4e65a6;
+  .mode-bar { border-bottom-color: #ddc3b599; }
+  .mode-tabs { background: #b47c501f; }
+  /* What reaches out over the water floats on its own cream pill. */
+  .mc-switch { padding: 3px; border-radius: 999px; background: #fffbf8f0; box-shadow: 0 6px 16px -10px #0b4e6599; }
+  :is(.page-head .btn:not(.primary, .danger), .view-head .btn:not(.primary, .danger), .work-title .icon-btn) { background: #fffbf8e6; }
+  :is(.page-head .btn:not(.primary, .danger), .view-head .btn:not(.primary, .danger), .work-title .icon-btn):hover:not(:disabled) { background: #fff; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); }
+  .mc-tape {
+    overflow: clip;
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+    background: var(--card);
+    box-shadow: var(--cut);
+    > div:first-child, > div:nth-child(4) { padding-left: 20px; }
+  }
+  .mc-tape dt + dd { color: var(--accent); }
+  /* A narrow chat (split view, or beside a tool) is plain sand: the water would lie under its words. */
+  .conversation { background: var(--t-canvas); }
+  .chat-pane-slot:not(.has-panel) > .conversation:not(.in-pane) { background: linear-gradient(90deg, transparent, #f6eae3eb 24% 76%, transparent), var(--material); background-size: auto, var(--tile); }
+}
+
+/* ---------- Tide: the same coast after dark. Deep teal lit from the surface, clay keys, a blush second colour. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="slate"] {
+  --s2: #4f9fc6; --r: 16px; --rc: 999px;
+  --material: var(--grain);
+  --light: radial-gradient(75% 70% at 72% -12%, #3f7f9e80, transparent 78%), linear-gradient(#0b4e65, #0a3344 46%, #08293700), linear-gradient(#082937, #082937);
+}
+.v4[data-theme="slate"]:not(#_) {
+  --red: #ff9d97; --green: #8fd6bd; --amber: #edc88c; --violet: #c3c1f2;
+  --card: linear-gradient(172deg, #ffffff0f, transparent 38%), linear-gradient(#104458, #0b3647);
+  --edge: #d8a9963d; --cut: inset 0 1px #ffffff14, 0 22px 40px -26px #010c12;
+  --face: Futura, 'Avenir Next', sans-serif; --face-w: 500; --face-track: -.015em;
+  --bar: linear-gradient(#0d3b4e, #092f3f);
+  --tab: linear-gradient(#e3b9a7, #d2a08b); --tab-ink: #072835; --tab-cut: inset 0 1px #ffffff59, 0 1px 2px #0006;
+  --btn-fill: var(--tab); --btn-cut: var(--tab-cut);
+  .mode-bar { border-bottom-color: var(--edge); }
+  .mode-tabs { background: #05202b80; }
+  .mc-tape {
+    overflow: clip;
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+    background: var(--card);
+    > div:first-child, > div:nth-child(4) { padding-left: 20px; }
+  }
+  .mc-tape dt + dd { color: var(--accent); }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); }
+  .conversation .composer { border-color: #d8a99659; }
+}
+
+/* ---------- Graphite: a control panel. Steel grey, screwed-down plates, DIN lettering, hazard stripe. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="gunmetal"] {
+  --s2: #93c9e2; --r: 5px; --rc: 4px;
+  --material: linear-gradient(transparent, transparent);
+  --light: linear-gradient(105deg, #0003, #aebfcb1f 38%, transparent 66%, #0003);
+}
+.v4[data-theme="gunmetal"]:not(#_) {
+  --red: #ff8f7d; --green: #9bd6a0; --amber: #ffcb70; --violet: #b7bfe6;
+  --screw: radial-gradient(circle, #11141600 1.4px, #0d0f10 1.6px 2.2px, #aab4ba 2.5px, #69737a 4px, #0c0e0f 4.4px 4.9px, transparent 5.2px);
+  --card: var(--screw) 5px 5px / 12px 12px no-repeat, var(--screw) calc(100% - 5px) 5px / 12px 12px no-repeat, var(--screw) 5px calc(100% - 5px) / 12px 12px no-repeat, var(--screw) calc(100% - 5px) calc(100% - 5px) / 12px 12px no-repeat, linear-gradient(#343a3f, #292e32);
+  --edge: #0c0e0f; --cut: inset 0 1px #ffffff24, inset 0 -1px #0004, 0 1px #ffffff14, 0 8px 18px -12px #000;
+  --face: 'DIN Alternate', 'Avenir Next', sans-serif; --face-w: 700; --face-track: 0;
+  --bar: linear-gradient(#31373b, #24292c);
+  --tab: linear-gradient(#ffc566, #f3a024); --tab-ink: #221500; --tab-cut: inset 0 1px #fff8, 0 1px 2px #000a;
+  --btn-fill: var(--tab); --btn-cut: inset 0 1px #fff8, inset 0 -2px #3b230055;
+  .mode-bar { border-bottom: 1px solid #0c0e0f; background: repeating-linear-gradient(135deg, #ffb43d 0 9px, #15181a 9px 18px) 0 100% / 100% 4px no-repeat, var(--bar); }
+  .mode-tabs { background: #14171999; box-shadow: inset 0 1px 3px #000a; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: inset 0 1px #fff8, inset 0 -2px #13273945; }
+  .mc-tape {
+    overflow: clip;
+    border: 1px solid #0c0e0f;
+    border-radius: var(--r);
+    background: linear-gradient(#1b1f22e6, #23282ce6);
+    box-shadow: inset 0 2px 6px #0007, 0 1px #ffffff16;
+    > div:first-child, > div:nth-child(4) { padding-left: 20px; }
+  }
+  &[data-type="theme"] .mc-tape dt + dd { font-family: var(--face); font-weight: 700; font-size: 28px; letter-spacing: .01em; }
+  .mc-tape dt + dd { color: var(--s2); }
+  .conversation .composer { border-color: #0c0e0f; box-shadow: inset 0 1px #ffffff20, 0 1px #ffffff12; }
+  .skimmer-starters button, .v4-new-task { box-shadow: inset 0 2px #fff7, inset 0 -3px #13273945; }
+}
+
+/* ---------- Onyx: a jeweller's window. Black, champagne hairlines, a facet of light, Didot. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="onyx"] {
+  --s2: #dcc18d; --r: 2px; --rc: 999px;
+  --material: linear-gradient(118deg, transparent 0 58%, #ffffff0a 58% 66%, transparent 66% 69%, #ffffff06 69% 71%, transparent 71%);
+  --light: linear-gradient(transparent, transparent);
+}
+.v4[data-theme="onyx"]:not(#_) {
+  --red: #ff8078; --green: #a5cfae; --amber: #e8c987; --violet: #c8bedb;
+  --card: linear-gradient(118deg, #141312, #0b0b0b 46%, #121110 46.2%, #0a0a0a); --edge: #dcc18d3d; --cut: none;
+  --face: Didot, 'Bodoni 72', 'New York', serif; --face-w: 400; --face-track: -.02em; --face-scale: 1.12;
+  --tab: transparent; --tab-ink: #f7f4ee; --tab-cut: inset 0 0 0 1px var(--s2);
+  --btn-fill: linear-gradient(115deg, #edcd90, #fff3d9 50%, #e1bb77 50.5%, #f2dcae);
+  .mode-bar { border-bottom-color: var(--edge); }
+  .mc-tape { border-color: var(--edge); }
+  &[data-type="theme"] .mc-tape dt + dd { font-family: var(--face); font-weight: 400; font-size: 32px; font-variant-numeric: lining-nums; }
+  .mc-switch [aria-pressed="true"] { background: none; color: var(--s2); box-shadow: inset 0 -1.5px var(--s2); border-radius: 0; }
+  .conversation .composer { border-color: #dcc18d50; }
+  .skimmer-starters button { border-color: #dcc18d88; }
+  .mc-tape dt + dd { color: var(--s2); }
+}
+
+/* ---------- Chrome: polished metal. Bevels that catch the light, marine glass, signal orange. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="chrome"] {
+  --s2: #b8400e; --r: 20px; --rc: 999px;
+  --material: linear-gradient(transparent, transparent);
+  --light: linear-gradient(172deg, #f7f9fb, #cfd6dd 30%, #eef1f4 52%, #c9d1d9 78%, #e6ebef);
+}
+.v4[data-theme="chrome"]:not(#_) {
+  --red: #a32330; --green: #17614a; --amber: #7f4c06; --violet: #54408f;
+  --card: linear-gradient(#fdfefe, #eef1f4 46%, #e2e7ec 54%, #f1f4f6);
+  --edge: #93a1ae; --cut: inset 0 1px #fff, inset 0 -1px #fff, inset 0 0 0 3px #ffffff8c, 0 1px 0 #fff, 0 12px 26px -16px #2a3f5280;
+  --face: 'Avenir Next', Avenir, sans-serif; --face-w: 700; --face-track: -.03em;
+  --bar: linear-gradient(#fbfcfd, #dbe1e7 50%, #ccd4dc 51%, #dfe5ea);
+  --tab: linear-gradient(#2d78a8, #0f4c75 50%, #0b3f63 51%, #14587f); --tab-ink: #fff; --tab-cut: inset 0 1px #ffffff80, 0 1px 3px #0b2a4266;
+  --btn-fill: var(--tab); --btn-cut: var(--tab-cut);
+  .mode-bar { border-bottom-color: #93a1ae; }
+  .mode-tabs { background: linear-gradient(#b9c3cc, #dde3e8); box-shadow: inset 0 1px 2px #40566866, 0 1px #fff; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: inset 0 1px #fff, inset 0 -2px #b8400e44; }
+  .mc-tape { border-block-color: #93a1ae; box-shadow: inset 0 1px #ffffffb0, 0 1px #ffffffb0; }
+  .mc-tape dt + dd { color: var(--accent); }
+  .skimmer-starters button { box-shadow: inset 0 1px #fff, inset 0 -2px #b8400e44; }
+}
+
+/* ---------- Mist: fog over a river. Warm linen, cool grey air coming down from the top, stone-coloured keys. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="alabaster"] {
+  --s2: #738488; --r: 14px; --rc: 9px;
+  --material: var(--grain);
+  --light: radial-gradient(85% 75% at 78% -14%, #a6b6bab3, transparent 76%), linear-gradient(#d0d8da, #e9e8e5 38%, #efece7 64%, #e1ddd7);
+}
+.v4[data-theme="alabaster"]:not(#_) {
+  --red: #9e2b33; --green: #2a6048; --amber: #774b0b; --violet: #57487f;
+  --card: linear-gradient(#fcfbf9, #f7f5f2); --edge: #ffffffd9;
+  --cut: inset 0 1px #fff, 0 0 0 1px #73848826, 0 20px 40px -28px #3d505699;
+  --face: 'New York', 'Iowan Old Style', Georgia, serif; --face-w: 500; --face-track: -.025em; --face-scale: 1.04;
+  --bar: linear-gradient(#f7f5f2, #eae8e4);
+  --tab: #fff; --tab-ink: #2c3d43; --tab-cut: 0 0 0 1px #7384882e, 0 3px 8px -4px #3d505680;
+  --btn-fill: linear-gradient(#4a5f66, #394b51); --btn-cut: inset 0 1px #ffffff2e, 0 6px 14px -9px #3d5056;
+  .mode-bar { border-bottom-color: #a6b6ba80; }
+  .mode-tabs { background: #73848824; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); }
+  .mc-tape { border-block: 1px solid #a6b6bab3; }
+  .mc-tape dt + dd { color: var(--accent); }
+}
+
+/* ---------- Cloud: first light from a plane window. Blue into rose, frosted panes, round soft type. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="ice"] {
+  --s2: #c23a6b; --r: 28px; --rc: 999px;
+  --material: radial-gradient(60% 26% at 22% 78%, #ffffffd9, transparent), radial-gradient(48% 20% at 78% 66%, #ffffffbf, transparent), radial-gradient(70% 24% at 60% 100%, #fff, transparent);
+  --light: linear-gradient(176deg, #c5d6fb, #dde4fc 34%, #f7e3ea 66%, #fdeee2);
+}
+.v4[data-theme="ice"]:not(#_) {
+  --red: #b3264a; --green: #17664f; --amber: #84500a; --violet: #6b3fb0;
+  --card: #ffffff9e; --edge: #ffffffd9; --cut: 0 18px 44px -24px #3b47c966, inset 0 1px #fff;
+  --face: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; --face-w: 700; --face-track: -.025em;
+  --bar: #ffffff80;
+  --tab: #fff; --tab-ink: #3b47c9; --tab-cut: 0 4px 12px -4px #3b47c959;
+  --btn-fill: linear-gradient(112deg, #3944c1, #773ea7); --btn-cut: 0 6px 16px -6px #3b47c970, inset 0 1px #ffffff45;
+  .mode-bar { border-bottom-color: #ffffffb3; }
+  .mode-tabs { background: #3b47c914; }
+  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card) { backdrop-filter: blur(18px) saturate(1.3); }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: 0 4px 12px -4px #c23a6b40, inset 0 1px #fff9; }
+  .mc-tape {
+    overflow: clip;
+    border: 1px solid #ffffffd9;
+    background: linear-gradient(105deg, #ffffffad, #ffe0ecbf);
+    box-shadow: 0 12px 28px -18px #c23a6b44, inset 0 1px #fff;
+    border-radius: var(--r);
+    > div:first-child, > div:nth-child(4) { padding-left: 20px; }
+  }
+  .mc-tape dt + dd { color: var(--accent); }
+}
+
+/* ---------- Porcelain: a tea bowl. White glaze, a celadon rim line, one gold-mended seam. ---------- */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="porcelain"] {
+  --s2: #8f6a1c; --r: 22px; --rc: 11px;
+  --material: linear-gradient(transparent, transparent);
+  --light: radial-gradient(90% 70% at 20% 0, #fff, transparent), linear-gradient(#fdfdfb, #f0f4ee);
+}
+.v4[data-theme="porcelain"]:not(#_) {
+  --red: #b0261f; --green: #1d6353; --amber: #7f560c; --violet: #56468c;
+  --seam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='190' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23b98a2c' stroke-width='2.2'%3E%3Cpath d='M230 34 196 47 178 41 151 66 146 92 112 113 98 141 63 152'/%3E%3Cpath d='M151 66 128 52 119 28 96 0' stroke-width='1.7'/%3E%3Cpath d='M112 113 121 139 113 162' stroke-width='1.2'/%3E%3Cpath d='M178 41 183 18' stroke-width='1.1'/%3E%3C/g%3E%3Cpath d='M230 33 196 46 178 40 151 65 146 91 112 112 98 140 63 151M151 65 128 51 119 27 96 0' stroke='%23ecd08a' stroke-width='.8'/%3E%3C/svg%3E");
+  --card: linear-gradient(160deg, #fff, #f8faf7); --edge: #cfd8cf;
+  --cut: inset 0 0 0 5px #fff, inset 0 0 0 6px #1d635338, 0 14px 30px -22px #14201c80;
+  --face: Optima, 'Gill Sans', sans-serif; --face-w: 500; --face-track: -.02em; --face-scale: 1.05;
+  --tab: #1d6353; --tab-ink: #fff; --tab-cut: none;
+  --btn-cut: 0 0 0 1px #fff, 0 0 0 2px #b69042aa;
+  .mc-hero { background: var(--seam) 100% 0 no-repeat, var(--card); }
+  .chat-pane-slot:not(.has-panel) > .conversation:not(.in-pane) { background: var(--seam) 100% 44px no-repeat; }
+  .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: inset 0 0 0 1px #b6904288; }
+  .v4-new-task, .skimmer-starters button { box-shadow: inset 0 0 0 3px var(--t-rail), inset 0 0 0 4px #b69042; }
+  .mc-tape { border-block: 1px solid #b69042; }
+  .mc-tape dt + dd { color: var(--accent); }
+}
+
+/* ================= the shared half ================= */
+/* :where keeps this half weaker than any theme block above. */
+.v4:where([data-theme]:not([data-theme="blueprint"])):not(#_) {
+  --skimmer: var(--accent);
+  --sheen: linear-gradient(transparent, transparent);
+  --m-line: color-mix(in srgb, var(--t-text) 13%, transparent);
+  :is(.conversation, .home-hero__ask, .artifact, .page, .vc, .modal) { --radius-sm: min(var(--rc), 8px); --radius: min(var(--rc), 12px); --radius-lg: min(var(--r), 18px); --field-radius: min(var(--r), 20px); }
+
+  /* headings */
+  &[data-type="theme"] :is(.mc-hero h1, .page-head h1, .vc h1, .thread-welcome h2, .v4-set-head h2, .mc :is(.mc-fleet, .mc-pad, .mc-outlook) h2, .hp-card h2, .home-hero__title, .modal h2) {
+    font-family: var(--face); font-weight: var(--face-w); font-style: var(--face-style, normal); letter-spacing: var(--face-track, 0);
+  }
+  &[data-type="theme"] .mc-hero h1 { font-size: calc(42px * var(--face-scale, 1)); }
+
+  /* ground: the material shows through, words sit on cards */
+  &[data-layout="modes"] .main { background: var(--material), var(--light), var(--t-canvas); background-size: var(--tile, auto), auto, auto; }
+  &[data-layout="modes"] :is(.mc, .chat-pane-slot, .main > .page, .main > .vc) { background: transparent; }
+  .mode-bar, .titlebar { background: var(--bar, var(--t-canvas)); }
+
+  /* cards */
+  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card, .v4-set-section, .ws-card, .need-card) { border: 1px solid var(--edge); border-radius: var(--r); background: var(--card); box-shadow: var(--cut); }
+  .mc-burn .ck-area svg { clip-path: inset(-20px 0 0 round 0 0 var(--r) var(--r)); }
+  .mc-burn .ck-area:not([data-columns]) .ck-axis { inset-inline: 24px; span { padding: 1px 8px; border-radius: 6px; background: color-mix(in srgb, var(--t-chrome) 88%, transparent); color: var(--text); } }
+  .mc-pad form { border-radius: min(var(--r), 16px); }
+  .btn, .mc-quiet, .mc-pad .btn, .hp-btn { border-radius: var(--rc); }
+  .btn:not(.primary, .btn--primary, .danger) { background: color-mix(in srgb, var(--t-text) 8%, transparent); }
+  .btn:not(.primary, .btn--primary, .danger):hover:not(:disabled) { background: color-mix(in srgb, var(--t-text) 14%, transparent); }
+  :is(.v4-plan, .cloud-skimmer) { border-color: var(--m-line); background: var(--t-canvas); }
+  .message.message-user .bubble.user { background: color-mix(in oklab, var(--s2) 13%, var(--t-chrome)); color: var(--t-text); }
+  :is(.btn.primary, .btn--primary):not(:disabled), .send:not(.stop, .idle) { background: var(--btn-fill, var(--accent)); color: var(--on-accent); box-shadow: var(--btn-cut, none); }
+
+  /* Keep primary actions distinct from shortcuts and secondary actions. */
+  .v4-new-task, .mc-pad footer .btn:not(.danger, :disabled) {
+    border-radius: var(--rc);
+    background: var(--btn-fill, var(--accent-red));
+    color: var(--on-accent);
+    box-shadow: var(--btn-cut, none);
+    font-weight: 600;
+    &:hover:not(:disabled) { filter: brightness(1.07); }
+  }
+  .v4-new-task {
+    background: var(--key-fill, var(--btn-fill, var(--accent-red)));
+    kbd { color: inherit; }
+  }
+  .skimmer-starters button {
+    background: var(--t-secondary);
+    color: var(--t-on-secondary);
+    border-radius: var(--rc);
+    .icon { color: inherit; }
+    &:hover { background: color-mix(in srgb, var(--t-secondary) 92%, var(--t-on-secondary)); }
+  }
+
+  /* tabs */
+  .mode-tabs, .mode-tabs button { border-radius: var(--rc); }
+  .mode-tabs [aria-current="page"] { background: var(--tab); color: var(--tab-ink); box-shadow: var(--tab-cut); font-weight: 600; }
+  .mc-switch button { border-radius: var(--rc); }
+
+  /* two colours at work: accent leads, the second answers */
+  .mc { --c1: var(--accent); --mc-glow: var(--accent); --mc-halo: color-mix(in srgb, var(--accent) 34%, transparent); }
+  .mc-dial .mc-arc:not([data-high]) { stroke: var(--s2); filter: none; }
+  .mc-key-ticks { background: repeating-linear-gradient(90deg, var(--accent) 0 1.6px, transparent 1.6px 4.6px); }
+  .mc-key-arc { background: var(--s2); }
+  :is(.mc-now button, .mode-need, .mc-agent h3 .is-working)::before { background: var(--s2); }
+  .home-shell { --c1: var(--accent); --c2: var(--s2); --c3: var(--violet); --c4: var(--green); --c5: var(--amber); }
+  .my-business-page { --ma-s1: var(--accent); --ma-s2: var(--s2); --ma-s3: var(--violet); --ma-s4: var(--green); --ma-s5: var(--amber); }
+  :is(.v4-thread.active, .v4-set-nav button.active) { background: color-mix(in oklab, var(--accent) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent); }
+}
+
+/* The picker's preview shows both colours and the theme's own corners. */
+.v4 .theme-swatch[data-theme]:not([data-theme="blueprint"]) {
+  i::before { box-shadow: 0 11px var(--s2), 0 22px var(--t-dim); }
+  em { background: var(--t-secondary); border-radius: min(var(--r), 12px); }
+}

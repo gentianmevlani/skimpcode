@@ -1,0 +1,14 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* GlyphTide (background-ascii-plasma.tsx): the canvas takes its glyph colour and face from here. */
+.morf-home .glyph-tide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  font-family: 'Geist Mono', var(--font-mono, ui-monospace, monospace);
+  /* Light ink on the card's dark wall; the shade under the text keeps it readable. */
+  color: rgba(var(--hero-ink-rgb, 255, 255, 255), 0.78);
+}

@@ -1,0 +1,60 @@
+/*
+ * The comms makers (Newsletter, Announcement, Campaign): the send step (SendToCustomers.tsx) and the panels' own bits. The
+ * panel's plain steps are the makers' shared ones (.wsmk, invoice/invoice-maker.css). Theme tokens only.
+ */
+.wscomms { display: flex; flex-direction: column; gap: 16px; }
+.wscomms__count { margin: 0; font-size: calc(13px * var(--text-scale, 1)); }
+.wscomms__count strong { font-variant-numeric: tabular-nums; }
+
+.wscomms__people { display: grid; gap: 2px; max-height: 260px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.wscomms__people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: calc(9px * var(--radius-scale, 1)); }
+.wscomms__people li:hover { background: var(--fill-1); }
+.wscomms__people .wsmk__check { align-items: center; }
+.wscomms__people .wsmk__check > span { display: grid; min-width: 0; }
+.wscomms__people small, .wscomms__opted small { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); overflow-wrap: anywhere; }
+.wscomms__out { color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); }
+.wscomms__out:hover { color: var(--accent-ink, var(--accent)); }
+.wscomms__sent { color: var(--signal-green); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.wscomms__opted { font-size: calc(12.5px * var(--text-scale, 1)); color: var(--fg-2); }
+.wscomms__opted summary { cursor: pointer; }
+.wscomms__opted ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.wscomms__opted li { display: flex; justify-content: space-between; gap: 8px; }
+
+.wscomms__body { min-height: 180px; }
+.wscomms__address { min-height: 58px; resize: vertical; }
+.wscomms__attach { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+.wscomms__footer, .wscomms__preview pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--fill-1);
+  color: var(--fg-2);
+  font: 400 calc(12px * var(--text-scale, 1))/1.45 var(--font-sans);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wscomms__preview { display: grid; gap: 6px; }
+.wscomms__preview p { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.wscomms__preview p span { color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+.wscomms__preview pre { max-height: 240px; overflow: auto; background: var(--plate-solid); color: var(--fg); }
+
+.wscomms__progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wscomms__progress p { margin: 0; font-size: calc(13px * var(--text-scale, 1)); }
+.wscomms__progress progress { grid-column: 1; width: 100%; accent-color: var(--accent); }
+.wscomms__progress button { grid-row: 1 / span 2; grid-column: 2; }
+.wscomms__failed { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+.wscomms__failed strong { color: var(--signal-red); font-weight: 600; }
+
+/* A maker's own choices (the Announcement's kind, the Campaign's networks). */
+.wscomms__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.wscomms__chip { min-height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--plate-solid); color: var(--fg); font: 600 calc(12px * var(--text-scale, 1))/1 var(--font-sans); cursor: pointer; }
+.wscomms__chip[aria-pressed='true'] { border-color: transparent; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-ink, var(--accent)); }
+.wscomms__chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wscomms__doc { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); font-size: calc(13px * var(--text-scale, 1)); }
+.wscomms__doc strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wscomms__tabs { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--fill-1); }
+.wscomms__tabs button { flex: 1; min-height: 28px; border: 0; border-radius: 999px; background: none; color: var(--fg-2); font: 600 calc(12px * var(--text-scale, 1))/1 var(--font-sans); cursor: pointer; }
+.wscomms__tabs button[aria-pressed='true'] { background: var(--plate-solid); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+.wscomms__tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

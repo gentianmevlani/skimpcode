@@ -1,0 +1,419 @@
+/*
+ * Music on your Mac, drawn as macOS's Now Playing widget: the record's cover, its title and artist, a thin
+ * progress line with elapsed and remaining time, and plain transport glyphs around one round play button.
+ * The cover tints the card from behind. Light and dark come from the desktop's own ink (--fg, --fill-*).
+ */
+.nm {
+  --nm-ink: var(--fg);
+  --nm-ink-2: color-mix(in srgb, var(--fg) 62%, transparent);
+  --nm-ink-3: color-mix(in srgb, var(--fg) 42%, transparent);
+  --nm-track: color-mix(in srgb, var(--fg) 14%, transparent);
+  --nm-hover: color-mix(in srgb, var(--fg) 8%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  overflow: hidden auto;
+  color: var(--nm-ink);
+  font-size: calc(12px * var(--text-scale, 1));
+  container-type: inline-size;
+  scrollbar-width: none;
+}
+.nm::-webkit-scrollbar { display: none; }
+.nm p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.nm button {
+  cursor: pointer;
+}
+.nm button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.nm button:focus-visible,
+.nm input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── The cover's light behind the card ─────────────────────────────────────────────────────────────────────── */
+.nm__glow {
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background:
+    radial-gradient(60% 60% at 25% 20%, hsl(var(--nm-a, 220) 70% 60% / 0.55), transparent 70%),
+    radial-gradient(60% 60% at 80% 85%, hsl(var(--nm-b, 280) 70% 55% / 0.45), transparent 70%);
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) saturate(1.4);
+  opacity: 0.38;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.nm__glow[data-art] { opacity: 0.32; }
+html[data-mode='dark'] .nm__glow { opacity: 0.45; }
+
+/* ── Header: which app, and its setup ─────────────────────────────────────────────────────────────────────── */
+.nm__header,
+.nm__connection,
+.nm__volume,
+.nm__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nm__header {
+  justify-content: space-between;
+}
+.nm__text-button {
+  border: 0;
+  padding: 4px 6px;
+  border-radius: calc(6px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--nm-ink-3);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+}
+.nm__text-button:hover { background: var(--nm-hover); color: var(--nm-ink-2); }
+.nm__tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--nm-track);
+  border-radius: calc(8px * var(--radius-scale, 1));
+}
+.nm__tabs button {
+  min-height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(6px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--nm-ink-2);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nm__tabs button[aria-pressed='true'] {
+  background: var(--plate-solid, rgb(var(--void-rgb)));
+  color: var(--nm-ink);
+  box-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.12), 0 0 0 0.5px rgba(var(--shade-rgb), 0.06);
+}
+html[data-mode='dark'] .nm__tabs button[aria-pressed='true'] { background: color-mix(in srgb, var(--fg) 18%, transparent); box-shadow: none; }
+
+/* ── Empty states ─────────────────────────────────────────────────────────────────────────────────────────── */
+.nm__empty-player,
+.nm--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding-block: 20px;
+}
+.nm__empty-player {
+  flex: 1;
+}
+.nm__empty-player p {
+  max-width: 34ch;
+}
+
+/* ── Now playing: cover, title, artist ────────────────────────────────────────────────────────────────────── */
+.nm__now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.nm__cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: linear-gradient(135deg, hsl(var(--nm-a, 220) 62% 58%), hsl(var(--nm-b, 280) 58% 42%));
+  color: rgba(var(--void-rgb), 0.92);
+  box-shadow: 0 6px 16px -6px rgba(var(--shade-rgb), 0.35), 0 0 0 0.5px rgba(var(--shade-rgb), 0.1);
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nm__now[data-state='paused'] .nm__cover { transform: scale(0.94); }
+.nm__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nm__meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nm__title,
+.nm__artist,
+.nm__album {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nm__title {
+  color: var(--nm-ink);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.nm__artist {
+  color: var(--nm-ink-2);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.3;
+}
+.nm__album {
+  color: var(--nm-ink-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+/* Three bars that move while the record plays, as Music marks the playing song. */
+.nm__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  align-self: flex-start;
+  height: 12px;
+  margin-top: 4px;
+}
+.nm__bars i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: calc(1px * var(--radius-scale, 1));
+  background: var(--accent, #fa2d48);
+  transform-origin: bottom;
+  animation: nm-bar 900ms ease-in-out infinite alternate;
+}
+.nm__bars i:nth-child(2) { animation-delay: -300ms; animation-duration: 700ms; }
+.nm__bars i:nth-child(3) { animation-delay: -600ms; animation-duration: 1100ms; }
+@keyframes nm-bar {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+/* ── Sliders: a thin line that fills, with a knob only under the hand ─────────────────────────────────────── */
+.nm input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nm input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: calc(2px * var(--radius-scale, 1));
+  background: linear-gradient(to right, var(--nm-ink-2) var(--p, 0%), var(--nm-track) var(--p, 0%));
+}
+.nm input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgb(var(--void-rgb));
+  box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.3), 0 0 0 0.5px rgba(var(--shade-rgb), 0.12);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.nm input[type='range']:is(:hover, :focus-visible, :active)::-webkit-slider-thumb { opacity: 1; transform: none; }
+.nm input[type='range']:is(:hover, :active)::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--nm-ink) var(--p, 0%), var(--nm-track) var(--p, 0%));
+}
+.nm input[type='range']:disabled { cursor: default; }
+
+.nm__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nm__time {
+  display: flex;
+  justify-content: space-between;
+  color: var(--nm-ink-3);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Transport ────────────────────────────────────────────────────────────────────────────────────────────── */
+.nm__transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-inline: 2px;
+}
+.nm__transport button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nm-ink);
+  transition: background-color 120ms ease, transform 120ms ease-out, color 120ms ease;
+}
+.nm__transport button:hover:not(:disabled) { background: var(--nm-hover); }
+.nm__transport button:active:not(:disabled) { transform: scale(0.9); }
+.nm__transport button[aria-label='Shuffle'],
+.nm__transport button[aria-label^='Repeat'] {
+  width: 28px;
+  height: 28px;
+  color: var(--nm-ink-3);
+}
+.nm__transport button[aria-pressed='true'] {
+  color: var(--accent, #fa2d48);
+}
+.nm__transport button.nm__play {
+  width: 44px;
+  height: 44px;
+  background: var(--nm-ink);
+  color: rgb(var(--void-rgb));
+  box-shadow: 0 4px 12px -4px rgba(var(--shade-rgb), 0.35);
+}
+.nm__transport button.nm__play:hover:not(:disabled) { background: var(--nm-ink); transform: scale(1.04); }
+.nm__play-glyph { transform: translateX(1.5px); }
+.nm__transport small {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: calc(8.5px * var(--text-scale, 1));
+  font-weight: 700;
+}
+
+/* ── Volume and a Spotify link ────────────────────────────────────────────────────────────────────────────── */
+.nm__volume {
+  gap: 8px;
+  color: var(--nm-ink-3);
+}
+.nm__volume svg {
+  flex-shrink: 0;
+}
+.nm__link {
+  margin-top: auto;
+  padding-top: 2px;
+}
+.nm__link input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  border-radius: calc(8px * var(--radius-scale, 1));
+  padding: 0 10px;
+  background: var(--nm-track);
+  color: var(--nm-ink);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.nm__link input::placeholder { color: var(--nm-ink-3); }
+
+.nm__error {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nm__error p {
+  width: 100%;
+  color: var(--bad);
+}
+
+/* ── A small card keeps the record and its controls; a wide one gives the cover more room ────────────────── */
+@container (max-width: 300px) {
+  .nm__album,
+  .nm__volume,
+  .nm__link { display: none; }
+  .nm__cover { width: 52px; height: 52px; border-radius: calc(8px * var(--radius-scale, 1)); }
+  .nm__transport button[aria-label='Shuffle'],
+  .nm__transport button[aria-label^='Repeat'] { display: none; }
+  .nm__transport { justify-content: center; gap: 14px; }
+}
+@container (min-width: 420px) {
+  .nm__cover { width: 84px; height: 84px; border-radius: calc(12px * var(--radius-scale, 1)); }
+  .nm__title { font-size: calc(17px * var(--text-scale, 1)); }
+}
+
+/* ── Setup, in Settings ───────────────────────────────────────────────────────────────────────────────────── */
+.nm--setup {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+.nm__connections {
+  display: flex;
+  flex-direction: column;
+}
+.nm__connection {
+  padding: 16px 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line-soft);
+}
+.nm__connection:last-child {
+  border-bottom: 0;
+}
+.nm__connection-copy {
+  display: flex;
+  flex: 1;
+  min-width: 150px;
+  flex-direction: column;
+  gap: 4px;
+}
+.nm__connection-copy span {
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm__bars i { animation: none; transform: scaleY(0.7); }
+  .nm__cover,
+  .nm__glow,
+  .nm__transport button,
+  .nm input[type='range']::-webkit-slider-thumb { transition: none; }
+}
+@media (max-width: 480px) {
+  .nm {
+    padding: 12px;
+    gap: 12px;
+  }
+  .nm--setup {
+    padding: 0;
+  }
+  .nm__connection > button {
+    margin-left: 32px;
+  }
+}
+
+/* SkimpCode's dark theme draws the shared primary button almost black on black; the card's main action stays readable here. */
+.morf-home .nm .btn--primary { border-color: var(--fg); background-color: var(--fg); color: var(--bg, #0b0b0c); }
+.morf-home .nm .btn--primary:hover:not(:disabled) { border-color: var(--fg-2); background-color: var(--fg-2); }
+
+/* Done, back from the in-card setup list to the player. */
+.morf-home .nm__setup-done { align-self: flex-end; }

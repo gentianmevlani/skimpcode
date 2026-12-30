@@ -1,0 +1,20 @@
+/* Jargonaut reuses VibeCheck's bar, views and body (vibecheck.css); only its rows are its own. */
+/* Shown under every view. */
+.jg-sweep { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 20px 10px; }
+.jg-sweep p { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; text-wrap: pretty; }
+.jg-sweep .btn { flex: none; }
+.jg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.jg-list:empty { display: none; }
+.jg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: var(--radius-sm); background: var(--panel); }
+.jg-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jg-main b { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jg-sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jg-tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.jg-tags a.tag { text-decoration: none; }
+.jg-actions { display: flex; gap: 6px; }
+.jg-session .jg-files { grid-column: 1 / -1; }
+.jg-files summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.jg-files pre { margin: 6px 0 0; padding: 8px 10px; max-height: 180px; overflow: auto; background: var(--g24); border-radius: var(--radius-sm); font: 12px/1.6 var(--mono); color: var(--g206); }
+.jg-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.jg-empty { color: var(--muted); font-size: 12px; padding: 14px 2px; list-style: none; }
+@container (max-width: 520px) { .jg-row { grid-template-columns: minmax(0, 1fr); } .jg-tags, .jg-actions { justify-content: flex-start; } }

@@ -1,0 +1,6 @@
+/* The example's two flourishes: a cable drawing on, and its pin seating. The resting state never depends on them. */
+@keyframes vis-ip-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vis-ip-seat { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.vis-ip-draw { animation: vis-ip-draw 260ms cubic-bezier(.22, 1, .36, 1); }
+.vis-ip-seat { animation: vis-ip-seat 200ms cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .vis-ip-draw, .vis-ip-seat { animation: none; } }

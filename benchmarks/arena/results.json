@@ -1,0 +1,2590 @@
+{
+  "schema": "skimpcode.arena/v1",
+  "mode": "local",
+  "seed": 271828,
+  "repeats": 1,
+  "seal": "544db9a399d0d729ca1b7011dded33e29e971211598f640f654fd66e5284531d",
+  "evidenceHash": "c21b3416f15b7a7939663e4f3bda9872c1c5f9a43e10d67e611c036a41c34509",
+  "scorerHash": "0f48b87490ce9d4365d347896ca5f06e36781981e321e52f2561440995908baa",
+  "ledgerHash": null,
+  "model": "qwen2.5-coder:7b",
+  "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "openCode": "opencode v2.5.0",
+  "summary": [
+    {
+      "agent": "skimpcode",
+      "attempts": 25,
+      "verified": 8,
+      "valid": 8,
+      "completedInvalid": 13,
+      "errors": 4,
+      "tokens": 43067,
+      "elapsedMs": 140208,
+      "tokensPerPass": 5383.375,
+      "msPerPass": 17526,
+      "medianPassingMs": 4540.5,
+      "usd": null,
+      "usdPerPass": null
+    },
+    {
+      "agent": "opencode",
+      "attempts": 25,
+      "verified": 9,
+      "valid": 9,
+      "completedInvalid": 15,
+      "errors": 0,
+      "tokens": 240220,
+      "elapsedMs": 306946,
+      "tokensPerPass": 26691.11111111111,
+      "msPerPass": 34105.11111111111,
+      "medianPassingMs": 10789,
+      "usd": null,
+      "usdPerPass": null
+    }
+  ],
+  "comparisons": [
+    {
+      "agent": "opencode",
+      "taskWins": 2,
+      "taskLosses": 3,
+      "delta": -0.04,
+      "interval95": [
+        -0.242081,
+        0.160586
+      ],
+      "pValue": 1,
+      "msRatioPerPass": {
+        "point": 0.5138819205984114,
+        "interval95": [
+          0.2847717612675579,
+          1.008963695534141
+        ]
+      },
+      "tokenRatioPerPass": {
+        "point": 0.2016916784614104,
+        "interval95": [
+          0.11147970890972267,
+          0.41282987448221314
+        ]
+      },
+      "shared": 6,
+      "commonPasses": [
+        {
+          "agent": "skimpcode",
+          "ms": 32718,
+          "tokens": 8369
+        },
+        {
+          "agent": "opencode",
+          "ms": 65805,
+          "tokens": 57573
+        }
+      ],
+      "origIndex": 0,
+      "holmThreshold": 0.05,
+      "holmSignificant": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "offset",
+      "group": "pagination",
+      "prompt": "Read offset.ts and make one minimal exact-text edit. Pages start at one. Return the zero-based offset of the first item. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(page: number, size: number) {\n  return page * size;\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "offset",
+          "round": 1,
+          "index": 6,
+          "promptHash": "98808db9235d59d4a904cbe2d9ff597e2c3c8ea7b17ff89feb9a5032534378e1",
+          "starterHash": "73f596a1b0d749ece7a9cade021dbc73f73b55235e552e6f2689861aa0089700",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1402,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1488,
+              "output": 33
+            },
+            {
+              "step": "read",
+              "input": 1548,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1623,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1698,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1735,
+              "output": 17
+            }
+          ],
+          "tokens": 9609,
+          "reportedUsd": null,
+          "elapsedMs": 9900,
+          "verifiedMs": 10072,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(page: number, size: number) {\n  return page * size + 1;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "offset",
+          "round": 1,
+          "index": 7,
+          "promptHash": "98808db9235d59d4a904cbe2d9ff597e2c3c8ea7b17ff89feb9a5032534378e1",
+          "starterHash": "73f596a1b0d749ece7a9cade021dbc73f73b55235e552e6f2689861aa0089700",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 394,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 497,
+              "output": 34
+            },
+            {
+              "step": "answer",
+              "input": 439,
+              "output": 15
+            }
+          ],
+          "tokens": 1397,
+          "reportedUsd": null,
+          "elapsedMs": 4439,
+          "verifiedMs": 4439,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(page: number, size: number) {\n  return page * size + 1;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "group": "pagination",
+      "prompt": "Read cursor.ts and make one minimal exact-text edit. Return the final item, or null for an empty page. Preserve zero. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a[0] ?? null;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "cursor",
+          "round": 1,
+          "index": 28,
+          "promptHash": "83dec3ec31347d5b90bd5d9402bb9325081e7aabe070dac9f013f4ef6f2f190e",
+          "starterHash": "e11db96905583f8f5ec0045a103f8430e189796d6e42856e012690a6d618af91",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 394,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 521,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 450,
+              "output": 38
+            }
+          ],
+          "tokens": 1442,
+          "reportedUsd": null,
+          "elapsedMs": 4489,
+          "verifiedMs": 4629,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a[0] || null;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "cursor",
+          "round": 1,
+          "index": 29,
+          "promptHash": "83dec3ec31347d5b90bd5d9402bb9325081e7aabe070dac9f013f4ef6f2f190e",
+          "starterHash": "e11db96905583f8f5ec0045a103f8430e189796d6e42856e012690a6d618af91",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1404,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1489,
+              "output": 27
+            },
+            {
+              "step": "read",
+              "input": 1543,
+              "output": 16
+            },
+            {
+              "step": "edit",
+              "input": 1615,
+              "output": 28
+            },
+            {
+              "step": "read",
+              "input": 1670,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1704,
+              "output": 26
+            }
+          ],
+          "tokens": 9555,
+          "reportedUsd": null,
+          "elapsedMs": 10736,
+          "verifiedMs": 10847,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a[0] === undefined null;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Compilation failed"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "group": "pagination",
+      "prompt": "Read window.ts and make one minimal exact-text edit. Show up to the first four items in their original order. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.slice(1, 4);\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "window",
+          "round": 1,
+          "index": 46,
+          "promptHash": "52eb414690186d875a35b3f013a60f11ded046f8ede501e6b7fa4903ed1ebec8",
+          "starterHash": "3e05fa555b3b8fb8a11d199389c22456eff057a2c73209f1b4cf1a7ff90c91da",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1401,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1487,
+              "output": 38
+            },
+            {
+              "step": "read",
+              "input": 1552,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1624,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1696,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1730,
+              "output": 25
+            }
+          ],
+          "tokens": 9618,
+          "reportedUsd": null,
+          "elapsedMs": 12369,
+          "verifiedMs": 12553,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.slice(0, 3);\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "window",
+          "round": 1,
+          "index": 47,
+          "promptHash": "52eb414690186d875a35b3f013a60f11ded046f8ede501e6b7fa4903ed1ebec8",
+          "starterHash": "3e05fa555b3b8fb8a11d199389c22456eff057a2c73209f1b4cf1a7ff90c91da",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 391,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 37
+            },
+            {
+              "step": "answer",
+              "input": 438,
+              "output": 27
+            }
+          ],
+          "tokens": 1405,
+          "reportedUsd": null,
+          "elapsedMs": 4732,
+          "verifiedMs": 4732,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.slice(0, 3);\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "overflow",
+      "group": "pagination",
+      "prompt": "Read overflow.ts and make one minimal exact-text edit. There are ten visible slots. Show overflow only when items remain hidden. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return n >= 10;\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "overflow",
+          "round": 1,
+          "index": 0,
+          "promptHash": "713c9388ed940d996dc8f0233b948fff64cfa33a1c86fef5451c335e14dd4d71",
+          "starterHash": "9c55f9d3ec16f7500c06ef7078f13b408e1e32e36a196432a516a75be14b014a",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1401,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1485,
+              "output": 37
+            },
+            {
+              "step": "read",
+              "input": 1560,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1629,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1698,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1729,
+              "output": 24
+            }
+          ],
+          "tokens": 9628,
+          "reportedUsd": null,
+          "elapsedMs": 10247,
+          "verifiedMs": 10432,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n > 9;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "overflow",
+          "round": 1,
+          "index": 1,
+          "promptHash": "713c9388ed940d996dc8f0233b948fff64cfa33a1c86fef5451c335e14dd4d71",
+          "starterHash": "9c55f9d3ec16f7500c06ef7078f13b408e1e32e36a196432a516a75be14b014a",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 393,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 36
+            },
+            {
+              "step": "answer",
+              "input": 449,
+              "output": 22
+            }
+          ],
+          "tokens": 1412,
+          "reportedUsd": null,
+          "elapsedMs": 4468,
+          "verifiedMs": 4617,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n > 5;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "columns",
+      "group": "pagination",
+      "prompt": "Read columns.ts and make one minimal exact-text edit. Clamp the integer column count to one through four inclusive. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return Math.max(1, n);\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "columns",
+          "round": 1,
+          "index": 4,
+          "promptHash": "d32d4dfd0f23c24e95bf1e9710e09556a02ff3468b78e803d57ec04cd8745fb3",
+          "starterHash": "b738c89cb7f098a5c1ba695cddf95e2aa848a5b33360fcdc7f7d9359ea75b802",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 390,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 517,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 446,
+              "output": 21
+            }
+          ],
+          "tokens": 1413,
+          "reportedUsd": null,
+          "elapsedMs": 4304,
+          "verifiedMs": 4492,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.min(1, n);\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "columns",
+          "round": 1,
+          "index": 5,
+          "promptHash": "d32d4dfd0f23c24e95bf1e9710e09556a02ff3468b78e803d57ec04cd8745fb3",
+          "starterHash": "b738c89cb7f098a5c1ba695cddf95e2aa848a5b33360fcdc7f7d9359ea75b802",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1396,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1481,
+              "output": 42
+            },
+            {
+              "step": "read",
+              "input": 1550,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1626,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1702,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1740,
+              "output": 21
+            }
+          ],
+          "tokens": 9623,
+          "reportedUsd": null,
+          "elapsedMs": 11514,
+          "verifiedMs": 11515,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.min(4, Math.max(1, n));\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "slug",
+      "group": "text",
+      "prompt": "Read slug.ts and make one minimal exact-text edit. Trim outside whitespace, lowercase and replace each remaining space with a hyphen. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(s: string) {\n  return s.toLowerCase();\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "slug",
+          "round": 1,
+          "index": 36,
+          "promptHash": "a47e90e4962a9301afbc600f45cda787653fa55650b93059765de762545ad212",
+          "starterHash": "bbb9c6cf4531712e192ce1a0902b8efde9bdcadc34f90a722156a8ea8bacbe7b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1404,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1485,
+              "output": 52
+            },
+            {
+              "step": "read",
+              "input": 1564,
+              "output": 16
+            },
+            {
+              "step": "edit",
+              "input": 1624,
+              "output": 52
+            },
+            {
+              "step": "read",
+              "input": 1703,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1732,
+              "output": 18
+            }
+          ],
+          "tokens": 9683,
+          "reportedUsd": null,
+          "elapsedMs": 14653,
+          "verifiedMs": 14653,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return s.toLowerCase();\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "slug",
+          "round": 1,
+          "index": 37,
+          "promptHash": "a47e90e4962a9301afbc600f45cda787653fa55650b93059765de762545ad212",
+          "starterHash": "bbb9c6cf4531712e192ce1a0902b8efde9bdcadc34f90a722156a8ea8bacbe7b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 394,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 493,
+              "output": 27
+            },
+            {
+              "step": "read",
+              "input": 549,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 643,
+              "output": 27
+            },
+            {
+              "step": "read",
+              "input": 699,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 793,
+              "output": 27
+            }
+          ],
+          "tokens": 3704,
+          "reportedUsd": null,
+          "elapsedMs": 8105,
+          "verifiedMs": 8106,
+          "error": "agent-error",
+          "completed": false,
+          "source": "export function solve(s: string) {\n  return s.toLowerCase();\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        }
+      ]
+    },
+    {
+      "id": "initial",
+      "group": "text",
+      "prompt": "Read initial.ts and make one minimal exact-text edit. Return first non-space character uppercased, or the empty string if none. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(s: string) {\n  return s[0];\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "initial",
+          "round": 1,
+          "index": 22,
+          "promptHash": "aa4adbcf8473fc3481ef8af6e0da2d8261c41f3c12fa9744c3e7964038e85d4d",
+          "starterHash": "7e1acf75160a44b48096fab0ef0d8ef3fb9f02d0d493696a26830fbccc81ff9b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 394,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 31
+            },
+            {
+              "step": "read",
+              "input": 587,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 682,
+              "output": 31
+            },
+            {
+              "step": "read",
+              "input": 775,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 870,
+              "output": 31
+            }
+          ],
+          "tokens": 3947,
+          "reportedUsd": null,
+          "elapsedMs": 9876,
+          "verifiedMs": 9876,
+          "error": "agent-error",
+          "completed": false,
+          "source": "export function solve(s: string) {\n  return s[0];\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        },
+        {
+          "agent": "opencode",
+          "task": "initial",
+          "round": 1,
+          "index": 23,
+          "promptHash": "aa4adbcf8473fc3481ef8af6e0da2d8261c41f3c12fa9744c3e7964038e85d4d",
+          "starterHash": "7e1acf75160a44b48096fab0ef0d8ef3fb9f02d0d493696a26830fbccc81ff9b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1404,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1486,
+              "output": 32
+            },
+            {
+              "step": "read",
+              "input": 1545,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1613,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1681,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1711,
+              "output": 10
+            }
+          ],
+          "tokens": 9547,
+          "reportedUsd": null,
+          "elapsedMs": 16832,
+          "verifiedMs": 16990,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return S[0];\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Compilation failed"
+        }
+      ]
+    },
+    {
+      "id": "separator",
+      "group": "text",
+      "prompt": "Read separator.ts and make one minimal exact-text edit. Replace every hyphen with an underscore. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(s: string) {\n  return s.replace(\"-\", \"_\");\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "separator",
+          "round": 1,
+          "index": 38,
+          "promptHash": "9035f6a4e15fa9d4284b56c6227594509fde76b72d96a56ccdaf67e36a277e00",
+          "starterHash": "9b940289c07ca597ad421a428c1f05ea09e624410815b31bbb739ae78e5270ad",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 387,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 519,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 449,
+              "output": 24
+            }
+          ],
+          "tokens": 1418,
+          "reportedUsd": null,
+          "elapsedMs": 4215,
+          "verifiedMs": 4215,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return s.replaceAll(\"-\", \"_\");\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "separator",
+          "round": 1,
+          "index": 39,
+          "promptHash": "9035f6a4e15fa9d4284b56c6227594509fde76b72d96a56ccdaf67e36a277e00",
+          "starterHash": "9b940289c07ca597ad421a428c1f05ea09e624410815b31bbb739ae78e5270ad",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1395,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1478,
+              "output": 26
+            },
+            {
+              "step": "read",
+              "input": 1531,
+              "output": 16
+            },
+            {
+              "step": "edit",
+              "input": 1601,
+              "output": 26
+            },
+            {
+              "step": "edit",
+              "input": 1696,
+              "output": 26
+            },
+            {
+              "step": "answer",
+              "input": 1732,
+              "output": 21
+            }
+          ],
+          "tokens": 9565,
+          "reportedUsd": null,
+          "elapsedMs": 11139,
+          "verifiedMs": 11421,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return s.replace(\"_\", \"_\");\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "group": "text",
+      "prompt": "Read fallback.ts and make one minimal exact-text edit. Trim the title and use Untitled for blank titles. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(s: string) {\n  return s || \"Untitled\";\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "fallback",
+          "round": 1,
+          "index": 32,
+          "promptHash": "907c6c8ba0954a559c74e611da1ed152f4699dc48cb2ac3ae9e5dc8e957b92d9",
+          "starterHash": "a41dadc966778f60533b99941f278479c83805e9ef465c38cf5d44a687b33435",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 390,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 491,
+              "output": 28
+            },
+            {
+              "step": "answer",
+              "input": 427,
+              "output": 20
+            }
+          ],
+          "tokens": 1374,
+          "reportedUsd": null,
+          "elapsedMs": 6900,
+          "verifiedMs": 7201,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return s || \"\";\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "fallback",
+          "round": 1,
+          "index": 33,
+          "promptHash": "907c6c8ba0954a559c74e611da1ed152f4699dc48cb2ac3ae9e5dc8e957b92d9",
+          "starterHash": "a41dadc966778f60533b99941f278479c83805e9ef465c38cf5d44a687b33435",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1398,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1481,
+              "output": 26
+            },
+            {
+              "step": "edit",
+              "input": 1555,
+              "output": 32
+            },
+            {
+              "step": "read",
+              "input": 1614,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1681,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1710,
+              "output": 23
+            }
+          ],
+          "tokens": 9569,
+          "reportedUsd": null,
+          "elapsedMs": 13341,
+          "verifiedMs": 13511,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return \"Untitled\";\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "folder",
+      "group": "text",
+      "prompt": "Read folder.ts and make one minimal exact-text edit. Append a trailing slash unless one is already present. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(s: string) {\n  return s + \"/\";\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "folder",
+          "round": 1,
+          "index": 16,
+          "promptHash": "a396590ceabb812eaaf777eba75665796a3d9dbf98d4201b73cbc99ecd6fc605",
+          "starterHash": "13e9b34a4d197f96acb5f812c215be41e63f7218c9f1fd3510358a5f2b98c92f",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 389,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 490,
+              "output": 30
+            },
+            {
+              "step": "read",
+              "input": 572,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 668,
+              "output": 42
+            }
+          ],
+          "tokens": 2226,
+          "reportedUsd": null,
+          "elapsedMs": 6220,
+          "verifiedMs": 6221,
+          "error": "agent-error",
+          "completed": false,
+          "source": "export function solve(s: string) {\n  return s + \"/\";\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        },
+        {
+          "agent": "opencode",
+          "task": "folder",
+          "round": 1,
+          "index": 17,
+          "promptHash": "a396590ceabb812eaaf777eba75665796a3d9dbf98d4201b73cbc99ecd6fc605",
+          "starterHash": "13e9b34a4d197f96acb5f812c215be41e63f7218c9f1fd3510358a5f2b98c92f",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1399,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1480,
+              "output": 26
+            },
+            {
+              "step": "read",
+              "input": 1533,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1604,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1675,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1708,
+              "output": 24
+            }
+          ],
+          "tokens": 9514,
+          "reportedUsd": null,
+          "elapsedMs": 10495,
+          "verifiedMs": 10744,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(s: string) {\n  return s + \"/\n\";\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Compilation failed"
+        }
+      ]
+    },
+    {
+      "id": "distinct",
+      "group": "collections",
+      "prompt": "Read distinct.ts and make one minimal exact-text edit. Remove duplicates while retaining first occurrence order. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.slice();\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "distinct",
+          "round": 1,
+          "index": 12,
+          "promptHash": "173f82dfcda058fe790e81eb5dc4339f62825944a603740d2af0dcaab12e8d1b",
+          "starterHash": "ec0db02f12145a8fa6a67cfb565b7d88cb37788d31a42d299a29abdb5a3eb1e3",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1393,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1474,
+              "output": 37
+            },
+            {
+              "step": "edit",
+              "input": 1582,
+              "output": 37
+            },
+            {
+              "step": "edit",
+              "input": 1690,
+              "output": 37
+            },
+            {
+              "step": "edit",
+              "input": 1798,
+              "output": 37
+            },
+            {
+              "step": "answer",
+              "input": 1868,
+              "output": 23
+            }
+          ],
+          "tokens": 9993,
+          "reportedUsd": null,
+          "elapsedMs": 11717,
+          "verifiedMs": 11717,
+          "error": null,
+          "completed": false,
+          "source": "export function solve(a: number[]) {\n  return a.slice();\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "distinct",
+          "round": 1,
+          "index": 13,
+          "promptHash": "173f82dfcda058fe790e81eb5dc4339f62825944a603740d2af0dcaab12e8d1b",
+          "starterHash": "ec0db02f12145a8fa6a67cfb565b7d88cb37788d31a42d299a29abdb5a3eb1e3",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 387,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 486,
+              "output": 36
+            },
+            {
+              "step": "answer",
+              "input": 435,
+              "output": 31
+            }
+          ],
+          "tokens": 1393,
+          "reportedUsd": null,
+          "elapsedMs": 4654,
+          "verifiedMs": 4853,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.filter((_, index) => index === 0);\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "positive",
+      "group": "collections",
+      "prompt": "Read positive.ts and make one minimal exact-text edit. Keep strictly positive values only. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.filter(x => x >= 0);\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "positive",
+          "round": 1,
+          "index": 30,
+          "promptHash": "263eaf3e0845a4128c74e9587385bc47a60d66b5ccc6a8db9f60fc61c12c6e91",
+          "starterHash": "72347c6a615cfb0df58f4369261145ac2cccc4c94a5d080dab429359443bd5bd",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1391,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1478,
+              "output": 32
+            },
+            {
+              "step": "read",
+              "input": 1548,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1621,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1694,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1729,
+              "output": 19
+            }
+          ],
+          "tokens": 9577,
+          "reportedUsd": null,
+          "elapsedMs": 9991,
+          "verifiedMs": 9992,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.filter(x => x > 0);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "positive",
+          "round": 1,
+          "index": 31,
+          "promptHash": "263eaf3e0845a4128c74e9587385bc47a60d66b5ccc6a8db9f60fc61c12c6e91",
+          "starterHash": "72347c6a615cfb0df58f4369261145ac2cccc4c94a5d080dab429359443bd5bd",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 385,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 489,
+              "output": 31
+            },
+            {
+              "step": "answer",
+              "input": 439,
+              "output": 26
+            }
+          ],
+          "tokens": 1388,
+          "reportedUsd": null,
+          "elapsedMs": 7494,
+          "verifiedMs": 7494,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.filter(x => x > 0);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "total",
+      "group": "collections",
+      "prompt": "Read total.ts and make one minimal exact-text edit. Sum all numbers. Empty input sums to zero. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.reduce((sum, x) => sum + x, 1);\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "total",
+          "round": 1,
+          "index": 40,
+          "promptHash": "8a5b1e511eaef438979601b6a70e3ddf5f2a38cfda204d3998963b4363df418b",
+          "starterHash": "24fff1f7fee67e4de4b027bed308c1da56c715d180564e59b731e21402c13d34",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 389,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 499,
+              "output": 25
+            },
+            {
+              "step": "answer",
+              "input": 432,
+              "output": 15
+            }
+          ],
+          "tokens": 1378,
+          "reportedUsd": null,
+          "elapsedMs": 3981,
+          "verifiedMs": 3982,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.reduce((sum, x) => sum + x, 0);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "total",
+          "round": 1,
+          "index": 41,
+          "promptHash": "8a5b1e511eaef438979601b6a70e3ddf5f2a38cfda204d3998963b4363df418b",
+          "starterHash": "24fff1f7fee67e4de4b027bed308c1da56c715d180564e59b731e21402c13d34",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1395,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1488,
+              "output": 26
+            },
+            {
+              "step": "read",
+              "input": 1541,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1620,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1699,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1740,
+              "output": 22
+            }
+          ],
+          "tokens": 9596,
+          "reportedUsd": null,
+          "elapsedMs": 10789,
+          "verifiedMs": 10789,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.reduce((sum, x) => sum + x, 0);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "ascending",
+      "group": "collections",
+      "prompt": "Read ascending.ts and make one minimal exact-text edit. Sort numerically in ascending order without mutating the input. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.slice().sort();\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "ascending",
+          "round": 1,
+          "index": 20,
+          "promptHash": "c0ef2517c064367be63b0d3eeb3142b44f78456d78069520dba2dea854060d7e",
+          "starterHash": "61179f6cb01eb6e0a39085b2d64e4a612d9e2d719993788a77ca0b7833b7bf4c",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1398,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1481,
+              "output": 32
+            },
+            {
+              "step": "read",
+              "input": 1540,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1607,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1674,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1703,
+              "output": 28
+            }
+          ],
+          "tokens": 9528,
+          "reportedUsd": null,
+          "elapsedMs": 10153,
+          "verifiedMs": 10340,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.sort();\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Input mutated"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "ascending",
+          "round": 1,
+          "index": 21,
+          "promptHash": "c0ef2517c064367be63b0d3eeb3142b44f78456d78069520dba2dea854060d7e",
+          "starterHash": "61179f6cb01eb6e0a39085b2d64e4a612d9e2d719993788a77ca0b7833b7bf4c",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 390,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 491,
+              "output": 36
+            },
+            {
+              "step": "answer",
+              "input": 440,
+              "output": 29
+            }
+          ],
+          "tokens": 1404,
+          "reportedUsd": null,
+          "elapsedMs": 4495,
+          "verifiedMs": 4646,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.sort((a, b) => a - b).sort();\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Input mutated"
+        }
+      ]
+    },
+    {
+      "id": "contains",
+      "group": "collections",
+      "prompt": "Read contains.ts and make one minimal exact-text edit. Return whether the array contains 2, including at the first position. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(a: number[]) {\n  return a.indexOf(2) > 0;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "contains",
+          "round": 1,
+          "index": 48,
+          "promptHash": "a88b9d19d65144c4cbaef607ee31bba8cd8682f1b78ad39cff1a07673ae720e0",
+          "starterHash": "9bd04bd539f45157c5030de819115b4a37d9bfd9b4f78eccbaa791d7c31e6820",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 393,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 497,
+              "output": 37
+            },
+            {
+              "step": "answer",
+              "input": 445,
+              "output": 20
+            }
+          ],
+          "tokens": 1410,
+          "reportedUsd": null,
+          "elapsedMs": 5429,
+          "verifiedMs": 5617,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.includes(2);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "contains",
+          "round": 1,
+          "index": 49,
+          "promptHash": "a88b9d19d65144c4cbaef607ee31bba8cd8682f1b78ad39cff1a07673ae720e0",
+          "starterHash": "9bd04bd539f45157c5030de819115b4a37d9bfd9b4f78eccbaa791d7c31e6820",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1399,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1486,
+              "output": 36
+            },
+            {
+              "step": "read",
+              "input": 1554,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1623,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1692,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1723,
+              "output": 20
+            }
+          ],
+          "tokens": 9598,
+          "reportedUsd": null,
+          "elapsedMs": 11094,
+          "verifiedMs": 11094,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(a: number[]) {\n  return a.includes(2);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "minutes",
+      "group": "time",
+      "prompt": "Read minutes.ts and make one minimal exact-text edit. Convert seconds to minutes rounded down toward negative infinity. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return n / 60;\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "minutes",
+          "round": 1,
+          "index": 24,
+          "promptHash": "8df57a0a53205b2d2b7692939830a77742970aba44b7541aa28e4d98f0e5b467",
+          "starterHash": "8459e40743104c70d733749c25402ecbf28669050231c23e1ac1f591eccd4441",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1399,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1483,
+              "output": 36
+            },
+            {
+              "step": "read",
+              "input": 1546,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1618,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1690,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1724,
+              "output": 26
+            }
+          ],
+          "tokens": 9587,
+          "reportedUsd": null,
+          "elapsedMs": 13382,
+          "verifiedMs": 13383,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.floor(n / 60);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "minutes",
+          "round": 1,
+          "index": 25,
+          "promptHash": "8df57a0a53205b2d2b7692939830a77742970aba44b7541aa28e4d98f0e5b467",
+          "starterHash": "8459e40743104c70d733749c25402ecbf28669050231c23e1ac1f591eccd4441",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 389,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 490,
+              "output": 39
+            },
+            {
+              "step": "answer",
+              "input": 437,
+              "output": 29
+            }
+          ],
+          "tokens": 1402,
+          "reportedUsd": null,
+          "elapsedMs": 4563,
+          "verifiedMs": 4563,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.floor(n / 60);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "group": "time",
+      "prompt": "Read retry.ts and make one minimal exact-text edit. Return two raised to the retry number, starting at one second for attempt zero. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return 2 * n;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "retry",
+          "round": 1,
+          "index": 44,
+          "promptHash": "f4ec361ec568d748e684164e5f21ca7d39fa9075937b6dd7a2e93e93eb228204",
+          "starterHash": "40de93ed33a27687d4f773409cbd7e6c78bf893839bfcef53ae4b43177c2ec89",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 395,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 495,
+              "output": 34
+            },
+            {
+              "step": "answer",
+              "input": 435,
+              "output": 9
+            }
+          ],
+          "tokens": 1386,
+          "reportedUsd": null,
+          "elapsedMs": 6733,
+          "verifiedMs": 6912,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.pow(2, n);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "retry",
+          "round": 1,
+          "index": 45,
+          "promptHash": "f4ec361ec568d748e684164e5f21ca7d39fa9075937b6dd7a2e93e93eb228204",
+          "starterHash": "40de93ed33a27687d4f773409cbd7e6c78bf893839bfcef53ae4b43177c2ec89",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1403,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1486,
+              "output": 33
+            },
+            {
+              "step": "read",
+              "input": 1546,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1617,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1688,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1721,
+              "output": 29
+            }
+          ],
+          "tokens": 9588,
+          "reportedUsd": null,
+          "elapsedMs": 10711,
+          "verifiedMs": 10712,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.pow(2, n);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "remaining",
+      "group": "time",
+      "prompt": "Read remaining.ts and make one minimal exact-text edit. Return remaining milliseconds, never negative. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(end: number, now: number) {\n  return end - now;\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "remaining",
+          "round": 1,
+          "index": 26,
+          "promptHash": "f8910a810c97b965d3841d201d62bcde8f7d73321ca09aad8a8201da6a9bd6d9",
+          "starterHash": "6ea055c53ddbd70aee4c920c9d69ff4e1305b45289d8fe2ba55a7cbf66dfd501",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1398,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1484,
+              "output": 29
+            },
+            {
+              "step": "read",
+              "input": 1540,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1611,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1682,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1715,
+              "output": 27
+            }
+          ],
+          "tokens": 9551,
+          "reportedUsd": null,
+          "elapsedMs": 10672,
+          "verifiedMs": 10822,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(end: number, now: number) {\n  return remainingTime;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Compilation failed"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "remaining",
+          "round": 1,
+          "index": 27,
+          "promptHash": "f8910a810c97b965d3841d201d62bcde8f7d73321ca09aad8a8201da6a9bd6d9",
+          "starterHash": "6ea055c53ddbd70aee4c920c9d69ff4e1305b45289d8fe2ba55a7cbf66dfd501",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 386,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 489,
+              "output": 32
+            },
+            {
+              "step": "answer",
+              "input": 429,
+              "output": 22
+            }
+          ],
+          "tokens": 1376,
+          "reportedUsd": null,
+          "elapsedMs": 4284,
+          "verifiedMs": 4532,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(end: number, now: number) {\n  return end - now + 1;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "group": "time",
+      "prompt": "Read expired.ts and make one minimal exact-text edit. An item expires exactly at its deadline and stays expired afterwards. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(now: number, deadline: number) {\n  return now > deadline;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "expired",
+          "round": 1,
+          "index": 2,
+          "promptHash": "1a362bd4fd751df7191ff6cb72ee0dc8eb1a117991114be88ae05df0ebf06a2e",
+          "starterHash": "f50557d347234555d23dea440402bccb6b814c3a705a94d056d19a761d54524b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 391,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 29
+            },
+            {
+              "step": "answer",
+              "input": 442,
+              "output": 31
+            }
+          ],
+          "tokens": 1405,
+          "reportedUsd": null,
+          "elapsedMs": 4518,
+          "verifiedMs": 4518,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(now: number, deadline: number) {\n  return now >= deadline;\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "expired",
+          "round": 1,
+          "index": 3,
+          "promptHash": "1a362bd4fd751df7191ff6cb72ee0dc8eb1a117991114be88ae05df0ebf06a2e",
+          "starterHash": "f50557d347234555d23dea440402bccb6b814c3a705a94d056d19a761d54524b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1401,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1487,
+              "output": 30
+            },
+            {
+              "step": "read",
+              "input": 1555,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1627,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1699,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1733,
+              "output": 30
+            }
+          ],
+          "tokens": 9627,
+          "reportedUsd": null,
+          "elapsedMs": 9838,
+          "verifiedMs": 9838,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(now: number, deadline: number) {\n  return now >= deadline;\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "weekday",
+      "group": "time",
+      "prompt": "Read weekday.ts and make one minimal exact-text edit. Wrap signed day indexes into the range zero through six, including negative indexes. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return n % 7;\n}\n",
+      "attempts": [
+        {
+          "agent": "opencode",
+          "task": "weekday",
+          "round": 1,
+          "index": 8,
+          "promptHash": "e1154bb192f29131e003bd715a63e3c4b89247ae5ab3a5097fc72fd5cb17785a",
+          "starterHash": "017ee9bd57931c038d8cd9171c2dc2e6c459ac741f093284500593a5bfb565b0",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1400,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1483,
+              "output": 41
+            },
+            {
+              "step": "read",
+              "input": 1551,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1625,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1699,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1735,
+              "output": 25
+            }
+          ],
+          "tokens": 9624,
+          "reportedUsd": null,
+          "elapsedMs": 11756,
+          "verifiedMs": 11942,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return (n + 7) % 7;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "skimpcode",
+          "task": "weekday",
+          "round": 1,
+          "index": 9,
+          "promptHash": "e1154bb192f29131e003bd715a63e3c4b89247ae5ab3a5097fc72fd5cb17785a",
+          "starterHash": "017ee9bd57931c038d8cd9171c2dc2e6c459ac741f093284500593a5bfb565b0",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 394,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 40
+            },
+            {
+              "step": "answer",
+              "input": 442,
+              "output": 27
+            }
+          ],
+          "tokens": 1415,
+          "reportedUsd": null,
+          "elapsedMs": 4950,
+          "verifiedMs": 4950,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return (n + 7) % 7;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "tax",
+      "group": "pricing",
+      "prompt": "Read tax.ts and make one minimal exact-text edit. Calculate eight percent tax on integer cents, rounded to nearest cent. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return n * 0.08;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "tax",
+          "round": 1,
+          "index": 34,
+          "promptHash": "b73919778ebe5866341f2702efc4e535f711779468b86b537bf4956caba9a583",
+          "starterHash": "e36cc15ea9a19e6c86ada4a0d817aee2e9b7e5e78206986d7bd77dea4d2dab4c",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 392,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 520,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 448,
+              "output": 34
+            }
+          ],
+          "tokens": 1433,
+          "reportedUsd": null,
+          "elapsedMs": 7078,
+          "verifiedMs": 7235,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n / 0.08;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "tax",
+          "round": 1,
+          "index": 35,
+          "promptHash": "b73919778ebe5866341f2702efc4e535f711779468b86b537bf4956caba9a583",
+          "starterHash": "e36cc15ea9a19e6c86ada4a0d817aee2e9b7e5e78206986d7bd77dea4d2dab4c",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1402,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1488,
+              "output": 55
+            },
+            {
+              "step": "read",
+              "input": 1570,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1655,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1740,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1787,
+              "output": 29
+            }
+          ],
+          "tokens": 9791,
+          "reportedUsd": null,
+          "elapsedMs": 19056,
+          "verifiedMs": 19229,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.round(n * 0.08 * 100) / 100;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "discount",
+      "group": "pricing",
+      "prompt": "Read discount.ts and make one minimal exact-text edit. Return price after a 20 percent discount. Keep fractional amounts. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return n * 0.2;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "discount",
+          "round": 1,
+          "index": 10,
+          "promptHash": "de60f78c1f17b9311e8211923a830277b53033d470362b05aa692b73b4c2173e",
+          "starterHash": "92b590608f0e5f96744ab57e40afd49a618a87aec7b464b257f9334b9a4a0d52",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 393,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 519,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 447,
+              "output": 30
+            }
+          ],
+          "tokens": 1428,
+          "reportedUsd": null,
+          "elapsedMs": 4257,
+          "verifiedMs": 4428,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n / 0.2;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "discount",
+          "round": 1,
+          "index": 11,
+          "promptHash": "de60f78c1f17b9311e8211923a830277b53033d470362b05aa692b73b4c2173e",
+          "starterHash": "92b590608f0e5f96744ab57e40afd49a618a87aec7b464b257f9334b9a4a0d52",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1401,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1486,
+              "output": 40
+            },
+            {
+              "step": "read",
+              "input": 1553,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1624,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1695,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1728,
+              "output": 30
+            }
+          ],
+          "tokens": 9622,
+          "reportedUsd": null,
+          "elapsedMs": 11079,
+          "verifiedMs": 11080,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n * 0.8;\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "bundles",
+      "group": "pricing",
+      "prompt": "Read bundles.ts and make one minimal exact-text edit. Count complete bundles of three, excluding incomplete bundles. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return Math.ceil(n / 3);\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "bundles",
+          "round": 1,
+          "index": 42,
+          "promptHash": "895c2f47100ab294c888f9fd2fa6601911de9aa3a63652f35bed12fab99c4fcf",
+          "starterHash": "177813ba4f1adec5e8d4bac4ec8a8f97018763bc70736835949d3caf691e8a68",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 389,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 491,
+              "output": 33
+            },
+            {
+              "step": "answer",
+              "input": 433,
+              "output": 31
+            }
+          ],
+          "tokens": 1395,
+          "reportedUsd": null,
+          "elapsedMs": 7830,
+          "verifiedMs": 8018,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n / 3;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        },
+        {
+          "agent": "opencode",
+          "task": "bundles",
+          "round": 1,
+          "index": 43,
+          "promptHash": "895c2f47100ab294c888f9fd2fa6601911de9aa3a63652f35bed12fab99c4fcf",
+          "starterHash": "177813ba4f1adec5e8d4bac4ec8a8f97018763bc70736835949d3caf691e8a68",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1397,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1482,
+              "output": 31
+            },
+            {
+              "step": "read",
+              "input": 1540,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1606,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1672,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1700,
+              "output": 25
+            }
+          ],
+          "tokens": 9518,
+          "reportedUsd": null,
+          "elapsedMs": 17686,
+          "verifiedMs": 17871,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "minimum",
+      "group": "pricing",
+      "prompt": "Read minimum.ts and make one minimal exact-text edit. Apply a minimum charge of five, retaining any larger charge. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(n: number) {\n  return Math.min(n, 5);\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "minimum",
+          "round": 1,
+          "index": 18,
+          "promptHash": "f6046a0cee2ecfddedd6011af3410e13c3002a3f44c9b0cd669c22fed06ad493",
+          "starterHash": "cb4c45699273b2ee8528c4e8cac394d543115f989b1bdaf3bc5be1b3cf33485d",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 391,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 518,
+              "output": 21
+            },
+            {
+              "step": "answer",
+              "input": 447,
+              "output": 26
+            }
+          ],
+          "tokens": 1421,
+          "reportedUsd": null,
+          "elapsedMs": 4511,
+          "verifiedMs": 4511,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return Math.max(n, 5);\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        },
+        {
+          "agent": "opencode",
+          "task": "minimum",
+          "round": 1,
+          "index": 19,
+          "promptHash": "f6046a0cee2ecfddedd6011af3410e13c3002a3f44c9b0cd669c22fed06ad493",
+          "starterHash": "cb4c45699273b2ee8528c4e8cac394d543115f989b1bdaf3bc5be1b3cf33485d",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1395,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1480,
+              "output": 31
+            },
+            {
+              "step": "read",
+              "input": 1538,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1604,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1670,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1698,
+              "output": 20
+            }
+          ],
+          "tokens": 9501,
+          "reportedUsd": null,
+          "elapsedMs": 17158,
+          "verifiedMs": 17345,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(n: number) {\n  return n;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Incorrect output"
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "group": "pricing",
+      "prompt": "Read balance.ts and make one minimal exact-text edit. Return unpaid amount. Overpayment produces a negative balance. Keep the exported signature unchanged. Do not modify other files. Report the result briefly.",
+      "starter": "export function solve(paid: number, due: number) {\n  return paid - due;\n}\n",
+      "attempts": [
+        {
+          "agent": "skimpcode",
+          "task": "balance",
+          "round": 1,
+          "index": 14,
+          "promptHash": "5fd03509ba090812c7bd7eef8e6cb3525efd84c3fb2f913b21ee145e386fe4e7",
+          "starterHash": "38535d82bbc8079997b8602532475d2ea6e1185ad3c45c85975ff05c365ec55b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "calls": [
+            {
+              "step": "read",
+              "input": 390,
+              "output": 18
+            },
+            {
+              "step": "edit",
+              "input": 494,
+              "output": 25
+            },
+            {
+              "step": "read",
+              "input": 546,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 645,
+              "output": 25
+            },
+            {
+              "step": "read",
+              "input": 697,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 796,
+              "output": 25
+            }
+          ],
+          "tokens": 3695,
+          "reportedUsd": null,
+          "elapsedMs": 7683,
+          "verifiedMs": 7683,
+          "error": "agent-error",
+          "completed": false,
+          "source": "export function solve(paid: number, due: number) {\n  return paid - due;\n}\n",
+          "valid": false,
+          "pass": false,
+          "diagnosis": "Unchanged file"
+        },
+        {
+          "agent": "opencode",
+          "task": "balance",
+          "round": 1,
+          "index": 15,
+          "promptHash": "5fd03509ba090812c7bd7eef8e6cb3525efd84c3fb2f913b21ee145e386fe4e7",
+          "starterHash": "38535d82bbc8079997b8602532475d2ea6e1185ad3c45c85975ff05c365ec55b",
+          "model": "qwen2.5-coder:7b",
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "version": "opencode v2.5.0",
+          "calls": [
+            {
+              "step": "read",
+              "input": 1402,
+              "output": 17
+            },
+            {
+              "step": "edit",
+              "input": 1489,
+              "output": 34
+            },
+            {
+              "step": "read",
+              "input": 1550,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1623,
+              "output": 16
+            },
+            {
+              "step": "read",
+              "input": 1696,
+              "output": 16
+            },
+            {
+              "step": "answer",
+              "input": 1731,
+              "output": 18
+            }
+          ],
+          "tokens": 9608,
+          "reportedUsd": null,
+          "elapsedMs": 10638,
+          "verifiedMs": 10638,
+          "error": null,
+          "completed": true,
+          "source": "export function solve(paid: number, due: number) {\n  return due - paid;\n}\n",
+          "valid": true,
+          "pass": true,
+          "diagnosis": "Verified"
+        }
+      ]
+    }
+  ]
+}

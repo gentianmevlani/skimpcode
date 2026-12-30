@@ -1,0 +1,23 @@
+{
+  "name": "@ship-gate/compounding-multimodal",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Fixed-point media observations and assurance checks for SkimpCode computational graphs.",
+  "scripts": {
+    "test": "node --test ../../tests/compounding-multimodal*.test.mjs"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./media-arena-and-types": "./src/media-arena-and-types.mjs",
+    "./epistemic-multimodal-graph": "./src/epistemic-multimodal-graph.mjs",
+    "./visual-witness": "./src/visual-witness.mjs",
+    "./publication-witness": "./src/publication-witness.mjs",
+    "./spatial-laws": "./src/spatial-laws.mjs"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

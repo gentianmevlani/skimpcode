@@ -1,0 +1,30 @@
+{
+  "name": "@ship-gate/ability-pack-growth",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "description": "SkimpCode Growth Intelligence Ability Pack — Composable, verified deterministic + bounded-inference abilities, Reflexes, and 3-arm computational-capital benchmark.",
+  "main": "./src/index.mjs",
+  "bin": {
+    "islx-growth": "./bin/growth-pack.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./schema": "./src/pack-schema.mjs",
+    "./reflexes": "./src/reflexes.mjs",
+    "./abilities/audit": "./src/abilities/audit.mjs",
+    "./abilities/search": "./src/abilities/search.mjs",
+    "./abilities/claims": "./src/abilities/claims.mjs",
+    "./abilities/opportunities": "./src/abilities/opportunities.mjs",
+    "./abilities/report": "./src/abilities/report.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "audit:portfolio": "node bin/growth-pack.mjs run --domains islx.dev,guardefi.net,vibecheckai.dev,wholestack.ai",
+    "bench:3arm": "node bench/run-3arm-benchmark.mjs"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

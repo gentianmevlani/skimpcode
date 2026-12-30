@@ -1,0 +1,95 @@
+/* Home's public feeds: news, HN videos, markets. Monochrome, theme tokens only (scripts/tokenize-css.py). */
+.pf { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.pf-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pf-head .home-panel__title { margin-right: auto; }
+
+.pf-pills { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 15px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.pf-pill { border: 0; background: transparent; color: var(--fg-3); font: 500 calc(11.5px * var(--text-scale, 1)) var(--font-sans, inherit); padding: 4px 10px; border-radius: var(--r-pill); cursor: pointer; white-space: nowrap; transition: background 160ms ease, color 160ms ease; }
+.v4 .pf-pill { font-size: 12px; font-weight: 500; }
+.pf-pill:hover { color: var(--fg); }
+.pf-pill[aria-selected='true'] { color: var(--fg); background: var(--glass-strong); box-shadow: var(--glass-edge); }
+.pf-out { border: 0; background: transparent; color: var(--fg-3); font: 500 calc(11.5px * var(--text-scale, 1)) var(--font-sans, inherit); cursor: pointer; padding: 4px 6px; border-radius: var(--r-pill); }
+.pf-out:hover { color: var(--fg); }
+.pf :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+@keyframes pf-rise { from { opacity: 0; transform: translateY(6px); } }
+.pf-story, .pf-video, .pf-quote { animation: pf-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+/* News */
+.pf-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; overflow-y: auto; min-height: 0; }
+.pf-story { display: flex; align-items: stretch; gap: 6px; border-radius: var(--r-md); transition: background 160ms ease; }
+.pf-story:hover { background: var(--well); }
+.pf-story__link { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; color: inherit; padding: 8px 10px; border-radius: var(--r-md); cursor: pointer; font: inherit; }
+.pf-story__title { color: var(--fg); font-weight: 500; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-story__meta { display: flex; flex-wrap: wrap; white-space: nowrap; gap: 0 10px; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.pf-story__discuss { flex: none; align-self: center; min-width: 34px; border: 0; border-radius: var(--r-pill); background: var(--well); box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--fg-2); font: 500 calc(11px * var(--text-scale, 1)) var(--font-sans, inherit); font-variant-numeric: tabular-nums; padding: 4px 8px; margin-right: 6px; cursor: pointer; }
+.pf-story__discuss:hover { color: var(--fg); }
+
+/* Videos */
+.pf-reel { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; overflow-y: auto; min-height: 0; }
+.pf-video { display: grid; gap: 4px; min-width: 0; }
+.pf-video__open { display: grid; gap: 6px; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: pointer; font: inherit; }
+.pf-video__frame { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--well); box-shadow: var(--glass-edge); }
+.pf-video__frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); transition: filter 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pf-video__open:hover img, .pf-video__open:focus-visible img { filter: none; transform: scale(1.03); }
+.pf-video__play { position: absolute; inset: 0; margin: auto; width: 38px; height: 38px; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); opacity: 0; transition: opacity 200ms ease; }
+.pf-video__play::after { content: ''; position: absolute; left: 15px; top: 12px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent var(--fg); }
+.pf-video__open:hover .pf-video__play { opacity: 1; }
+.pf-video__title { color: var(--fg); font-weight: 500; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-video__meta { justify-self: start; border: 0; background: transparent; color: var(--fg-3); font: calc(11px * var(--text-scale, 1)) var(--font-sans, inherit); padding: 0; cursor: pointer; }
+.pf-video__meta:hover { color: var(--fg); }
+
+/* Markets */
+.pf-lead { margin-top: 10px; padding: 12px 14px 8px; border-radius: var(--r-lg); background: var(--well); box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--fg); }
+.pf-lead__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.pf-lead__head span:first-child { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+.pf-lead__head b { font-size: calc(22px * var(--text-scale, 1)); font-weight: 600; letter-spacing: -0.02em; }
+.pf-lead__head span:last-child { color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+.pf-lead[data-dir='up'] .pf-lead__head span:last-child { color: var(--fg); font-weight: 600; }
+.pf-quotes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; overflow-y: auto; min-height: 0; }
+.pf-quote { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; align-items: center; gap: 12px; padding: 8px 6px; border-radius: var(--r-md); color: var(--fg); }
+.pf-quote:hover { background: var(--well); }
+.pf-quote__id { display: grid; min-width: 0; }
+.pf-quote__id b { font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; }
+.pf-quote__id span { color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-quote__num { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.pf-quote__num b { font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; }
+.pf-quote__num span { color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.pf-quote[data-dir='up'] .pf-quote__num span { color: var(--fg); font-weight: 600; }
+.pf-fine { margin: 8px 2px 0; color: var(--fg-4); font-size: calc(10.5px * var(--text-scale, 1)); }
+
+.pf-chart { display: block; width: 96px; height: 30px; overflow: visible; color: var(--fg); }
+.pf-chart--big { width: 100%; height: 120px; margin-top: 6px; }
+.pf-chart--empty { width: 96px; height: 30px; }
+.pf-chart__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pf-draw 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards; transition: d 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pf-chart__area { opacity: 0; animation: pf-fade 900ms 250ms ease forwards; transition: d 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pf-chart__dot { fill: currentColor; transition: cx 700ms cubic-bezier(0.22, 1, 0.36, 1), cy 700ms cubic-bezier(0.22, 1, 0.36, 1); animation: pf-pulse 2.4s steps(12) infinite; transform-box: fill-box; transform-origin: center; }
+/* steps, not a smooth curve: a looping animation redraws the whole desktop on every screen refresh, and ten of these
+   dots cost a third of a processor core at rest (measured 2026-11-11). Ten redraws a second read the same on a dot. */
+[data-dir='down'] .pf-chart { color: var(--fg-3); }
+@keyframes pf-draw { to { stroke-dashoffset: 0; } }
+@keyframes pf-fade { to { opacity: 1; } }
+@keyframes pf-pulse { 50% { opacity: 0.35; transform: scale(1.6); } }
+
+.pf-skeleton { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.pf-skeleton li { height: 34px; border-radius: var(--r-md); background: linear-gradient(90deg, var(--well) 0%, var(--line-soft) 50%, var(--well) 100%); background-size: 200% 100%; animation: pf-shimmer 1.4s linear infinite; }
+@keyframes pf-shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-story, .pf-video, .pf-quote, .pf-chart__area { animation: none; opacity: 1; }
+  .pf-chart__line { animation: none; stroke-dashoffset: 0; transition: none; }
+  .pf-chart__dot, .pf-skeleton li { animation: none; }
+  .pf-video__frame img { transition: none; }
+}
+
+/* News: a picture, or a tile in the colour of the site, at the left of every story. */
+.pf-story__text { display: grid; gap: 3px; min-width: 0; }
+.pf-story__thumb { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-md); overflow: hidden; flex: none; background: var(--well); }
+.pf-story__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pf-story__thumb--tile { background: hsl(var(--hue, 220) 38% 42%); color: var(--white); font: 700 calc(20px * var(--text-scale, 1))/1 var(--font-sans); }
+
+/* Markets: a row picks the big chart; the chart can be an area, a line or bars. */
+.pf-quote.is-pickable { cursor: pointer; border-radius: var(--r-md); transition: background 160ms ease; }
+.pf-quote.is-pickable:hover, .pf-quote.is-pickable:focus-visible { background: var(--well); }
+.pf-chart__bar { fill: currentColor; opacity: 0.38; }
+.pf-chart__bar.is-last { opacity: 1; }

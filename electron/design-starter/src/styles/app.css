@@ -1,0 +1,254 @@
+@import 'tailwindcss' source('../'); /* class names are read from src only */
+@import '@fontsource-variable/archivo/standard.css';
+@import './tokens.css';
+
+/*
+ * Tailwind's own colours, sizes, radii, shadows, fonts and curves are switched off.
+ * Only the names below make CSS: bg-blue-500, text-lg, p-7, rounded-md and shadow-md do nothing.
+ */
+@theme inline {
+  --color-*: initial;
+  --spacing-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --blur-*: initial;
+  --blur-float: var(--float-blur);
+  --container-*: initial;
+
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-field: var(--field);
+  --color-marker: var(--marker);
+  --color-marker-text: var(--marker-text);
+  --color-float: var(--float);
+  --color-scrim: var(--scrim);
+  --color-ink: var(--text-1);
+  --color-hover: var(--row-hover);
+  --text-color-1: var(--text-1);
+  --text-color-2: var(--text-2);
+  --text-color-3: var(--text-3);
+  --border-color-subtle: var(--border-subtle);
+  --border-color-strong: var(--border-strong);
+
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-20: var(--space-20);
+  --spacing-24: var(--space-24);
+  --spacing-touch: var(--space-touch);
+  --spacing-gutter: var(--space-gutter);
+  --spacing-section: var(--space-section);
+  --spacing-chart: var(--height-chart);
+
+  --container-page: var(--width-page);
+  --container-lead: var(--width-lead);
+  --container-dialog: var(--width-dialog);
+
+  --font-text: var(--font-text);
+  --font-weight-normal: var(--text-weight);
+  --font-weight-semibold: var(--strong-weight);
+  --text-display: var(--type-display);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: var(--display-tracking);
+  --text-display--font-weight: var(--display-weight);
+  --text-title: var(--type-title);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: var(--display-weight);
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.01em;
+  --text-body: var(--type-body);
+  --text-body--line-height: 1.55;
+  --text-small: var(--type-small);
+  --text-small--line-height: 1.45;
+
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-inner: var(--radius-inner);
+  --shadow-card: var(--shadow-card);
+  --shadow-control: var(--shadow-control);
+  --shadow-field: var(--shadow-field);
+  --shadow-invalid: var(--shadow-invalid);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-pressed: var(--shadow-pressed);
+  --shadow-float: var(--shadow-float);
+  --shadow-dialog: var(--shadow-dialog);
+
+  --ease-enter: var(--ease-enter);
+  --ease-exit: var(--ease-exit);
+  --ease-move: var(--ease-move);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-move);
+  --default-font-family: var(--font-text);
+
+  --animate-rise: rise var(--duration-slow) var(--ease-enter) backwards;
+  --animate-fade: fade var(--duration-base) var(--ease-enter) backwards;
+  --animate-leave: fade var(--duration-fast) var(--ease-exit) reverse forwards;
+  --animate-breathe: breathe 1.6s var(--ease-move) infinite alternate;
+  --animate-turn: turn 0.8s linear infinite;
+  @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes breathe { from { opacity: 0.45; } }
+  @keyframes turn { to { transform: rotate(1turn); } }
+}
+
+/* Stands in until Archivo arrives, cut to the same widths and heights so nothing moves when it does. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 100%;
+  ascent-override: 88%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--space-16); /* the header */
+    scrollbar-color: var(--border-strong) transparent;
+    accent-color: var(--accent);
+  }
+  body {
+    background: var(--surface-0);
+    color: var(--text-1);
+    font-size: var(--type-body);
+    font-weight: var(--text-weight);
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums; /* every number lines up, wherever it is */
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .text-display, .text-title {
+    font-stretch: var(--display-stretch);
+    word-spacing: 0.06em; /* the tight letters need the words held apart */
+    text-wrap: balance;
+  }
+  p, li, dd, summary { text-wrap: pretty; }
+  button, summary, select, [type='radio'] { cursor: pointer; }
+  ::selection { background: var(--accent); color: var(--accent-text); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* A group. The look decides what that means: a hairline, a lit pane or a solid part. */
+@utility card {
+  --pad: var(--card-pad);
+  --radius-inner: max(0px, calc(var(--radius-card) - var(--pad))); /* corners inside follow the corner outside */
+  padding: var(--card-pad-block) var(--pad);
+  border-radius: var(--radius-card);
+  background: var(--noise) var(--card-fill);
+  box-shadow: var(--shadow-card);
+}
+
+/* The light inside a SpotlightCard. */
+@utility spotlight {
+  position: absolute;
+  width: 32rem;
+  height: 32rem;
+  translate: -50% -50%;
+  background: var(--spotlight);
+}
+
+/* A row of tabs and the mark on the chosen one: an underline in editorial, a raised key in the other two. */
+@utility tab-row {
+  --radius-inner: max(0px, calc(var(--radius-control) - var(--tab-pad)));
+  padding: var(--tab-pad);
+  border-radius: var(--radius-control);
+  background: var(--tab-row);
+  box-shadow: var(--shadow-tab-row);
+}
+@utility marker {
+  inset: var(--marker-inset);
+  z-index: -1;
+  background: var(--marker);
+  border-radius: var(--radius-inner);
+  box-shadow: var(--shadow-raised);
+}
+
+/* A bar where a line of text will be. The line keeps its full height, the bar is only as tall as the letters. */
+@utility skeleton {
+  display: block;
+  border-radius: 0.25em;
+  background: linear-gradient(var(--surface-3)) center / 100% 0.7em no-repeat;
+}
+
+/* A picture in the inks of the look. Put it on the box around the <img>. */
+@utility picture {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--picture-ground);
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--picture-filter);
+    mix-blend-mode: var(--picture-blend);
+  }
+}
+
+/* A range input laid over a drawing: the browser keeps the keys and the drag, the drawing shows the handle. */
+@utility slider-cover {
+  appearance: none;
+  background: transparent;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  &::-webkit-slider-runnable-track { height: 100%; }
+  &::-webkit-slider-thumb { appearance: none; width: var(--space-touch); height: 100%; }
+  &::-moz-range-thumb { border: 0; width: var(--space-touch); height: 100%; }
+}
+
+/* A wide figure: edge to edge in editorial, a rounded panel set in from the edges in the other two. */
+@utility band {
+  max-width: var(--band-width);
+  margin-inline: auto;
+  padding-inline: var(--band-gutter);
+}
+@utility chart {
+  border-radius: var(--chart-radius);
+  background: var(--chart-fill);
+  &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-chart); pointer-events: none; }
+}
+@utility chart-shut { background: var(--chart-fill); opacity: 0.66; }
+@utility level-label { background: var(--chart-fill); }

@@ -1,0 +1,177 @@
+/*
+ * The Schedule maker (schedule-maker.tsx): the week pinned on the board, days across and people down, and the panel's
+ * extras (the panel itself wears the makers' shared .wsmk look). Theme tokens only: the brand reaches it through
+ * --accent, which the Workspace wears from the desktop.
+ */
+.wssch {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 18px;
+  border-top: 6px solid var(--accent);
+  border-radius: calc(18px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px rgba(var(--shade-rgb), 0.45);
+  color: var(--fg);
+  font: 400 calc(13px * var(--text-scale, 1))/1.35 var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wssch__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wssch__brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.wssch__logo { display: block; max-width: 140px; max-height: 44px; object-fit: contain; }
+.wssch__title { margin: 0; color: var(--accent-ink, var(--accent)); font: 650 calc(22px * var(--text-scale, 1))/1.15 var(--font-sans); letter-spacing: -0.015em; }
+.wssch__name { margin: 2px 0 0; color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); }
+.wssch__nav { display: flex; align-items: center; gap: 6px; }
+.wssch__week { min-width: 170px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wssch__navbtn, .wssch__today {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: 600 calc(12px * var(--text-scale, 1))/1 var(--font-sans);
+  cursor: pointer;
+}
+.wssch__navbtn:hover, .wssch__today:hover { background: var(--fill-2); }
+.wssch__banner { margin: 0; padding: 8px 12px; border-radius: calc(10px * var(--radius-scale, 1)); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--fg); }
+
+/* The week: a name column, seven days, the hours column. */
+.wssch__table { display: grid; border: 1px solid var(--line); border-radius: calc(12px * var(--radius-scale, 1)); overflow: hidden; }
+.wssch__row {
+  display: grid;
+  grid-template-columns: 140px repeat(7, minmax(0, 1fr)) 64px;
+  border-top: 1px solid var(--line);
+}
+.wssch__row:first-child { border-top: 0; }
+.wssch__row--head { background: var(--fill-1); }
+.wssch__corner, .wssch__day, .wssch__total, .wssch__person { padding: 8px 10px; }
+.wssch__corner, .wssch__row--head .wssch__total { color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; align-self: end; }
+.wssch__day { display: grid; gap: 1px; border-left: 1px solid var(--line); }
+.wssch__day strong { font-weight: 650; }
+.wssch__day small { min-height: 1.2em; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.wssch__day[data-today] strong { color: var(--accent-ink, var(--accent)); }
+.wssch__person { display: flex; align-items: center; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.wssch__total { display: flex; align-items: center; justify-content: flex-end; border-left: 1px solid var(--line); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.wssch__cell {
+  position: relative;
+  min-height: 36px;
+  border-left: 1px solid var(--line);
+  cursor: copy;
+  touch-action: none;
+}
+.wssch[data-proposal] .wssch__cell { cursor: default; }
+.wssch__cell[data-closed] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--fill-1) 6px 12px); }
+.wssch__open { position: absolute; top: 0; bottom: 0; background: var(--fill-1); pointer-events: none; }
+.wssch__busy { position: absolute; bottom: 3px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--hand-ink-blue) 35%, transparent); pointer-events: none; }
+.wssch__cell--busy { min-height: 26px; cursor: default; }
+.wssch__cell--busy .wssch__busy { top: 9px; bottom: auto; height: 8px; }
+.wssch__count { position: absolute; top: 2px; right: 4px; color: var(--fg-3); font-size: calc(10px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+
+.wssch__shift {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  min-width: 18px;
+  margin: 0;
+  padding: 0 7px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--plate-solid));
+  color: var(--fg);
+  font: 600 calc(11px * var(--text-scale, 1))/1 var(--font-sans);
+  white-space: nowrap;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+.wssch__shift:hover { background: color-mix(in srgb, var(--accent) 26%, var(--plate-solid)); }
+.wssch__shift:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wssch__shift[data-selected] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.wssch__shift[data-dragging] { cursor: grabbing; opacity: 0.85; z-index: 2; }
+.wssch__shift[data-warn] { border-color: var(--signal-red); box-shadow: inset 3px 0 0 var(--signal-red); }
+.wssch__shift[data-proposed] { cursor: default; }
+.wssch__shift[data-proposed='added'] { border-style: dashed; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--plate-solid)); }
+.wssch__shift[data-proposed='removed'] { border-style: dashed; border-color: var(--line); background: none; color: var(--fg-3); text-decoration: line-through; }
+.wssch__time { font-variant-numeric: tabular-nums; }
+.wssch__role { overflow: hidden; color: var(--fg-2); font-weight: 500; text-overflow: ellipsis; }
+.wssch__grip { position: absolute; top: 0; bottom: 0; left: 0; width: 6px; cursor: ew-resize; }
+.wssch__grip--end { right: 0; left: auto; }
+
+.wssch__add {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--fg-2);
+  font: 600 calc(13px * var(--text-scale, 1))/1 var(--font-sans);
+  opacity: 0;
+  cursor: pointer;
+}
+.wssch__cell:hover .wssch__add, .wssch__add:focus-visible { opacity: 1; }
+.wssch__add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.wssch__empty { margin: 0; padding: 18px; border-top: 1px solid var(--line); color: var(--fg-2); }
+.wssch__foot { display: grid; gap: 6px; }
+/* Preview shows the printed page only: their display would otherwise beat the hidden attribute. */
+.wssch__table[hidden], .wssch__foot[hidden] { display: none; }
+.wssch__sum { margin: 0; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.wssch__warnings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wssch__warnings li { padding-left: 10px; border-left: 3px solid var(--signal-red); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wssch__add { transition: opacity 120ms ease; }
+}
+
+/* The panel's extras. */
+.wssch-panel__lines { display: grid; gap: 4px; margin: 0; padding-left: 18px; font-size: calc(13px * var(--text-scale, 1)); }
+.wssch-panel__form { display: grid; gap: 10px; }
+.wssch-panel__times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wssch-panel__hours summary { cursor: pointer; }
+.wssch-panel__hour { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; align-items: center; gap: 6px; }
+.wssch-panel__hour .wsmk__check { grid-template-columns: auto minmax(0, 1fr) 0; }
+.wssch-panel .wsmk__steps .wsmk__button { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Edit the week, or see it as it prints (owner, 2026-11-16: style templates). */
+.wssch__mode { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--line); }
+.wssch__modebtn {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg-2);
+  font: 600 calc(12px * var(--text-scale, 1))/1 var(--font-sans);
+  cursor: pointer;
+}
+.wssch__modebtn[aria-pressed='true'] { background: var(--plate-solid); color: var(--fg); box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.14); }
+.wssch__modebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wssch__preview { display: grid; justify-items: center; }
+.wssch__preview:not([data-landscape]) .wssch__page { width: min(100%, 816px); aspect-ratio: 8.5 / 11; }
+
+/* The staff board step: what the staff see now. */
+.wssch-post[data-posted='posted'] .wsmk__hint::before,
+.wssch-post[data-posted='changed'] .wsmk__hint::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--signal-green, #1a7f37); vertical-align: 1px; }
+.wssch-post[data-posted='changed'] .wsmk__hint::before { background: var(--signal-amber, #b25000); }
+
+/* Time off and can't-work days in a person's cell; the labor cost line under the week (2026-11-18). */
+.wssch__off { position: absolute; left: 4px; bottom: 2px; z-index: 0; padding: 0 5px; border-radius: 4px; font-size: 10px; font-style: italic; line-height: 14px; color: var(--wssch-muted, var(--fg-3)); background: repeating-linear-gradient(135deg, var(--fill-2) 0 4px, transparent 4px 8px); pointer-events: none; }
+.wssch__cell[data-time-off] { background-image: repeating-linear-gradient(135deg, var(--fill-1) 0 6px, transparent 6px 12px); }
+.wssch__cost { margin: 2px 0 0; font-size: 12px; color: var(--wssch-muted, var(--fg-3)); }
+.wssch__cost b { color: inherit; font-weight: 650; }

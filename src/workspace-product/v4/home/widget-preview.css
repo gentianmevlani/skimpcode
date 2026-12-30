@@ -1,0 +1,255 @@
+/* The live card stays in its grid cell. Opening a compact card puts the same
+   component in the top layer, outside the grid's clipping and transforms. */
+.morf-home .fgrid__grid.is-stacked { display: flex; flex-direction: column; }
+.morf-home .is-stacked > .fgrid__item { height: 116px; }
+.morf-home .is-stacked .home-widget__resize-handle { display: none; }
+.morf-home .home-widget-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.morf-home .home-widget-panel:popover-open {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(610px, 94vw);
+  height: min(490px, 85vh);
+  max-height: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  color: var(--fg);
+  background: var(--plate-solid);
+  box-shadow: 0 24px 80px #0006, 0 4px 14px #0003;
+  overflow: hidden;
+}
+.morf-home .home-widget-panel::backdrop { background: rgb(4 6 10 / .46); backdrop-filter: blur(5px); }
+.morf-home .widget-panel-bar {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px 9px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.morf-home .widget-panel-bar button {
+  display: grid;
+  place-items: center;
+  color: var(--fg-2);
+  background: var(--fill-2);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+.morf-home .widget-player { height: 100%; }
+/* Keep the same player mounted as its cell crosses the compact embed size. */
+@container card (width < 260px) or (height < 80px) {
+  .morf-home .widget-player.is-compact { display: none; }
+}
+@container card (width >= 260px) and (height >= 80px) {
+  .morf-home .widget-player + .widget-preview { display: none; }
+}
+.morf-home .home-widget { --preview-tone: var(--c1); }
+.morf-home :is(.home-widget--threads, .home-widget--calendar, .home-widget--focus-timer, .home-widget--ai-news, .home-widget--efficiency, .home-widget--frontier-models) { --preview-tone: var(--c3); }
+.morf-home :is(.home-widget--usage, .home-widget--health, .home-widget--markets, .home-widget--spotify, .home-widget--insights, .home-widget--bounties) { --preview-tone: var(--c2); }
+.morf-home :is(.home-widget--calculator, .home-widget--notes, .home-widget--news, .home-widget--social-reddit, .home-widget--approvals) { --preview-tone: var(--c4); }
+.morf-home :is(.home-widget--repo, .home-widget--date, .home-widget--hackertube) { --preview-tone: var(--c5); }
+.morf-home button.widget-preview {
+  --accent-ink: color-mix(in srgb, var(--preview-tone) 75%, var(--fg));
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  text-align: left;
+  min-width: 0;
+  gap: clamp(4px, 6cqh, 11px);
+  padding: clamp(6px, 9cqh, 16px) clamp(7px, 6cqw, 16px);
+  border-radius: var(--widget-radius);
+  border: none;
+  background: radial-gradient(ellipse 90% 130% at 0% 0%, color-mix(in srgb, var(--preview-tone) 12%, transparent), transparent);
+  color: var(--fg);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  cursor: pointer;
+}
+.morf-home .widget-preview__heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 560;
+}
+.morf-home .widget-preview__heading > span:not(.widget-preview__icon), .morf-home .widget-preview__reading > * {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.morf-home .widget-preview__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--preview-tone) 14%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.morf-home .widget-preview__icon img { width: 100%; height: 100%; object-fit: contain; }
+.morf-home .widget-preview__arrow { margin-left: auto; flex: none; opacity: .55; }
+.morf-home .widget-preview__reading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.morf-home .widget-preview__reading strong {
+  font-size: clamp(16px, min(16cqw, 24cqh), 34px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  font-weight: 600;
+}
+.morf-home .widget-preview[data-text] strong {
+  display: -webkit-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(12px, 14cqh, 16px);
+  line-height: 1.3;
+  letter-spacing: -.01em;
+}
+.morf-home .widget-preview__reading small { color: var(--fg-2); font-size: 11px; line-height: 1.3; }
+.morf-home .widget-preview__meter, .morf-home .widget-preview__trend {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: clamp(10px, 15cqh, 32px);
+}
+.morf-home .widget-preview__meter i, .morf-home .widget-preview__trend i {
+  display: block;
+  background: var(--preview-tone);
+  border-radius: 4px;
+}
+.morf-home .widget-preview__trend i { flex: 1; }
+.morf-home .widget-preview__meter { height: 4px; background: var(--line-strong); border-radius: 4px; }
+.morf-home .widget-preview__meter i { height: 100%; }
+.morf-home .widget-preview:is(:hover, :focus-visible) { background-color: var(--fill-2); }
+.morf-home .widget-preview:is(:hover, :focus-visible) .widget-preview__arrow { opacity: 1; color: var(--fg); }
+.morf-home .widget-preview:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
+.morf-home .widget-panel-bar button:focus-visible { outline: 2px solid var(--fg-2); }
+.morf-home .widget-preview__short, .morf-home .widget-preview__readings { display: none; }
+.morf-home .widget-preview__readings {
+  min-width: 0;
+  font-size: 11px;
+  color: var(--fg-2);
+  gap: 8px;
+}
+.morf-home .widget-preview__readings > span {
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.morf-home .widget-preview__readings b { color: var(--fg); font-size: 12px; font-weight: 600; }
+.morf-home .widget-preview__readings > span > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container card (width >= 110px) and (height >= 202px) {
+  .morf-home .widget-preview__readings { display: flex; flex-direction: column; }
+  .morf-home .widget-preview__readings b { flex-shrink: 0; max-width: 55%; }
+  .morf-home button.widget-preview:has(.widget-preview__readings) { justify-content: flex-start; padding-block: 16px; gap: 10px; }
+}
+/* A tall, narrow card reads from the top, not around an empty middle. */
+@container card (height >= 260px) {
+  .morf-home button.widget-preview { justify-content: flex-start; padding-block: 16px; }
+}
+@container card (height < 260px) {
+  .morf-home .widget-preview__readings > span:nth-child(n + 3) { display: none; }
+}
+@container card (width < 150px) {
+  .morf-home .widget-preview__label { display: none; }
+  .morf-home .widget-preview__short { display: block; }
+}
+@container card (height >= 100px) and (height < 148px) and (width < 340px) {
+  .morf-home button.widget-preview { justify-content: flex-start; padding-block-start: 16cqh; }
+}
+@container card (height < 100px) {
+  .morf-home .widget-preview__reading { flex-direction: row; align-items: baseline; gap: 6px; }
+  .morf-home .widget-preview__reading small { min-width: 0; }
+  .morf-home .widget-preview__trend { display: none; }
+}
+@container card (72px <= height < 100px) and (width < 270px) {
+  .morf-home .widget-preview[data-text] .widget-preview__reading { flex-direction: column; align-items: stretch; gap: 2px; }
+  .morf-home .widget-preview[data-text] strong { -webkit-line-clamp: 1; }
+}
+@container card (height < 72px) and (width < 270px) {
+  .morf-home .widget-preview[data-text] small { display: none; }
+}
+@container card (width < 150px) or (height < 93px) {
+  .morf-home .widget-preview__arrow, .morf-home .widget-preview__meter { display: none; }
+  .morf-home .widget-preview__heading { font-size: 10.5px; gap: 4px; }
+  .morf-home .widget-preview__icon { width: 18px; height: 18px; border-radius: 6px; }
+  .morf-home .widget-preview__icon .iw-mark { width: 18px !important; height: 18px !important; }
+  .morf-home .widget-preview__icon > svg { width: 13px; }
+  .morf-home button.widget-preview { gap: 4px; padding: 6px 9px; }
+}
+@container card (height < 74px) {
+  .morf-home .widget-preview[data-text] strong { -webkit-line-clamp: 1; }
+}
+@container card (height < 46px) {
+  .morf-home .widget-preview__reading small { display: none; }
+  .morf-home .widget-preview .widget-preview__heading > span:not(.widget-preview__icon) { display: none; }
+  .morf-home button.widget-preview { flex-direction: row; align-items: center; justify-content: flex-start; gap: 5px; padding: 4px 7px; }
+  .morf-home .widget-preview .widget-preview__reading strong { font-size: 11px; letter-spacing: 0; }
+}
+@container card (width < 85px) and (height < 46px) {
+  .morf-home button.widget-preview { flex-direction: column; justify-content: center; gap: 1px; padding: 2px 4px; }
+  .morf-home .widget-preview__reading { max-width: 100%; }
+}
+@container card (width >= 340px) and (height < 148px) {
+  .morf-home button.widget-preview { flex-direction: row; align-items: center; justify-content: flex-start; gap: 18px; }
+  .morf-home .widget-preview__heading { flex: none; max-width: 42%; }
+  .morf-home .widget-preview__meter, .morf-home .widget-preview__trend { flex: 1; max-width: 36%; margin-left: auto; }
+}
+@container card (width >= 420px) and (height >= 52px) and (height < 148px) {
+  .morf-home .widget-preview__arrow { display: none; }
+  /* The label stands apart from the readings, behind a hairline (owner, 2026-12-16). */
+  .morf-home .widget-preview__heading { margin-right: 10px; padding-right: 28px; border-right: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); align-self: stretch; }
+  /* The lead and the other readings are equal columns in one row, so the spacing is even (owner, 2026-12-16). */
+  .morf-home .widget-preview__reading { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; }
+  .morf-home .widget-preview__readings { display: contents; }
+  .morf-home .widget-preview[data-text] .widget-preview__reading strong { font-size: 14px; }
+  .morf-home .widget-preview__readings > span { flex: 1 1 0; min-width: 0; flex-direction: column-reverse; gap: 2px; }
+  .morf-home .widget-preview__readings b { font-size: 15px; }
+  .morf-home .widget-preview[data-text] .widget-preview__readings > span { flex-direction: column; }
+  .morf-home .widget-preview[data-text] .widget-preview__readings > span > span { color: var(--fg); font-size: 14px; font-weight: 600; }
+  .morf-home .widget-preview[data-text] .widget-preview__readings b { color: var(--fg-2); font-size: 11px; font-weight: 400; }
+}
+@container card (width >= 740px) and (height < 148px) {
+  .morf-home .widget-preview__readings > span:nth-child(n + 3) { display: flex; }
+}
+@container card (width < 560px) and (height < 148px) {
+  .morf-home .widget-preview__readings > span:nth-child(n + 2) { display: none; }
+}
+.morf-home .home-widget.is-editing { container: editing / size; }
+.morf-home .home-widget.is-editing .widget-preview__arrow { display: none; }
+@container editing (width < 228px) or (height < 148px) {
+  .morf-home .home-widget.is-editing .home-widget__controls { top: 4px; right: 5px; gap: 2px; }
+  .morf-home .home-widget.is-editing .home-widget__ctl { min-width: 22px; height: 22px; padding: 0 5px; }
+  .morf-home .home-widget.is-editing .widget-preview__heading { padding-right: 72px; }
+}
+@container editing (width < 150px) {
+  .morf-home .home-widget.is-editing .widget-preview__short { display: none; }
+  .morf-home .home-widget.is-editing .widget-preview__heading { padding-right: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v4:not(.v4-reduce-motion) .widget-preview { transition: background-color 150ms ease; }
+  .v4:not(.v4-reduce-motion) .widget-preview__arrow { transition: transform .18s ease, opacity .18s ease; }
+  .v4:not(.v4-reduce-motion) .widget-preview:hover .widget-preview__arrow { transform: translate(1px,-1px); }
+  .v4:not(.v4-reduce-motion) .home-widget-panel:popover-open { animation: reveal-widget .19s cubic-bezier(.2,.8,.2,1); }
+}
+@keyframes reveal-widget { from { opacity: 0; transform: translateY(6px) scale(.98); } }

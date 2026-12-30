@@ -1,0 +1,15 @@
+packages:
+  - packages/compounding-capital
+  - packages/compounding-multimodal
+
+allowBuilds:
+  esbuild: true
+  # The macOS CPU runtime ships in the package (Kokoro voice too); its install script only fetches Linux CUDA add-ons.
+  onnxruntime-node: false
+  sharp: true
+  protobufjs: false
+
+# Security fixes for packages we only get through @huggingface/transformers, onnxruntime-node and next.
+overrides:
+  sharp: 0.35.6
+  tar: 8.1.12

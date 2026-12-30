@@ -1,0 +1,47 @@
+{
+  "name": "@islx/workspace-host",
+  "version": "1.0.0",
+  "description": "SkimpCode Flagship Workspace Host Controller — unifies @islx/sdk, @islx/capability-resolver, @islx/state-runtime, @islx/authority, and @islx/multimodal into one typed workspace bridge.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    "./verified-stdlib": "./src/stdlib-preview.mjs",
+    "./ascension": {
+      "types": "./src/ascension.d.mts",
+      "import": "./src/ascension.mjs"
+    },
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./structural": {
+      "types": "./src/structural/index.d.mts",
+      "import": "./src/structural/index.mjs"
+    },
+    "./controller": {
+      "types": "./src/index.d.ts",
+      "import": "./src/controller.mjs"
+    },
+    "./router": {
+      "types": "./src/index.d.ts",
+      "import": "./src/router.mjs"
+    },
+    "./economics": {
+      "types": "./src/index.d.ts",
+      "import": "./src/economics.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

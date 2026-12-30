@@ -1,0 +1,35 @@
+/*
+ * The part of Tailwind's preflight (and shadcn's base layer) the examples rely on, inside the visuals only. Imported by
+ * tokens.css BEFORE tw.generated.css, so the utilities win where weights tie.
+ *
+ * The box reset is zero weight, as Tailwind's own preflight is: `space-*` and `divide-*` compile to zero-weight
+ * `:where(.tw\:space-y-2 > …)` rules and must still beat it. Morf's bare element rules (`h1, p { margin: 0 }`, `kbd`)
+ * would beat a zero-weight reset, so the elements that need it get a one-class reset below.
+ */
+.vis {
+  color: var(--vis-c-foreground);
+  font-variant-numeric: tabular-nums;
+}
+:where(.vis),
+:where(.vis) :where(*, ::before, ::after) {
+  box-sizing: border-box;
+  border: 0 solid;
+  margin: 0;
+  padding: 0;
+  /* shadcn's base layer: a bare `border` is the border grey, focus outlines the ring at half strength */
+  border-color: var(--vis-c-border);
+  outline-color: color-mix(in oklab, var(--vis-c-ring) 50%, transparent);
+}
+.vis :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; }
+.vis :where(ol, ul, menu) { list-style: none; }
+.vis :where(img, svg, video, canvas, audio, iframe, embed, object) { display: block; vertical-align: middle; }
+.vis :where(img, video) { max-width: 100%; height: auto; }
+.vis :where(button, input, select, optgroup, textarea) { font: inherit; letter-spacing: inherit; color: inherit; background-color: transparent; border-radius: 0; opacity: 1; }
+.vis :where(button, [role='button']) { cursor: pointer; }
+.vis :where(a) { color: inherit; text-decoration: inherit; }
+.vis :where(table) { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+.vis :where(hr) { height: 0; color: inherit; border-top-width: 1px; }
+.vis :where(b, strong) { font-weight: bolder; }
+.vis :where(code, kbd, samp, pre) { font-family: ui-monospace, monospace; font-size: 1em; }
+/* Morf styles a bare kbd (box, border, padding); inside a visual it starts plain, like the rest. */
+.vis :where(kbd) { display: inline; min-width: 0; height: auto; padding: 0; border: 0 solid var(--vis-c-border); border-radius: 0; background: none; }

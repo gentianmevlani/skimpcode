@@ -1,0 +1,88 @@
+/*
+ * Bring in a spreadsheet: the connected-apps panel's glass (connections.css), with classes of its own so nothing here
+ * restyles the owner's patchbay drawn inside it. Wider while the patchbay is up. Theme tokens only.
+ */
+.morf-import {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: start center;
+  padding: 96px 24px 24px;
+  pointer-events: auto;
+  background: rgba(var(--void-rgb), 0.18);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.morf-import__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 20px 16px;
+  border-radius: calc(26px * var(--radius-scale, 1));
+  background: var(--macd-glass-strong);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  color: var(--fg);
+}
+.morf-import__panel[data-step='map'] { width: min(880px, 100%); }
+.morf-import__panel:focus { outline: none; }
+/* The panel scrolls; nothing in it is squeezed to fit. */
+.morf-import__panel > * { flex: none; }
+
+.morf-import__head { display: flex; align-items: center; justify-content: space-between; }
+.morf-import__head h2 { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; }
+
+.morf-import__hint { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-3); }
+.morf-import__said { margin: 0; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg); font-variant-numeric: tabular-nums; }
+.morf-import__note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--signal-red); }
+.morf-import__done { margin: 6px 0 2px; font-size: calc(17px * var(--text-scale, 1)); font-weight: 600; line-height: 1.3; color: var(--fg); }
+
+.morf-import__btn { font: inherit; font-size: calc(12px * var(--text-scale, 1)); padding: 5px 10px; border-radius: calc(9px * var(--radius-scale, 1)); border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent); }
+.morf-import__btn:disabled { opacity: 0.5; cursor: default; }
+.morf-import__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-import__quiet { background: var(--fill-3); color: var(--fg); }
+.morf-import__quiet:hover:not(:disabled) { background: var(--fill-4); }
+.morf-import__quiet[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.morf-import__close { background: none; color: var(--fg-2); font-size: calc(20px * var(--text-scale, 1)); line-height: 1; padding: 2px 6px; }
+
+.morf-import__drop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 30px 24px 26px;
+  border-radius: calc(18px * var(--radius-scale, 1));
+  border: 1.5px dashed var(--line-strong);
+  background: var(--fill-1);
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.morf-import__drop:hover, .morf-import__drop[data-over] { background: var(--fill-3); border-color: var(--accent); }
+.morf-import__drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-import__drop strong { font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; }
+.morf-import__drop span { font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-3); }
+/* A sheet with a file coming down into it. */
+.morf-import__sheet { width: 44px; height: 44px; margin-bottom: 8px; overflow: visible; fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.morf-import__sheet rect { fill: var(--fill-3); }
+.morf-import__arrow { stroke: var(--accent); stroke-width: 2.5; transform: translateY(-9px); transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.morf-import__drop:hover .morf-import__arrow, .morf-import__drop[data-over] .morf-import__arrow { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .morf-import__arrow, .morf-import__drop { transition: none; } }
+
+/* What each kind of file is for: name, then what Morf can say once it is in. */
+.morf-import__kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.morf-import__kinds li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 8px 2px; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.35; }
+.morf-import__kinds li + li { border-top: 1px solid var(--line); }
+.morf-import__kinds b { font-weight: 600; color: var(--fg); }
+.morf-import__kinds span { color: var(--fg-2); }
+
+.morf-import__what, .morf-import__next { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.morf-import__what .morf-import__hint, .morf-import__next .morf-import__hint { margin-right: 4px; }
+.morf-import__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }

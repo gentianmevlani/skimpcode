@@ -1,0 +1,17 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Halftone Horizon (halftone-horizon.tsx): the WebGL canvas fills its box behind whatever is drawn over it. The box itself
+   is placed by its parent (the top card's wall), and shows its CSS gradient until the first frame. */
+.morf-home .halftone-horizon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.morf-home .halftone-horizon__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@islx/ability-pack-vibecheck",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "author": "SkimpCode",
+  "license": "Apache-2.0",
+  "description": "SkimpCode VibeCheck Repository Intelligence & Release Assurance Ability Pack — 6 deterministic, 0-token code-graph, route/schema, security-scan, blast-radius, regression-delta, and SHIP/NO_SHIP abilities backed by Ed25519 receipts.",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "default": "./src/index.mjs"
+    },
+    "./schema": "./src/pack-schema.mjs",
+    "./security": "./src/security.mjs",
+    "./resolver": "./src/resolver-signatures.mjs",
+    "./abilities/code-graph": "./src/abilities/code-graph.mjs",
+    "./abilities/architecture-routes": "./src/abilities/architecture-routes.mjs",
+    "./abilities/security-scan": "./src/abilities/security-scan.mjs",
+    "./abilities/impact-radius": "./src/abilities/impact-radius.mjs",
+    "./abilities/regression-delta": "./src/abilities/regression-delta.mjs",
+    "./abilities/release-readiness": "./src/abilities/release-readiness.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/vibecheck-pack.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

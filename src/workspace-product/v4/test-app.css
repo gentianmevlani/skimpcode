@@ -1,0 +1,17 @@
+/* The Test app panel (test-app.tsx). */
+.v4 .v4-pop.test-app {
+  left: auto; right: 0; width: min(380px, 84vw); padding: 14px 14px 6px; white-space: normal; text-align: left;
+  header b { font-size: 14px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+  .test-app-command { margin-top: 10px; code { color: var(--text); font-size: 12px; } }
+  .test-app-problem { margin-top: 10px; color: var(--text); }
+  ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+  li { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; align-items: start; }
+  li :is(img, .test-app-blank) { display: block; width: 68px; aspect-ratio: 16 / 10; border-radius: 4px; object-fit: cover; object-position: top; background: var(--chat-hover); }
+  li b { display: block; font-size: 12.5px; font-weight: 550; overflow-wrap: anywhere; }
+  li small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+  li:not([data-ok]) small { color: var(--text); }
+  pre { max-height: 130px; margin: 10px 0 0; padding: 8px 10px; overflow: auto; border-radius: 6px; background: var(--chat-hover); font-size: 11px; line-height: 1.45; white-space: pre-wrap; }
+  > .row { gap: 8px; margin: 14px 0 10px; }
+  > .v4-pop-row { margin: 0 -8px; width: calc(100% + 16px); border-top: 1px solid var(--line); border-radius: 0; svg { width: 16px; height: 16px; } }
+}

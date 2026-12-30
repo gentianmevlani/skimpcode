@@ -1,0 +1,61 @@
+name: 'ShipGate Zero-Custody Cryptographic Merge Gate'
+description: 'Proves @requires/@ensures & .islx contracts with Z3 + cvc5, runs sub-3ms signed .shipgate/*.wasm guards, and verifies Ed25519 owner amendments offline.'
+inputs:
+  base-ref:
+    description: 'Base Git ref or commit SHA to compare against'
+    required: false
+    default: 'origin/main'
+  head-ref:
+    description: 'Head Git ref or commit SHA to verify'
+    required: false
+    default: 'HEAD'
+  working-directory:
+    description: 'Repository root directory'
+    required: false
+    default: '.'
+  install-solvers:
+    description: 'Download and SHA-256 verify official Z3 4.16.0 and cvc5 1.3.4 inside the runner'
+    required: false
+    default: 'true'
+outputs:
+  verdict:
+    description: 'PASS or BLOCK'
+    value: ${{ steps.gate.outputs.verdict }}
+  broken-rules:
+    description: 'Count of falsified @requires/@ensures or stateful invariants'
+    value: ${{ steps.gate.outputs.broken_rules }}
+  unapproved-weakenings:
+    description: 'Count of weakened contracts missing a valid Ed25519 owner-amendment receipt'
+    value: ${{ steps.gate.outputs.unapproved_weakenings }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Ensure checksum-pinned Z3 and cvc5 solvers
+      if: inputs.install-solvers == 'true'
+      shell: bash
+      run: |
+        node "${{ github.action_path }}/bin/shipgate-verify.mjs" install-solvers --export-github-env
+    - name: Run ShipGate Zero-Custody Merge Gate
+      id: gate
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        out_json="$(mktemp)"
+        set +e
+        node "${{ github.action_path }}/bin/shipgate-verify.mjs" gate \
+          --base "${{ inputs.base-ref }}" \
+          --head "${{ inputs.head-ref }}" \
+          --summary "${GITHUB_STEP_SUMMARY:-}" \
+          --json > "$out_json"
+        code=$?
+        set -e
+        verdict=$(node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(r.verdict||'BLOCK');" "$out_json")
+        broken=$(node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log((r.brokenRules||[]).length);" "$out_json")
+        weaker=$(node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log((r.unapprovedWeakenings||[]).length);" "$out_json")
+        {
+          echo "verdict=$verdict"
+          echo "broken_rules=$broken"
+          echo "unapproved_weakenings=$weaker"
+        } >> "$GITHUB_OUTPUT"
+        cat "$out_json"
+        exit "$code"

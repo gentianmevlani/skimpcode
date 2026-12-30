@@ -1,0 +1,151 @@
+{
+  "schema": "islx.ability-pack/v1",
+  "packId": "studio-3d",
+  "namespace": "@islx/ability-pack-3d-studio",
+  "name": "Meridian 3D Studio Ability Pack",
+  "version": "1.0.0",
+  "author": "SkimpCode",
+  "category": "3d-studio",
+  "publisher": {
+    "id": "islx",
+    "name": "SkimpCode",
+    "homepage": "https://islx.dev",
+    "signingKeyId": "islx-3d-studio-ed25519-v1"
+  },
+  "runtimeCompatibility": {
+    "islxCore": ">=3.0.0 <4.0.0",
+    "node": ">=20.20.2",
+    "surfaces": ["living-desktop", "engine-cli-sdk-mcp", "enterprise-control-plane"]
+  },
+  "dependencies": {
+    "packs": [],
+    "capabilities": [],
+    "npmRuntimeDependencies": "stdlib-only (zero external npm dependencies)"
+  },
+  "contract": "./contracts/studio-3d.isl",
+  "defaultPermissionMode": "read_only",
+  "requiresApprovalFor": [
+    "publish",
+    "production_mutation",
+    "destructive_change"
+  ],
+  "budgetConstraints": {
+    "defaultTokenBudgetPerAbility": 0,
+    "maxAutonomousTokensPerPipeline": 0,
+    "maxAutonomousSpendUsd": 0,
+    "deterministicAbilityTokenLimit": 0
+  },
+  "evidenceRequirements": {
+    "receiptSchema": "islx.ability-receipt/v1",
+    "requireEvidenceHash": true,
+    "requireAuthenticatedSignatureForProduction": true,
+    "unsignedSha256IsAuthenticatedProof": false,
+    "maxEvidenceAgeSeconds": 86400
+  },
+  "lifecycle": {
+    "installIsolation": "isolated_pack_directory_no_global_mutation",
+    "supportsUpgrade": true,
+    "supportsRollback": true,
+    "supportsRevocation": true,
+    "failureHandling": "fail_closed_with_receipt"
+  },
+  "abilities": [
+    {
+      "id": "studio3d.blueprint",
+      "version": "1.0.0",
+      "title": "Meridian 3D Landing Blueprint & Design Token Compiler",
+      "islBehavior": "Studio3dBlueprint",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "preconditions": ["brief_or_product_present"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "dpr_capped_at_2", "reduced_motion_contract_present"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "no_ai_slop_purple_blue_tokens"],
+      "inputs": ["brief", "productName", "domain", "themeMode", "accentColor", "splatUrl", "targetFps"],
+      "outputs": ["blueprintId", "product", "layoutGrid", "designTokens", "cameraRig", "scrollStorytelling", "sirManifest", "budgetTargets", "evidenceHash"]
+    },
+    {
+      "id": "studio3d.scaffold_landing",
+      "version": "1.0.0",
+      "title": "Meridian 3D Landing Bundle Scaffolder",
+      "islBehavior": "Studio3dScaffoldLanding",
+      "executionMode": "deterministic",
+      "permissionScope": "propose_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": ["studio3d.blueprint"],
+      "preconditions": ["blueprint_present"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "gpu_dispose_hooks_present", "reduced_motion_css_present"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "canvas_pointer_events_none"],
+      "inputs": ["blueprintResult", "blueprint", "brief", "productName", "domain"],
+      "outputs": ["blueprintId", "files", "html", "css", "js", "sirManifest", "sceneMetrics", "evidenceHash"]
+    },
+    {
+      "id": "studio3d.audit_anti_slop",
+      "version": "1.0.0",
+      "title": "3D Landing Anti-Slop & WebGL Defect Gate",
+      "islBehavior": "Studio3dAuditAntiSlop",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "preconditions": ["landing_artifacts_present"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "minimum_12_checks_evaluated"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation"],
+      "inputs": ["html", "css", "js", "files", "bundle", "scaffold_landingResult", "brief"],
+      "outputs": ["passed", "score", "totalChecks", "passedCount", "failedCount", "defects", "checks", "evidenceHash"]
+    },
+    {
+      "id": "studio3d.perf_budget",
+      "version": "1.0.0",
+      "title": "3D Scene & SOGS Gaussian-Splat Performance Budget Evaluator",
+      "islBehavior": "Studio3dPerfBudget",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "preconditions": ["scene_metrics_valid_non_negative"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "unit_invariants_verified"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "sogs_stream_ceiling_enforced"],
+      "inputs": ["sceneMetrics", "sirManifest", "scaffold_landingResult", "blueprintResult", "triangles", "splatCount", "sogsMb", "drawCalls", "textureVramMb", "shaderPasses", "targetFps", "budgets"],
+      "outputs": ["withinBudget", "status", "metrics", "ceilings", "violations", "unitInvariantsVerified", "evidenceHash"]
+    },
+    {
+      "id": "studio3d.visual_witness",
+      "version": "1.0.0",
+      "title": "Multimodal B7 Visual Witness & WCAG CTA Reachability Gate",
+      "islBehavior": "Studio3dVisualWitness",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "preconditions": ["scene_or_browser_observation_present"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "b7_witness_verified_when_passed"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "dhash64_never_sole_proof"],
+      "inputs": ["browserAdapter", "spatialAdapter", "elements", "entities", "rgbaBytes", "html", "css", "scaffold_landingResult", "blueprintResult", "brief", "minWcagContrastRatio"],
+      "outputs": ["passed", "code", "checks", "metrics", "witnessReceipt", "witnessVerification", "failures", "evidenceHash"]
+    },
+    {
+      "id": "studio3d.ship_gate",
+      "version": "1.0.0",
+      "title": "Meridian 3D Studio Release Ship Gate",
+      "islBehavior": "Studio3dShipGate",
+      "executionMode": "deterministic",
+      "permissionScope": "propose_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [
+        "studio3d.blueprint",
+        "studio3d.audit_anti_slop",
+        "studio3d.perf_budget",
+        "studio3d.visual_witness"
+      ],
+      "preconditions": ["all_upstream_gates_present"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "sealed_decision_deterministic"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "fail_closed_on_slop_or_budget_or_witness"],
+      "inputs": ["blueprintResult", "audit_anti_slopResult", "perf_budgetResult", "visual_witnessResult", "auditResult", "perfResult", "witnessResult", "upstreamOutputs", "generatedAt"],
+      "outputs": ["decision", "ready", "blueprintId", "gates", "blockers", "upstreamDigests", "sealedAt", "evidenceHash"]
+    }
+  ]
+}

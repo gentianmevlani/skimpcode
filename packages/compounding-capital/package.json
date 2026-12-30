@@ -1,0 +1,22 @@
+{
+  "name": "@ship-gate/compounding-capital",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "description": "SkimpCode Compounding Computational Capital — Decentralized Semantic Composition, Proof-Carrying Computational Graphs, Subgraph Crystallization, Publication Boundary, Epoch-Leased Trust & Model-Independence Engine",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./semantic-contracts": "./src/semantic-contracts.mjs",
+    "./computational-graph": "./src/computational-graph.mjs",
+    "./subgraph-crystallizer": "./src/subgraph-crystallizer.mjs",
+    "./publication-pipeline": "./src/publication-pipeline.mjs",
+    "./trust-and-invalidation": "./src/trust-and-invalidation.mjs",
+    "./model-independence-experiment": "./src/model-independence-experiment.mjs",
+    "./public-milestone-runner": "./src/public-milestone-runner.mjs"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

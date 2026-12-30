@@ -1,0 +1,126 @@
+/*
+ * The Payroll & money maker (payroll-maker.tsx): the pay sheet on paper with the period's money under it, pinned on the
+ * board, and its panel beside the board. The desktop's tokens only (the Workspace wears its look), so every Style, day
+ * or night, and the owner's brand (through --accent) show here too.
+ */
+.wspay-doc { display: flex; flex-direction: column; gap: 14px; color: var(--fg); }
+
+.wspay-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 26px 20px;
+  border-top: 6px solid var(--accent);
+  border-radius: calc(18px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px rgba(var(--shade-rgb), 0.45);
+}
+.wspay-sheet__brand { display: flex; align-items: center; gap: 12px; min-height: 28px; font: 650 calc(14px * var(--text-scale, 1))/1.2 var(--font-sans); }
+.wspay-sheet__logo { display: block; max-width: 160px; max-height: 48px; object-fit: contain; }
+.wspay-sheet__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wspay-sheet__head h2 { margin: 0; color: var(--accent-ink, var(--accent)); font: 700 calc(22px * var(--text-scale, 1))/1.15 var(--font-sans); letter-spacing: -0.01em; }
+.wspay-sheet__head span { color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.wspay-sheet__promise { margin: 0; padding: 8px 10px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg); font-size: calc(13px * var(--text-scale, 1)); font-weight: 550; }
+.wspay-sheet__table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--text-scale, 1)); }
+.wspay-sheet__table th { padding: 6px 4px; border-bottom: 1px solid var(--line); color: var(--fg-2); font-size: calc(10.5px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.05em; text-align: left; text-transform: uppercase; }
+.wspay-sheet__table td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.wspay-sheet__table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wspay-sheet__missing { color: var(--signal-amber); font-size: calc(12px * var(--text-scale, 1)); white-space: normal; }
+.wspay-sheet__empty { margin: 0; color: var(--fg-3); font-size: calc(13px * var(--text-scale, 1)); }
+.wspay-sheet__total { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--fg); font-size: calc(16px * var(--text-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wspay-sheet__gross { margin: 0; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.45; }
+.wspay-sheet__paid { margin: 0; padding: 6px 10px; border-radius: calc(9px * var(--radius-scale, 1)); background: color-mix(in srgb, var(--signal-green) 14%, transparent); color: var(--fg); font-size: calc(12.5px * var(--text-scale, 1)); }
+
+.wspay-money {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: calc(18px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.wspay-money h3 { margin: 0; color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
+.wspay-money__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wspay-money__figure { display: grid; align-content: start; gap: 4px; padding: 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wspay-money__label { color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); font-weight: 600; }
+.wspay-money__value { font: 700 calc(20px * var(--text-scale, 1))/1.15 var(--font-sans); font-variant-numeric: tabular-nums; }
+.wspay-money__value[data-empty] { color: var(--fg-3); font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; }
+.wspay-money__parts { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: calc(12px * var(--text-scale, 1)); }
+.wspay-money__parts li { display: flex; justify-content: space-between; gap: 8px; color: var(--fg-2); }
+.wspay-money__parts b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wspay-money__late { margin: 0; color: var(--signal-red); font-size: calc(12px * var(--text-scale, 1)); font-weight: 600; }
+.wspay-money__note { color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); line-height: 1.4; }
+
+/* The panel: plain steps on the desktop's glass (Workspace .mws__panel). */
+.wspay { display: flex; flex-direction: column; gap: 18px; }
+.wspay__head { display: grid; gap: 6px; }
+.wspay__title { display: flex; align-items: center; gap: 8px; margin: 0; font: 650 calc(17px * var(--text-scale, 1))/1.2 var(--font-sans); letter-spacing: -0.01em; }
+.wspay__promise { margin: 0; padding: 8px 10px; border-radius: calc(10px * var(--radius-scale, 1)); background: color-mix(in srgb, var(--signal-amber) 14%, transparent); color: var(--fg); font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 600; line-height: 1.4; }
+.wspay__note { margin: 0; padding: 8px 10px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.wspay__section { display: grid; gap: 8px; }
+.wspay__label { margin: 0; color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
+.wspay__hint { margin: 0; color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.wspay__said { margin: 0; color: var(--fg); font-size: calc(13px * var(--text-scale, 1)); line-height: 1.4; }
+.wspay__field { display: grid; gap: 4px; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+
+.wspay__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; font-size: calc(12.5px * var(--text-scale, 1)); }
+.wspay__row--wrap { row-gap: 4px; }
+.wspay__row > .wspay__input:not(.wspay__input--num):not(.wspay__input--time):not(.wspay__input--break):not(.wspay__input--kind) { flex: 1; }
+.wspay__unit { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); white-space: nowrap; }
+
+.wspay__input {
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: calc(9px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: 400 calc(13px * var(--text-scale, 1))/1.3 var(--font-sans);
+}
+.wspay__input:focus-visible { outline: none; }
+.wspay__input--num { width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+.wspay__input--time { width: 104px; font-variant-numeric: tabular-nums; }
+.wspay__input--break { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+.wspay__input--kind { width: 92px; }
+
+.wspay__period { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wspay__period strong { font-size: calc(13px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; text-align: center; }
+.wspay__icon { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--fill-2); color: var(--fg); cursor: pointer; }
+.wspay__icon:hover { background: var(--fill-3); }
+
+.wspay__people, .wspay__entries { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wspay__person, .wspay__entry, .wspay__add { display: grid; gap: 6px; padding: 10px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wspay__add { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.wspay__shift { padding: 6px 10px; border-radius: calc(9px * var(--radius-scale, 1)); background: var(--fill-1); font-size: calc(12.5px * var(--text-scale, 1)); }
+.wspay__worked { flex: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wspay__choice { display: flex; flex-wrap: wrap; gap: 12px; font-size: calc(12.5px * var(--text-scale, 1)); }
+.wspay__check { display: flex; align-items: center; gap: 8px; font-size: calc(12.5px * var(--text-scale, 1)); }
+
+.wspay__button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: 600 calc(12.5px * var(--text-scale, 1))/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wspay__button:hover:not(:disabled) { background: var(--fill-2); }
+.wspay__button:disabled { opacity: 0.45; cursor: default; }
+.wspay__link { padding: 0; border: 0; background: none; color: var(--accent-ink, var(--accent)); font: 500 calc(12.5px * var(--text-scale, 1))/1.2 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.wspay__button:focus-visible, .wspay__link:focus-visible, .wspay__icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wspay__steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.wspay__paid { display: grid; gap: 6px; }
+.wspay__paid p { margin: 0; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.4; }
+.wspay__answer { display: grid; gap: 8px; padding: 10px 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wspay__answer p { margin: 0; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* Real payroll: status, roles, extras, PTO. */
+.wspay-sheet__status { padding: 2px 8px; border-radius: 999px; background: var(--fill-1); color: var(--fg); font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 650; }
+.wspay-sheet__status[data-status="paid"] { background: color-mix(in srgb, var(--signal-green) 16%, transparent); }
+.wspay-sheet__roles { display: block; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.wspay__status { font-weight: 650; font-size: calc(12.5px * var(--text-scale, 1)); }
+.wspay__rates, .wspay__pto { display: grid; gap: 6px; }
+.wspay__extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }

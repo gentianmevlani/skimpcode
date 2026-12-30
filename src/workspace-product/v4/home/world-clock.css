@@ -1,0 +1,7 @@
+.hw-zones { display: grid; gap: 6px; flex: 1; container-type: inline-size; }
+.hw-zones > div { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.hw-zones strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.hw-zones select { min-width: 0; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 4px; }
+@container (width < 310px) {
+  .hw-zones small { order: 1; width: 100%; }
+}

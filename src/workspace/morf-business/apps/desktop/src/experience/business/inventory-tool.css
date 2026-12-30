@@ -1,0 +1,14 @@
+.inventory__stock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.inventory h2, .inventory .extras__itemtitle > span { min-width: 0; overflow-wrap: anywhere; }
+.inventory__counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.inventory__counts dt { color: var(--fg-2); font-size: 12px; }
+.inventory__counts dd { margin: 6px 0 0; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.inventory__review { padding-left: 12px; border-left: 2px solid var(--accent); font-size: 13px; }
+.inventory__actions { display: grid; gap: 8px; }
+.inventory__actions details { padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.inventory__form { max-width: 460px; }
+.inventory__ask { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.inventory__ask label { flex: 1 1 260px; margin: 0; }
+.inventory__ask > button { margin-bottom: 0; }
+@media (max-width: 960px) { .inventory__stock { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .inventory__counts { gap: 8px; } .inventory__counts dd { font-size: 16px; } }

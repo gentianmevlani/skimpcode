@@ -1,0 +1,44 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Home's typeface choice (lib/home-font.ts). Bundled Geist comes from tokens.css; other choices use macOS system faces. */
+
+/* Everything in Home but the clock (its faces are its own) and the icon-like SVG text. */
+.morf-home .home-shell[data-home-font] :is(.home, .home *, .home-toolbar, .home-toolbar *):not(.home-clock, .home-clock *, svg, svg *) {
+  font-family: var(--home-font);
+}
+
+/* Display faces are drawn for large, short text: give them room, and no faux bold. */
+.morf-home .home-shell[data-home-font='bangers'] .home *, .morf-home .home-shell[data-home-font='bebas'] .home *, .morf-home .home-shell[data-home-font='marker'] .home *, .morf-home .home-shell[data-home-font='chalkboard'] .home * {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.morf-home .home-shell[data-home-font='oswald'] .home * {
+  letter-spacing: 0.01em;
+}
+
+/* The picker groups the faces; each name is set in its own face. */
+.morf-home .home-customize__fontgroup + .home-customize__fontgroup { margin-top: 10px; }
+.morf-home .home-customize__fontgroup-title {
+  display: block;
+  margin: 0 0 4px 2px;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* The picker names each face in itself. */
+.morf-home .home-customize__fonts button b {
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+/* The text colour the owner chose (lib/home-ink.ts): every shade of text on Home is a mix of it, so headings stay
+   strongest and muted lines stay muted, in the chosen colour. */
+.morf-home .home-shell[data-home-ink] .home {
+  --fg: var(--home-ink);
+  --fg-2: color-mix(in srgb, var(--home-ink) 78%, transparent);
+  --fg-3: color-mix(in srgb, var(--home-ink) 58%, transparent);
+  --fg-4: color-mix(in srgb, var(--home-ink) 38%, transparent);
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bad page</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui; color: #222; background: #fff; }
+  main { padding: 24px; }
+  #wide { width: 3000px; height: 20px; background: #eee; }
+  #cut { width: 120px; overflow: hidden; white-space: nowrap; }
+  #faint { color: #aaa; }
+  #ghost { opacity: 0; }
+  #unseen:focus-visible { outline: none; }
+  #nameless { width: 60px; height: 60px; }
+  .tiny { width: 16px; height: 16px; padding: 0; border: 0; background: #036; }
+  #box { position: fixed; inset: 20% 30%; padding: 20px; background: #fff; border: 1px solid #000; }
+</style>
+</head>
+<body>
+<div id="late"></div>
+<main>
+  <h1 id="jump">Bad page</h1>
+  <button type="button" id="unseen">Save the draft</button>
+  <button type="button" id="nameless"></button>
+  <button type="button" id="door" aria-haspopup="dialog">Open settings</button>
+  <div id="box" role="dialog" aria-label="Settings" hidden>Settings that never close</div>
+  <button type="button" class="tiny" id="tiny" aria-label="Up"></button> <button type="button" class="tiny" aria-label="Down"></button>
+  <p id="cut">This sentence is much too long for its box</p>
+  <p id="faint">Grey words on white paper</p>
+  <p id="ghost">Nobody ever gets to read this</p>
+  <img id="gone" src="/no-such-picture.png" alt="A harbour" width="200" height="100">
+  <div id="wide"></div>
+</main>
+<script>
+  document.querySelector('#door').onclick = () => { document.querySelector('#box').hidden = false; };
+  // Two frames first: a shift before anything is painted does not count.
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { document.querySelector('#late').style.height = '240px'; }, 250)));
+  setTimeout(() => { throw new Error('The harbour map is missing'); }, 100);
+</script>
+</body>
+</html>

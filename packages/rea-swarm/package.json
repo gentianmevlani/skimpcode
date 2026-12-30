@@ -1,0 +1,15 @@
+{
+  "name": "@islx/rea-swarm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Parallel Read-Only REA Swarm Dissector, Cleanroom ISLx Compiler, Polyglot Emitter (Rust, TypeScript, Python, Wasm), and Knowledge Library Crystallizer",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

@@ -1,0 +1,99 @@
+/* Free widget grid (free-widget-grid.tsx): Home's board. */
+
+.fgrid {
+  position: relative;
+  width: 100%;
+}
+
+.fgrid__grid {
+  position: relative;
+  display: grid;
+  /* The space between widgets is inside the cells: half of it hangs over each side of the board. */
+  width: calc(100% + var(--fg-gap));
+  margin: calc(var(--fg-gap) / -2);
+}
+
+/* Editing shows the cells, so an empty spot reads as a place a widget can go. */
+.fgrid.is-editing .fgrid__grid {
+  background-image: radial-gradient(circle at center, var(--line) 1px, transparent 1.5px);
+  background-size: var(--fg-cw) var(--fg-rh);
+  background-position: calc(var(--fg-cw) / -2) calc(var(--fg-rh) / -2);
+}
+
+/* Where the widget being dragged will land. */
+.fgrid__landing {
+  margin: calc(var(--fg-gap) / 2);
+  border: 1.5px dashed var(--fg-3);
+  border-radius: var(--widget-radius);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+.fgrid__item {
+  position: relative;
+  margin: calc(var(--fg-gap) / 2);
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--widget-radius);
+  outline: none;
+}
+
+/* Off screen, a widget's loops wait (FreeWidgetGrid sets the attribute) and pick up where they were. */
+.fgrid__grid [data-widget-id][data-offscreen],
+.fgrid__grid [data-widget-id][data-offscreen] *,
+.fgrid__grid [data-widget-id][data-offscreen] *::before,
+.fgrid__grid [data-widget-id][data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+.fgrid__item:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring) !important;
+}
+
+.fgrid__item a,
+.fgrid__item img {
+  -webkit-user-drag: none;
+}
+
+.fgrid__item.is-editable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fgrid__item.is-editable:active {
+  cursor: grabbing;
+}
+
+.fgrid__item.is-liquid {
+  z-index: 25 !important;
+}
+
+.fgrid__card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--widget-radius);
+  clip-path: inset(0 round var(--widget-radius));
+  background: var(--plate-solid);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+
+.fgrid__card.is-liquid {
+  border-radius: calc(var(--widget-radius) + calc(6px * var(--radius-scale, 1)));
+  clip-path: inset(0 round calc(var(--widget-radius) + 6px));
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    0 22px 48px -18px rgba(var(--shade-rgb), 0.28),
+    0 8px 18px -8px rgba(var(--shade-rgb), 0.16);
+  will-change: width, height, scale;
+  transition: border-radius 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+}
+
+.fgrid__item.is-held .fgrid__card {
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}

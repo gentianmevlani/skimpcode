@@ -1,0 +1,29 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Home's shader backdrop: behind everything, never in the way of a click. */
+.morf-home .shader-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.morf-home .shader-bg__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  animation: shader-bg-in 700ms var(--ease-out) both;
+}
+
+@keyframes shader-bg-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .shader-bg__canvas {
+    animation: none;
+  }
+}

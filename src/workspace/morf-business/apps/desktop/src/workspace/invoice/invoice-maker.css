@@ -1,0 +1,82 @@
+/*
+ * The Invoice maker (invoice-maker.tsx): the invoice pinned on the board as a full page, and its panel. The page itself
+ * is InvoicePage.tsx with its stylesheet (invoices/invoice-page-css.ts), the very markup and styles Export PDF prints:
+ * white paper in every look, day or night, the brand's colour toned for white. Here it only sits on the board as a sheet.
+ */
+/* The sheet itself is paper: workspace/paper.css. */
+
+/* Your details: a fold under the steps. */
+.wsinv-details > summary { cursor: pointer; list-style: none; }
+.wsinv-details > summary::-webkit-details-marker { display: none; }
+.wsinv-details > summary::after { content: ' +'; color: var(--fg-3); }
+.wsinv-details[open] > summary::after { content: ' −'; }
+.wsinv-details__form { display: grid; gap: 10px; margin-top: 8px; }
+.wsinv-details__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wsinv-details__area { min-height: 56px; resize: vertical; }
+
+/* The panel: plain steps, the desktop's glass behind them (Workspace .mws__panel). */
+.wsmk { display: flex; flex-direction: column; gap: 16px; }
+.wsmk__head { display: grid; gap: 4px; }
+.wsmk__title { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 650 calc(17px * var(--text-scale, 1))/1.2 var(--font-sans); letter-spacing: -0.01em; }
+.wsmk__state { padding: 2px 8px; border-radius: 999px; background: var(--fill-2); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+.wsmk__state[data-state='issued'], .wsmk__state[data-state='part paid'] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink, var(--accent)); }
+.wsmk__section { display: grid; gap: 8px; }
+.wsmk__label { margin: 0; color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
+.wsmk__hint { margin: 0; color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.wsmk__note { margin: 0; padding: 8px 10px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.wsmk__said { margin: 0; color: var(--fg); font-size: calc(13px * var(--text-scale, 1)); line-height: 1.4; }
+
+.wsmk__input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(9px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: 400 calc(13px * var(--text-scale, 1))/1.3 var(--font-sans);
+}
+.wsmk__input:focus-visible { outline: none; }
+.wsmk__input--num { width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+.wsmk__words { min-height: 92px; resize: vertical; }
+.wsmk__field { display: grid; gap: 6px; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-2); }
+
+.wsmk__customers { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.wsmk__customers button { display: grid; width: 100%; padding: 7px 10px; border: 0; border-radius: calc(9px * var(--radius-scale, 1)); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.wsmk__customers button:hover { background: var(--fill-2); }
+.wsmk__customers small, .wsmk__picked small { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+.wsmk__picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); }
+.wsmk__picked > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+
+.wsmk__lines { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wsmk__lines li { display: grid; gap: 2px; }
+.wsmk__check, .wsmk__typed-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 8px; font-size: calc(13px * var(--text-scale, 1)); }
+.wsmk__typed-line { grid-template-columns: minmax(0, 1fr) auto auto; }
+.wsmk__check b, .wsmk__typed-line b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wsmk__check span, .wsmk__typed-line span { overflow-wrap: anywhere; }
+.wsmk__add, .wsmk__ask { display: flex; gap: 6px; }
+.wsmk__ask .wsmk__input { flex: 1; }
+
+.wsmk__button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: 600 calc(12.5px * var(--text-scale, 1))/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wsmk__button:hover:not(:disabled) { background: var(--fill-2); }
+.wsmk__button:disabled { opacity: 0.45; cursor: default; }
+.wsmk__button--primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.wsmk__button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
+.wsmk__button:focus-visible, .wsmk__link:focus-visible, .wsmk__customers button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wsmk__link { padding: 0; border: 0; background: none; color: var(--accent-ink, var(--accent)); font: 500 calc(12.5px * var(--text-scale, 1))/1.2 var(--font-sans); cursor: pointer; }
+.wsmk__steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.wsmk__foot { display: grid; gap: 8px; justify-items: start; }
+
+.wsmk__confirm { display: grid; gap: 10px; padding: 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--line); }
+.wsmk__confirm p { margin: 0; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.45; overflow-wrap: anywhere; }
+.wsmk__confirm-actions { display: flex; gap: 8px; }

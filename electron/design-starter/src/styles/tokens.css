@@ -1,0 +1,235 @@
+/*
+ * The only file with raw colours, sizes and curves. Everything else uses these names.
+ * A look (<html data-look="...">) changes tokens and nothing else.
+ * Any text token reads at 4.5:1 or better on any surface token of the same look.
+ */
+:root {
+  /* Space: steps of 4px. The last two grow with the window. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-touch: 2.75rem; /* 44px: the smallest thing a finger can hit */
+  --space-gutter: clamp(1rem, -0.2rem + 5vw, 4rem);
+  --space-section: clamp(4rem, 2.6rem + 5.6vw, 7.5rem);
+  --width-page: 90rem;
+  --width-lead: 40ch;
+  --width-dialog: 30rem;
+  --height-chart: clamp(20rem, 46vh, 32rem);
+
+  /* Type: grows from a 390px phone to a 1440px window. */
+  --type-display: clamp(2.875rem, 1.35rem + 6.2vw, 6rem);
+  --type-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+  --type-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --type-body: 1rem;
+  --type-small: 0.875rem;
+  --shadow-invalid: inset 0 0 0 2px var(--danger);
+  --font-text: 'Archivo Variable', 'Archivo Fallback', sans-serif;
+
+  /* Motion: enter for things that arrive, exit for things that leave, move for everything that stays. */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 560ms;
+}
+
+/* Swiss Editorial, light. Paper and two inks. Type does the work, hairlines divide, nothing is boxed. */
+:root,
+[data-look='editorial'] {
+  color-scheme: light;
+  --surface-0: oklch(0.962 0.004 95);
+  --surface-1: oklch(0.985 0.003 95);
+  --surface-2: oklch(0.93 0.005 95);
+  --surface-3: oklch(0.895 0.006 95);
+  --text-1: oklch(0.2 0.012 265);
+  --text-2: oklch(0.4 0.014 265);
+  --text-3: oklch(0.49 0.014 265);
+  --border-subtle: oklch(0.2 0.012 265 / 0.16);
+  --border-strong: oklch(0.2 0.012 265);
+  --accent: oklch(0.43 0.2 264);
+  --accent-hover: oklch(0.36 0.17 264);
+  --accent-text: oklch(0.985 0.003 95);
+  --danger: oklch(0.5 0.19 27);
+  --success: oklch(0.45 0.1 155);
+
+  --control: transparent;
+  --control-hover: var(--surface-2);
+  --field: transparent;
+  --marker: var(--text-1);
+  --marker-text: var(--text-1);
+  --marker-inset: calc(100% - 2px) 0 0;
+  --float: var(--surface-0);
+  --float-blur: 0px;
+  --scrim: oklch(0.2 0.012 265 / 0.4);
+  --spotlight: transparent;
+  --noise: none;
+
+  --display-weight: 560;
+  --display-stretch: 100%;
+  --display-tracking: -0.04em;
+  --text-weight: 400;
+  --strong-weight: 600;
+
+  --card-fill: transparent;
+  --card-pad: 0px;
+  --card-pad-block: var(--space-4);
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --band-gutter: 0px;
+  --band-width: none;
+  --chart-radius: 0px;
+  --chart-fill: var(--surface-0);
+  --shadow-chart: inset 0 -1px 0 var(--border-strong);
+  --row-hover: var(--surface-1);
+  --shadow-card: inset 0 1px 0 var(--border-strong);
+  --shadow-raised: 0 0 transparent;
+  --shadow-pressed: 0 0 transparent;
+  --shadow-control: inset 0 0 0 1px var(--border-strong);
+  --shadow-field: inset 0 0 0 1px var(--text-3);
+  --shadow-tab-row: none;
+  --tab-row: transparent;
+  --tab-pad: 0px;
+  --shadow-float: 0 1px 0 var(--border-strong);
+  --shadow-dialog: 0 0 0 1px var(--border-strong);
+
+  /* Pictures print in the second ink. */
+  --picture-ground: var(--accent);
+  --picture-filter: grayscale(1) contrast(1.5) brightness(1.02);
+  --picture-blend: screen;
+}
+
+/* Obsidian Glass, dark. Near-black steps, 8% white edges lit from above, blur only on what floats. */
+[data-look='obsidian'] {
+  color-scheme: dark;
+  --surface-0: oklch(0.145 0.004 265);
+  --surface-1: oklch(0.185 0.005 265);
+  --surface-2: oklch(0.225 0.006 265);
+  --surface-3: oklch(0.27 0.007 265);
+  --text-1: oklch(0.955 0.004 85);
+  --text-2: oklch(0.77 0.006 85);
+  --text-3: oklch(0.665 0.007 85);
+  --border-subtle: oklch(1 0 0 / 0.08);
+  --border-strong: oklch(1 0 0 / 0.18);
+  --accent: oklch(0.84 0.13 78);
+  --accent-hover: oklch(0.89 0.11 82);
+  --accent-text: oklch(0.2 0.035 78);
+  --danger: oklch(0.74 0.15 25);
+  --success: oklch(0.8 0.13 155);
+
+  --control: oklch(1 0 0 / 0.05);
+  --control-hover: oklch(1 0 0 / 0.1);
+  --field: oklch(0 0 0 / 0.3);
+  --marker: var(--surface-3);
+  --marker-text: var(--text-1);
+  --marker-inset: 0;
+  --float: oklch(0.145 0.004 265 / 0.72);
+  --float-blur: 18px;
+  --scrim: oklch(0 0 0 / 0.6);
+  --spotlight: radial-gradient(closest-side, oklch(1 0 0 / 0.07), transparent);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --display-weight: 420;
+  --display-stretch: 108%;
+  --display-tracking: -0.035em;
+  --text-weight: 380;
+  --strong-weight: 560;
+
+  --card-fill: var(--surface-1);
+  --card-pad: clamp(1rem, 0.6rem + 1.6vw, 1.5rem);
+  --card-pad-block: var(--card-pad);
+  --radius-card: 1.75rem;
+  --radius-control: 0.75rem;
+  --band-gutter: var(--space-gutter);
+  --band-width: var(--width-page);
+  --chart-radius: var(--radius-card);
+  --chart-fill: var(--surface-1);
+  --shadow-chart: var(--shadow-card);
+  --row-hover: var(--surface-2);
+  --shadow-card: inset 0 0 0 1px var(--border-subtle), inset 0 1px 0 oklch(1 0 0 / 0.07);
+  --shadow-raised: inset 0 1px 0 oklch(1 0 0 / 0.07);
+  --shadow-pressed: inset 0 0 0 1px var(--border-subtle), inset 0 2px 6px oklch(0 0 0 / 0.5);
+  --shadow-control: inset 0 0 0 1px var(--border-subtle), inset 0 1px 0 oklch(1 0 0 / 0.07);
+  --shadow-field: inset 0 0 0 1px oklch(1 0 0 / 0.36);
+  --shadow-tab-row: inset 0 0 0 1px var(--border-subtle);
+  --tab-row: var(--surface-1);
+  --tab-pad: var(--space-1);
+  --shadow-float: 0 1px 0 var(--border-subtle);
+  --shadow-dialog: inset 0 0 0 1px var(--border-subtle), inset 0 1px 0 oklch(1 0 0 / 0.07), 0 32px 80px -16px oklch(0 0 0 / 0.8);
+
+  --picture-ground: oklch(0 0 0);
+  --picture-filter: saturate(0.7) brightness(0.62) contrast(1.25);
+  --picture-blend: normal;
+}
+
+/* Tactile Hardware, mid-light. Solid parts lit from the top left: raised ones cast, pressed ones hold shade. */
+[data-look='hardware'] {
+  color-scheme: light;
+  --surface-0: oklch(0.86 0.008 85);
+  --surface-1: oklch(0.895 0.008 85);
+  --surface-2: oklch(0.925 0.007 85);
+  --surface-3: oklch(0.955 0.006 85);
+  --text-1: oklch(0.23 0.012 80);
+  --text-2: oklch(0.37 0.014 80);
+  --text-3: oklch(0.435 0.014 80);
+  --border-subtle: oklch(0.23 0.012 80 / 0.14);
+  --border-strong: oklch(0.23 0.012 80 / 0.3);
+  --accent: oklch(0.41 0.08 165);
+  --accent-hover: oklch(0.45 0.085 165);
+  --accent-text: oklch(0.97 0.012 95);
+  --danger: oklch(0.46 0.17 27);
+  --success: oklch(0.42 0.09 150);
+
+  --control: var(--surface-2);
+  --control-hover: var(--surface-3);
+  --field: var(--surface-1);
+  --marker: var(--surface-3);
+  --marker-text: var(--text-1);
+  --marker-inset: 0;
+  --float: var(--surface-0);
+  --float-blur: 0px;
+  --scrim: oklch(0.23 0.012 80 / 0.45);
+  --spotlight: radial-gradient(closest-side, oklch(1 0 0 / 0.35), transparent);
+  --noise: none;
+
+  --display-weight: 640;
+  --display-stretch: 88%;
+  --display-tracking: -0.03em;
+  --text-weight: 420;
+  --strong-weight: 620;
+
+  --card-fill: var(--surface-1);
+  --card-pad: clamp(1rem, 0.6rem + 1.6vw, 1.5rem);
+  --card-pad-block: var(--card-pad);
+  --radius-card: 1.75rem;
+  --radius-control: 0.75rem;
+  --band-gutter: var(--space-gutter);
+  --band-width: var(--width-page);
+  --chart-radius: var(--radius-card);
+  --chart-fill: var(--surface-2);
+  --shadow-chart: var(--shadow-pressed);
+  --row-hover: var(--surface-2);
+  --shadow-card: inset 1px 1px 0 oklch(1 0 0 / 0.65), inset -1px -1px 0 oklch(0.23 0.012 80 / 0.08), 2px 3px 4px oklch(0.23 0.012 80 / 0.1), 10px 18px 32px -10px oklch(0.23 0.012 80 / 0.28);
+  --shadow-raised: inset 1px 1px 0 oklch(1 0 0 / 0.45), inset -1px -2px 0 oklch(0.23 0.012 80 / 0.16), 1px 2px 2px oklch(0.23 0.012 80 / 0.22), 4px 7px 12px -4px oklch(0.23 0.012 80 / 0.4);
+  --shadow-pressed: inset 2px 3px 6px oklch(0.23 0.012 80 / 0.28), inset 0 0 0 1px oklch(0.23 0.012 80 / 0.1), 1px 1px 0 oklch(1 0 0 / 0.55);
+  --shadow-control: var(--shadow-raised);
+  --shadow-field: var(--shadow-pressed), inset 0 0 0 1px oklch(0.23 0.012 80 / 0.5);
+  --shadow-tab-row: var(--shadow-pressed);
+  --tab-row: var(--surface-0);
+  --tab-pad: var(--space-1);
+  --shadow-float: 0 1px 0 oklch(0.23 0.012 80 / 0.14), 0 8px 20px -12px oklch(0.23 0.012 80 / 0.5);
+  --shadow-dialog: var(--shadow-card), 24px 40px 80px -20px oklch(0.23 0.012 80 / 0.5);
+
+  --picture-ground: var(--surface-0);
+  --picture-filter: saturate(0.8);
+  --picture-blend: normal;
+}

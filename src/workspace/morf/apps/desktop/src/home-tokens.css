@@ -1,0 +1,334 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* ISLX: Morf styles.css design tokens (:root, dark) and its .btn / .sr-only rules, for Studio Home. */
+.morf-home {
+  
+  --signal-red: #dc2626;
+  --signal-green: #16a34a;
+  --signal-amber: #b45309;
+  --danger: var(--signal-red);
+  color-scheme: light;
+
+  
+  --stage: #f5f5f4;
+  --stage-rgb: 245, 245, 244;
+  --plate-rgb: 255, 255, 255;
+  --ink-rgb: 20, 20, 21;
+  --hi-rgb: 0, 0, 0;
+  --void-rgb: 255, 255, 255;
+  --shade-rgb: 0, 0, 0;
+  --document-paper: #fff;
+  --window-light-rgb: 255, 255, 255;
+  --accent: #141415;
+  --accent-rgb: 20, 20, 21;
+  --on-accent: #f5f5f4;
+  
+  --rail-stage: #121213;
+  --rail-stage-rgb: 18, 18, 19;
+  --rail-plate-rgb: 30, 30, 32;
+  --rail-ink-rgb: 233, 233, 230;
+  --rail-accent: #ffffff;
+  --rail-accent-rgb: 255, 255, 255;
+  --rail-on-accent: #121213;
+  
+  --hand-ink-red: var(--signal-red);
+  --hand-ink-blue: #0a84ff;
+  --hand-ink-green: #30d158;
+  --hand-ink-yellow: #ffd60a;
+
+  --bone: rgb(var(--ink-rgb));
+  --white: #000000;
+
+  --fg: rgb(var(--ink-rgb));
+  --fg-2: rgba(var(--ink-rgb), 0.7);
+  --fg-3: rgba(var(--ink-rgb), 0.52);
+  --fg-4: rgba(var(--ink-rgb), 0.32);
+
+  
+  --line: rgba(var(--ink-rgb), 0.1);
+  --line-soft: rgba(var(--ink-rgb), 0.065);
+  --line-strong: rgba(var(--ink-rgb), 0.16);
+  --line-bright: rgba(var(--ink-rgb), 0.4);
+
+  --fill-1: rgba(var(--ink-rgb), 0.03);
+  --fill-2: rgba(var(--ink-rgb), 0.05);
+  --fill-3: rgba(var(--ink-rgb), 0.075);
+  --fill-4: rgba(var(--ink-rgb), 0.11);
+
+  
+  --tint: rgba(var(--accent-rgb), 0.08);
+  --tint-strong: rgba(var(--accent-rgb), 0.14);
+  --ring: rgba(var(--accent-rgb), 0.26);
+  --accent-ink: color-mix(in srgb, var(--accent) 85%, var(--fg));
+
+  
+  --primary: rgb(var(--ink-rgb));
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, var(--stage));
+  --on-primary: var(--stage);
+
+  
+  --ok: var(--fg-2);
+  --ok-bg: var(--fill-1);
+  --warn: var(--fg);
+  --warn-bg: var(--fill-3);
+  --bad: var(--fg);
+  --bad-bg: var(--fill-4);
+  --info: var(--fg-2);
+  --info-bg: var(--fill-2);
+  --mark: var(--accent);
+  --mark-bg: var(--tint);
+
+  
+  --plate: rgba(var(--plate-rgb), 0.96);
+  --plate-solid: rgb(var(--plate-rgb));
+  --well: rgba(var(--ink-rgb), 0.045);
+
+  
+  --glass: rgba(var(--plate-rgb), 0.66);
+  --glass-strong: rgba(var(--plate-rgb), 0.8);
+  --glass-blur: blur(40px) saturate(0%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(var(--ink-rgb), 0.08);
+
+  
+  --card-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.04), 0 4px 14px rgba(var(--shade-rgb), 0.03);
+  --lift-shadow: 0 2px 4px rgba(var(--shade-rgb), 0.04), 0 10px 22px rgba(var(--shade-rgb), 0.07);
+  --float-shadow: 0 8px 12px rgba(var(--shade-rgb), 0.03), 0 22px 72px rgba(var(--shade-rgb), 0.12);
+  --primary-shadow: 0 6px 16px -6px rgba(var(--ink-rgb), 0.45);
+
+  --hatch: repeating-linear-gradient(135deg, rgba(var(--ink-rgb), 0.08) 0 1px, transparent 1px 6px);
+  --stipple: radial-gradient(rgba(var(--ink-rgb), 0.1) 0.8px, transparent 1.2px) 0 0 / 6px 6px;
+
+  --font-size: 13px;
+  --text-scale: 1;
+  --app-text-scale: 1;
+  --line-height: 1.5;
+  --density: 1;
+  --radius-scale: 1;
+
+  
+  --r-control: 999px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-serif: ui-serif, 'New York', Charter, Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  
+  --spring: linear(
+    0, 0.0096 1%, 0.0384 2.1%, 0.1526 4.4%, 0.3305 7%, 0.6082 11.1%, 0.7894 14.6%, 0.9056 18.2%, 0.9786 22.1%,
+    1.0217 26.4%, 1.0388 30.3%, 1.0422 34.3%, 1.0362 39.2%, 1.0161 49.6%, 1.0035 60.4%, 0.9994 72.6%, 1
+  );
+  --spring-dur: 520ms;
+  --fast: 140ms;
+  --base: 220ms;
+
+  --topbar-h: 52px;
+  --sidebar-w: 268px;
+  --gutter: 32px;
+
+  
+  --film-black: #050505;
+  --film-ink: #fafafa;
+  --film-seam: #2a2a2a;
+  --film-ink-rgb: 250, 250, 250;
+  --film-black-rgb: 5, 5, 5;
+}
+.morf-home[data-mode='dark'] {
+  --signal-red: #e5484d;
+  --signal-green: #4cc38a;
+  --signal-amber: #f5a524;
+  --tint: rgba(var(--accent-rgb), 0.1);
+  --tint-strong: rgba(var(--accent-rgb), 0.16);
+  --ring: rgba(var(--accent-rgb), 0.3);
+  --accent-ink: color-mix(in srgb, var(--accent) 85%, var(--fg));
+  
+  --line: rgba(var(--hi-rgb), 0.075);
+  --line-soft: rgba(255, 255, 255, 0.05);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --line-bright: rgba(255, 255, 255, 0.34);
+  --fill-1: rgba(255, 255, 255, 0.025);
+  --fill-2: rgba(255, 255, 255, 0.045);
+  --fill-3: rgba(255, 255, 255, 0.07);
+  --fill-4: rgba(255, 255, 255, 0.1);
+  --fg-2: rgba(var(--ink-rgb), 0.68);
+  --fg-3: rgba(var(--ink-rgb), 0.5);
+  --fg-4: rgba(var(--ink-rgb), 0.32);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  
+  --card-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px rgba(var(--shade-rgb), 0.2);
+  --lift-shadow: 0 4px 16px -4px rgba(var(--shade-rgb), 0.35);
+  --float-shadow: 0 12px 32px -8px rgba(var(--shade-rgb), 0.55), 0 2px 8px rgba(var(--shade-rgb), 0.22);
+  --primary-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.25);
+  --hatch: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 6px);
+  --stipple: radial-gradient(rgba(255, 255, 255, 0.09) 0.8px, transparent 1.2px) 0 0 / 6px 6px;
+}
+
+.morf-home .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.morf-home .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background-color: var(--plate-solid);
+  color: var(--fg);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: var(--card-shadow);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    border-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    box-shadow var(--base) var(--ease-out),
+    transform var(--base) var(--ease-out);
+}
+
+.morf-home .btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  box-shadow: var(--lift-shadow);
+  transform: translateY(-1px);
+}
+
+.morf-home .btn:active:not(:disabled) {
+  box-shadow: var(--card-shadow);
+  transform: translateY(0) scale(0.97);
+  transition-duration: 80ms;
+}
+
+.morf-home .btn:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+
+.morf-home .btn--primary, .morf-home .btn--approve {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--primary-shadow);
+}
+
+.morf-home .btn--primary:hover:not(:disabled), .morf-home .btn--approve:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background-color: var(--primary-hover);
+  box-shadow: var(--primary-shadow), var(--lift-shadow);
+}
+
+.morf-home .btn--primary kbd, .morf-home .btn--approve kbd {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--on-primary) 10%, transparent);
+  color: color-mix(in srgb, var(--on-primary) 70%, transparent);
+}
+
+.morf-home .btn--secondary {
+  border-color: transparent;
+  background-color: var(--tint);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+.morf-home .btn--secondary:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--tint-strong);
+}
+
+.morf-home .btn--ghost {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--fg-2);
+  box-shadow: none;
+}
+
+.morf-home .btn--ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--fill-2);
+  color: var(--fg);
+  box-shadow: none;
+  transform: none;
+}
+
+.morf-home .btn--danger {
+  border-color: rgba(var(--ink-rgb), 0.12);
+  background-color: var(--plate-solid);
+  color: var(--bad);
+}
+
+.morf-home .btn--danger:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--bad-bg);
+  color: var(--bad);
+}
+
+.morf-home .btn--sm {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-control);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.morf-home .btn--block {
+  width: 100%;
+}
+
+.morf-home .btn kbd {
+  min-width: 20px;
+  height: 20px;
+  margin-right: -10px;
+  padding: 0 6px;
+  border-color: transparent;
+  background: var(--fill-3);
+  transition: transform var(--base) var(--ease-out);
+}
+
+.morf-home .btn:hover:not(:disabled) kbd {
+  transform: translateX(1px) scale(1.05);
+}
+
+.morf-home .btn--sm kbd {
+  min-width: 18px;
+  height: 18px;
+  margin-right: -8px;
+}
+
+.morf-home .approval:not(.approval--first) .btn--approve {
+  border-color: var(--line);
+  background-color: var(--plate-solid);
+  color: var(--fg);
+  box-shadow: var(--card-shadow);
+}
+
+.morf-home .approval:not(.approval--first) .btn--approve:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background-color: var(--plate-solid);
+  color: var(--fg);
+}
+
+.morf-home .btn--secondary .btn__icon-well, .morf-home .btn--default .btn__icon-well {
+  background: var(--fill-3);
+}
+
+.morf-home .btn:hover:not(:disabled) .btn__icon-well {
+  transform: translate(1px, -1px) scale(1.04);
+}

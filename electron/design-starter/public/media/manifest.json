@@ -1,0 +1,6 @@
+{ "pictures": [
+  { "file": "/media/open-water.webp", "width": 1600, "height": 800, "alt": "Open water under a pale sky, small waves running to the horizon", "goodFor": "Wide bands, tall crops, anything about sea, travel, weather or calm" },
+  { "file": "/media/morning-hills.webp", "width": 1200, "height": 750, "alt": "Hills one behind the other in morning fog, darkest at the front", "goodFor": "Places, outdoors, a quiet picture beside text; the top half is plain sky" },
+  { "file": "/media/window-light.webp", "width": 1200, "height": 1500, "alt": "Late sun through a window on a plaster wall, with the shadow of a leafy branch", "goodFor": "Homes, interiors, food, craft; upright, beside a column of text" },
+  { "file": "/media/curled-paper.webp", "width": 1600, "height": 1000, "alt": "Sheets of heavy paper curling over each other, one of them blue-green", "goodFor": "Print, writing, finance, any page with no place or thing to show" }
+] }

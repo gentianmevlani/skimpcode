@@ -1,0 +1,65 @@
+{
+  "name": "skimpcode",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "SkimpCode: a desktop workspace for Claude Code, Codex and open-weight models that spends fewer tokens",
+  "bin": {
+    "skimpcode": "./bin/skimpcode.mjs"
+  },
+  "scripts": {
+    "desktop": "node islx-commercial/scripts/build-desktop.mjs && electron dist-desktop/electron/main.mjs",
+    "build:desktop": "node islx-commercial/scripts/build-desktop.mjs",
+    "typecheck": "tsc -p .",
+    "test": "node --test --test-concurrency=3 tests/*.test.mjs packages/*/tests/*.test.mjs",
+    "test:app": "vitest run --config vitest.desktop.config.ts --project desktop"
+  },
+  "devDependencies": {
+    "@assistant-ui/react": "0.15.32",
+    "@assistant-ui/react-markdown": "0.14.24",
+    "@lobehub/editor": "7.0.3",
+    "@lobehub/ui": "6.9.1",
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "8.18.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "electron": "44.13.3",
+    "esbuild": "0.25.12",
+    "fast-check": "4.11.0",
+    "lucide-react": "^0.511.0",
+    "motion": "^13.5.1",
+    "next": "15.5.28",
+    "playwright-core": "1.65.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remark-gfm": "^4.0.1",
+    "three": "0.165.0",
+    "typescript": "5.9.3",
+    "use-stick-to-bottom": "^1.1.6",
+    "vite": "6.4.4",
+    "vitest": "3.2.7",
+    "zod": "3.25.76"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.4.3",
+    "@huggingface/transformers": "3.8.1",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@mediapipe/tasks-vision": "0.10.35",
+    "jose": "6.3.1",
+    "kokoro-js": "1.2.1",
+    "onnxruntime-node": "1.21.0",
+    "phonemizer": "1.2.1",
+    "postcss": "8.5.33",
+    "quickjs-emscripten-core": "0.32.0",
+    "ws": "8.23.0"
+  }
+}

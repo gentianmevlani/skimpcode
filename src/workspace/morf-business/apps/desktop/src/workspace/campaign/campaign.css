@@ -1,0 +1,35 @@
+/*
+ * The Campaign maker's timeline, pinned on the board (campaign-maker.tsx): the run day by day, each post a card the owner
+ * edits and sends on. On the board's paper, like the invoice; theme tokens only, the brand through --accent.
+ */
+.wscamp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px 20px;
+  border-top: 6px solid var(--accent);
+  border-radius: calc(18px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -28px rgba(var(--shade-rgb), 0.45);
+  color: var(--fg);
+}
+.wscamp--empty { min-height: 180px; justify-content: center; }
+.wscamp__head { display: grid; gap: 2px; }
+.wscamp__goal { margin: 0; font: 650 calc(20px * var(--text-scale, 1))/1.2 var(--font-sans); letter-spacing: -0.01em; color: var(--accent-ink, var(--accent)); overflow-wrap: anywhere; }
+.wscamp__hint { margin: 0; color: var(--fg-3); font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.4; }
+
+.wscamp__days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; margin: 0; padding: 0; overflow-x: auto; list-style: none; }
+.wscamp__day { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 10px; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.wscamp__date { margin: 0; color: var(--fg-2); font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.wscamp__card { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--line); }
+.wscamp__card[data-posted] { background: color-mix(in srgb, var(--signal-green) 10%, var(--fill-1)); }
+.wscamp__card--email { background: color-mix(in srgb, var(--accent) 8%, var(--fill-1)); }
+.wscamp__card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: calc(13px * var(--text-scale, 1)); }
+.wscamp__card-head span { color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); }
+.wscamp__text { min-height: 110px; resize: vertical; }
+.wscamp__count { margin: -2px 0 0; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); text-align: right; font-variant-numeric: tabular-nums; }
+.wscamp__count[data-over] { color: var(--signal-red); }
+.wscamp__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.wscamp__note { margin: 0; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; }
+.wscamp__dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -1,0 +1,13 @@
+{
+  "kind": "morf-known-predecessor-recovery/v1",
+  "predecessor": {
+    "contractHash": "sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7",
+    "planDigest": "9e5ee74889bfc3227c2a2d2dacc3a96c7793f929fc7ff095b5f65b34b47b7f76",
+    "entityCount": 57
+  },
+  "successor": {
+    "contractHash": "sha256:641c0a785f5c56f7c5873016568858db4df62d11fe810b54b894eed713ec1b40",
+    "planDigest": "54d27f3aa88f9577ea0c5f9d360bf94c3eabe27b774cd624ca212bcf714509f7",
+    "entityCount": 87
+  }
+}

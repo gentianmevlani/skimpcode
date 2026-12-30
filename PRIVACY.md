@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated December 27, 2026
+Last updated December 26, 2026
 
 SkimpCode runs on your Mac. You sign in with a free SkimpCode account to use the app, and usage sharing is off unless you turn it on.
 
@@ -16,7 +16,7 @@ When you use a hosted model, such as Claude, Codex, Gemini, OpenRouter, Cerebras
 
 ## The paid seat
 
-Agent SKIM1.0 sends your prompts, the context the task needs and any screenshots from your Mac to the provider of the subscription it runs on: Claude Code, Codex or Antigravity. They don't go through our server. SkimpCode 1.1.0 and earlier sent them through our server, SkimpCode Cloud, to Cerebras or Fireworks AI, and the server didn't store them. While SkimpCode is open and signed in, an active window checks your account status with SkimpCode Cloud every five minutes so we can keep your seat up to date and count how many accounts are online. SkimpCode Cloud keeps your account, your sign-in (your Google or GitHub account number, or your email address if you sign in with a code), the last time your signed-in app checked in, when you started new full-stack apps, how much you used in those earlier versions, and a reference to your subscription. Stripe takes the payment, and we never receive your full card number. Where Stripe Managed Payments is active, Stripe acts as the seller of record, processes payment and tax details under its own terms, and sends payment receipts through Link. Resend delivers the sign-in codes we email.
+Agent SKIM1.0 sends your prompts, the context the task needs and any screenshots from your Mac to the provider of the subscription it runs on: Claude Code, Codex or Antigravity. They don't go through our server. SkimpCode 1.1.0 and earlier sent them through our server, SkimpCode Cloud, to Cerebras or Fireworks AI, and the server didn't store them. SkimpCode Cloud keeps your account, your sign-in (your Google or GitHub account number, or your email address if you sign in with a code), when you started new full-stack apps, how much you used in those earlier versions, and a reference to your subscription. Stripe takes the payment, and we never receive your full card number. Where Stripe Managed Payments is active, Stripe acts as the seller of record, processes payment and tax details under its own terms, and sends payment receipts through Link. Resend delivers the sign-in codes we email.
 
 ## Screen, camera and microphone
 
@@ -46,7 +46,7 @@ Publishing a profile is optional. It stores the name, social links and activity 
 
 ## Deleting your data
 
-If you use SkimpCode Cloud, delete your account in Settings, under Billing & plan. That cancels your seat and deletes your sign-in, online presence timestamp, usage history and public profile. Stripe keeps payment records it is required to keep. To clear your Mac, delete conversations in the app, or remove SkimpCode's data folder from your Mac. Data held by a provider has to be deleted with that provider.
+If you use SkimpCode Cloud, delete your account in Settings, under Billing & plan. That cancels your seat and deletes your sign-in, usage history and public profile. Stripe keeps payment records it is required to keep. To clear your Mac, delete conversations in the app, or remove SkimpCode's data folder from your Mac. Data held by a provider has to be deleted with that provider.
 
 ## Contact
 

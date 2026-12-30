@@ -1,0 +1,527 @@
+/* SkimpCode Living Desktop — Precision Obsidian Glass & Multi-Space Design System */
+@import '../../src/styles/tokens.css';
+
+:root {
+  color-scheme: dark;
+  --islx-font-sans: 'Geist', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, sans-serif;
+  --islx-font-mono: 'Geist Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, monospace;
+
+  --islx-glass: rgba(11, 13, 18, 0.82);
+  --islx-glass-elevated: rgba(16, 19, 27, 0.90);
+  --islx-surface-subtle: rgba(255, 255, 255, 0.045);
+  --islx-surface-hover: rgba(255, 255, 255, 0.08);
+  --islx-border: rgba(255, 255, 255, 0.095);
+  --islx-border-strong: rgba(255, 255, 255, 0.18);
+
+  --islx-ink: #f1f5f9;
+  --islx-ink-secondary: #94a3b8;
+  --islx-ink-muted: #64748b;
+
+  --islx-ship: #22c55e;
+  --islx-review: #f59e0b;
+  --islx-noship: #ef4444;
+  --islx-pulse: #38bdf8;
+
+  --islx-shadow-card: 0 22px 52px rgba(2, 6, 23, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --islx-shadow-pill: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-space-theme='blueprint'] {
+  --islx-glass: rgba(8, 16, 29, 0.85);
+  --islx-glass-elevated: rgba(11, 22, 39, 0.92);
+  --islx-border: rgba(56, 189, 248, 0.20);
+}
+
+[data-space-theme='atelier'] {
+  --islx-glass: rgba(18, 15, 22, 0.84);
+  --islx-glass-elevated: rgba(25, 21, 31, 0.92);
+}
+
+/* 'paper' spaces use the same dark tokens as the studio window: one theme across every surface. */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  font-family: var(--islx-font-sans);
+  color: var(--islx-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+.islx-selectable {
+  user-select: text;
+}
+
+/* ---------------- Living Desktop Canvas ---------------- */
+.islx-desktop-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.islx-desktop-stage[data-preview-backdrop='true'] {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.09), transparent 42%),
+    radial-gradient(circle at 84% 82%, rgba(34, 197, 94, 0.06), transparent 44%),
+    linear-gradient(180deg, #07090e 0%, #0b0e16 100%);
+}
+
+[data-canvas-hit='true'] {
+  pointer-events: auto;
+}
+
+/* ---------------- Shown while the wallpaper loads ---------------- */
+.islx-observing {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.islx-observing__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  padding: 0 16px;
+  background: #050608;
+  color: #f8fafc;
+  border-radius: 0 0 16px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: none;
+  box-shadow: var(--islx-shadow-pill);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+}
+
+.islx-observing__brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+.islx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.islx-dot--ship { background: var(--islx-ship); }
+.islx-dot--review { background: var(--islx-review); }
+.islx-dot--noship { background: var(--islx-noship); }
+.islx-dot--pulse { background: var(--islx-pulse); }
+
+.islx-intent-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.islx-intent-input {
+  flex: 1;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-family: var(--islx-font-sans);
+  font-size: 13px;
+}
+
+.islx-intent-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* ---------------- Corner Space Dock ---------------- */
+.islx-space-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--islx-glass-elevated);
+  border: 1px solid var(--islx-border);
+  box-shadow: var(--islx-shadow-card);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.islx-pill-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--islx-ink-secondary);
+  font-family: var(--islx-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.islx-pill-btn:hover {
+  color: var(--islx-ink);
+  background: var(--islx-surface-hover);
+}
+
+.islx-pill-btn[aria-pressed='true'] {
+  color: var(--islx-ink);
+  background: var(--islx-surface-hover);
+  border-color: var(--islx-border-strong);
+}
+
+.islx-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--islx-border-strong);
+  background: var(--islx-surface-subtle);
+  color: var(--islx-ink);
+  font-family: var(--islx-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.islx-btn:hover:not(:disabled) {
+  background: var(--islx-surface-hover);
+}
+
+.islx-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.islx-btn--primary {
+  background: #f8fafc;
+  color: #090a0f;
+  border-color: #f8fafc;
+  font-weight: 600;
+}
+
+.islx-btn--primary:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.islx-btn--xs {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+/* ---------------- Movable / Resizable Desktop Widget Cards ---------------- */
+.islx-widget {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--islx-glass);
+  border: 1px solid var(--islx-border);
+  box-shadow: var(--islx-shadow-card);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  overflow: hidden;
+}
+
+.islx-widget__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid var(--islx-border);
+  cursor: grab;
+}
+
+.islx-widget__head:active {
+  cursor: grabbing;
+}
+
+.islx-widget__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.islx-widget__provenance {
+  font-size: 10.5px;
+  font-family: var(--islx-font-mono);
+  color: var(--islx-ink-muted);
+}
+
+.islx-widget__body {
+  flex: 1;
+  padding: 12px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12.5px;
+}
+
+.islx-widget__body::-webkit-scrollbar,
+.islx-studio-body::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.islx-widget__body::-webkit-scrollbar-track,
+.islx-studio-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.islx-widget__body::-webkit-scrollbar-thumb,
+.islx-studio-body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+
+.islx-widget__resize {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  opacity: 0.45;
+}
+
+.islx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-family: var(--islx-font-mono);
+  font-weight: 600;
+  border: 1px solid var(--islx-border);
+  background: var(--islx-surface-subtle);
+}
+
+.islx-badge--ship {
+  color: var(--islx-ship);
+  border-color: rgba(34, 197, 94, 0.32);
+  background: rgba(34, 197, 94, 0.10);
+}
+
+.islx-badge--review {
+  color: var(--islx-review);
+  border-color: rgba(245, 158, 11, 0.34);
+  background: rgba(245, 158, 11, 0.11);
+}
+
+.islx-badge--noship {
+  color: var(--islx-noship);
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.11);
+}
+
+.islx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.islx-list-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--islx-surface-subtle);
+  border: 1px solid var(--islx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.islx-mono {
+  font-family: var(--islx-font-mono);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.islx-muted {
+  color: var(--islx-ink-secondary);
+}
+
+/* ---------------- Full Studio Morph Mode (5 Clean Domains) ---------------- */
+.islx-studio-shell {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  background: #090b10;
+  color: #f1f5f9;
+  pointer-events: auto;
+}
+
+.islx-studio-rail {
+  padding: 42px 14px 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(12, 15, 22, 0.96);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  -webkit-app-region: drag;
+}
+
+.islx-studio-rail button {
+  -webkit-app-region: no-drag;
+}
+
+.islx-nav-btn {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--islx-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.islx-nav-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.islx-nav-btn[aria-current='page'] {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.islx-studio-main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.islx-studio-topbar {
+  height: 52px;
+  padding: 0 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  -webkit-app-region: drag;
+}
+
+.islx-studio-topbar button,
+.islx-studio-topbar input {
+  -webkit-app-region: no-drag;
+}
+
+.islx-studio-body {
+  flex: 1;
+  padding: 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.islx-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.islx-card {
+  padding: 16px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------- Launch screen: silent logo film → Enter (Welcome.tsx) ---------------- */
+.islx-welcome { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; overflow: hidden;
+  background: #080a0b; color: #fff; transition: opacity 500ms ease, transform 500ms ease; }
+.islx-welcome::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 40px; -webkit-app-region: drag; z-index: 1; }
+.islx-welcome[data-leaving] { opacity: 0; transform: scale(1.02); pointer-events: none; }
+/* Smaller than the window; feathered edges melt the film's own black into the backdrop. */
+.islx-welcome__film { width: min(64vw, 960px); height: auto; max-height: 64vh; object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 72%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at center, #000 72%, transparent 100%); }
+
+/* Enter, drawn in the film's hand: a cyan pencil outline sketches itself in over construction lines,
+   chalk typewriter type like the wordmark, and the neon glow the logo has while it draws. */
+.islx-welcome__enter { position: absolute; left: 50%; bottom: 8vh; z-index: 2; transform: translateX(-50%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+  width: 220px; height: 64px; padding: 0; border: 0; background: transparent; color: #e9eef0;
+  font-family: 'American Typewriter', 'Courier Prime', 'Courier New', ui-monospace, monospace; font-size: 21px; font-weight: 400;
+  letter-spacing: 0.12em; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none;
+  transition: opacity 450ms ease, color 200ms ease, transform 200ms ease; }
+.islx-welcome[data-ready] .islx-welcome__enter { opacity: 1; pointer-events: auto; }
+.islx-welcome__sketch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.islx-welcome__guide { fill: none; stroke: rgba(233, 238, 240, 0.16); stroke-width: 0.6; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 260 260; stroke-dashoffset: 260; }
+.islx-welcome__stroke { fill: none; stroke: #2ad4f5; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 3px rgba(42, 212, 245, 0.55)); }
+.islx-welcome__stroke--echo { stroke-width: 0.9; opacity: 0.55; }
+.islx-welcome[data-ready] .islx-welcome__guide { animation: islx-sketch 450ms ease-out forwards; }
+.islx-welcome[data-ready] .islx-welcome__stroke { animation: islx-sketch 700ms cubic-bezier(.6, .05, .3, 1) 100ms forwards; }
+.islx-welcome[data-ready] .islx-welcome__stroke--echo { animation-delay: 260ms; }
+@keyframes islx-sketch { to { stroke-dashoffset: 0; } }
+.islx-welcome__label { position: relative; text-shadow: 0 0 1px rgba(233, 238, 240, 0.6); }
+.islx-welcome__key { position: relative; font: 13px ui-monospace, 'SF Mono', Menlo, monospace; color: #2ad4f5;
+  border: 1px solid rgba(42, 212, 245, 0.45); border-radius: 3px; padding: 2px 5px 1px; }
+/* Autofocused so the Enter key works; hover and focus light the outline like the logo mid-draw. */
+.islx-welcome__enter:hover, .islx-welcome__enter:focus-visible { outline: none; color: #ffffff; }
+.islx-welcome__enter:hover .islx-welcome__stroke, .islx-welcome__enter:focus-visible .islx-welcome__stroke {
+  stroke: #7fe9ff; filter: drop-shadow(0 0 6px rgba(42, 212, 245, 0.9)) drop-shadow(0 0 14px rgba(42, 212, 245, 0.45)); }
+.islx-welcome__enter:hover .islx-welcome__label { text-shadow: 0 0 8px rgba(127, 233, 255, 0.55); }
+.islx-welcome__enter:active { transform: translateX(-50%) scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .islx-welcome, .islx-welcome * { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; }
+}

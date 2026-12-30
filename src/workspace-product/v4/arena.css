@@ -1,0 +1,22 @@
+.arena-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.arena-panel p { color: var(--muted); margin: 4px 0; }
+.arena-panel .arena-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.arena-panel select { margin-left: 6px; max-width: 100%; }
+.arena-panel .arena-scroll { overflow-x: auto; }
+.arena-panel table { width: 100%; white-space: nowrap; border-collapse: collapse; }
+.arena-panel :is(th,td) { padding: 8px; border-bottom: 1px solid var(--line2); text-align: right; }
+.arena-panel th:first-child { text-align: left; }
+.arena-panel thead { color: var(--muted); }
+.arena-panel .arena-list { max-height: 340px; overflow-y: auto; }
+.arena-panel summary { padding: 8px 2px; cursor: pointer; }
+.arena-panel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.arena-panel details { border-top: 1px solid var(--line2); }
+.arena-panel pre { margin: 6px 0 12px; white-space: pre-wrap; padding: 10px; border-radius: 6px; background: var(--line2); font-size: 12px; }

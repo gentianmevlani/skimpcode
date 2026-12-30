@@ -1,0 +1,30 @@
+{
+  "name": "@islx/ability-pack-3d-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "description": "Meridian-Grade 3D Landing, WebGL/Three.js, PlayCanvas SOGS Gaussian-Splat, Anti-Slop Audit, Performance Budget & Multimodal B7 Visual Witness Ability Pack for SkimpCode.",
+  "author": "SkimpCode",
+  "license": "Apache-2.0",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./schema": "./src/pack-schema.mjs",
+    "./abilities/blueprint": "./src/abilities/blueprint.mjs",
+    "./abilities/scaffold-landing": "./src/abilities/scaffold-landing.mjs",
+    "./abilities/audit-anti-slop": "./src/abilities/audit-anti-slop.mjs",
+    "./abilities/perf-budget": "./src/abilities/perf-budget.mjs",
+    "./abilities/visual-witness": "./src/abilities/visual-witness.mjs",
+    "./abilities/ship-gate": "./src/abilities/ship-gate.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/studio-3d-pack.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

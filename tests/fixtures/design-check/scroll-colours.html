@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Night to day</title><style>
+body { margin: 0; font: 20px/1.5 system-ui; color: #eef; background: linear-gradient(#0a0f18, #0b1220) fixed; }
+.day body { color: #123; background: linear-gradient(#f4f6f8, #eef2f5) fixed; }
+section { min-height: 2400px; padding: 24px; }
+</style></head><body><main>
+<section><h1>Night crossing</h1><p>The first boat leaves in the dark.</p></section>
+<section><h2>First light</h2><p>The sky opens over the pier.</p></section>
+<section><h2>Morning</h2><p>Bread arrives at the kiosk.</p></section>
+</main><script>
+// The colours follow the scroll position a little late, as a drawn scene does.
+addEventListener('scroll', () => { const y = scrollY; setTimeout(() => document.documentElement.classList.toggle('day', y > 300), 200); });
+</script></body></html>

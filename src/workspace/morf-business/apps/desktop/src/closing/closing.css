@@ -1,0 +1,109 @@
+/*
+ * Closing time: the import panel's glass (import.css), with classes of its own. Lines are one row each (item, count,
+ * price, amount), the owner's words under them. Theme tokens only.
+ */
+.morf-close {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: start center;
+  padding: 96px 24px 24px;
+  pointer-events: auto;
+  background: rgba(var(--void-rgb), 0.18);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.morf-close__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(640px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 20px 16px;
+  border-radius: calc(26px * var(--radius-scale, 1));
+  background: var(--macd-glass-strong);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  color: var(--fg);
+}
+.morf-close__panel:focus { outline: none; }
+.morf-close__panel > * { flex: none; }
+
+.morf-close__head { display: flex; align-items: center; justify-content: space-between; }
+.morf-close__head h2 { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; }
+
+.morf-close section h3 { margin: 4px 0 2px; font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+.morf-close ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+
+.morf-close__line { padding: 8px 0; }
+.morf-close__line + .morf-close__line { border-top: 1px solid var(--line); }
+.morf-close__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: calc(13px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.morf-close__name { flex: 1 1 10em; min-width: 0; font-weight: 600; }
+.morf-close__name small { font-weight: 400; color: var(--fg-3); }
+
+.morf-close__pick, .morf-close__who, .morf-close__step input, .morf-close__money input, .morf-close__add textarea {
+  font: inherit;
+  color: var(--fg);
+  background: var(--fill-1);
+  border: 1px solid var(--line-strong);
+  border-radius: calc(8px * var(--radius-scale, 1));
+}
+.morf-close__pick { flex: 1 1 12em; min-width: 0; padding: 4px 6px; }
+.morf-close__who { flex: 0 1 9em; min-width: 0; padding: 4px 6px; }
+.morf-close__pick:focus-visible, .morf-close__who:focus-visible, .morf-close__step input:focus-visible, .morf-close__money input:focus-visible, .morf-close__add textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The count: − [40] + */
+.morf-close__step { display: inline-flex; align-items: center; gap: 2px; }
+.morf-close__step input { width: 3.6em; padding: 4px 2px; text-align: center; }
+.morf-close__step button {
+  width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: calc(7px * var(--radius-scale, 1));
+  background: var(--fill-3); color: var(--fg);
+  font: inherit; line-height: 1; cursor: pointer;
+}
+.morf-close__step button:hover:not(:disabled) { background: var(--fill-4); }
+.morf-close__step button:disabled { opacity: 0.4; cursor: default; }
+.morf-close__step button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.morf-close__money { display: inline-flex; align-items: center; gap: 2px; color: var(--fg-2); }
+.morf-close__money input { width: 5.5em; padding: 4px 6px; }
+.morf-close__price, .morf-close__owes { color: var(--fg-2); }
+.morf-close__amount { min-width: 4.5em; margin-left: auto; text-align: right; font-weight: 600; }
+.morf-close__about { padding: 1px 6px; border-radius: 999px; background: var(--fill-3); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); }
+
+.morf-close__said { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-3); }
+.morf-close__said b { font-weight: 600; color: var(--signal-red); }
+.morf-close__missed { justify-content: space-between; padding: 6px 0; color: var(--fg-2); }
+.morf-close__missed + .morf-close__missed { border-top: 1px solid var(--line); }
+
+.morf-close__x { margin-left: 2px; padding: 0 4px; border: 0; background: none; color: var(--fg-3); font: inherit; font-size: calc(16px * var(--text-scale, 1)); line-height: 1; cursor: pointer; }
+.morf-close__x:hover { color: var(--fg); }
+.morf-close__x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+
+/* What the lines add up to, and the owner's own figure beside it, never added to it. */
+.morf-close__totals { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; padding: 10px 2px 2px; border-top: 1px solid var(--line-strong); font-variant-numeric: tabular-nums; }
+.morf-close__totals span { display: flex; flex-direction: column; gap: 2px; }
+.morf-close__totals small { font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-close__totals strong { font-size: calc(20px * var(--text-scale, 1)); font-weight: 600; }
+.morf-close__took strong { display: inline-flex; align-items: center; gap: 2px; font-size: calc(15px * var(--text-scale, 1)); color: var(--fg-2); }
+
+.morf-close__add { display: flex; gap: 8px; align-items: flex-end; }
+.morf-close__add textarea { flex: 1; min-width: 0; padding: 7px 9px; resize: vertical; line-height: 1.4; }
+
+.morf-close__hint { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-3); }
+.morf-close__note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--signal-red); }
+.morf-close__done { margin: 6px 0 2px; font-size: calc(17px * var(--text-scale, 1)); font-weight: 600; line-height: 1.35; color: var(--fg); }
+
+.morf-close__btn { font: inherit; font-size: calc(12px * var(--text-scale, 1)); padding: 5px 10px; border-radius: calc(9px * var(--radius-scale, 1)); border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent); }
+.morf-close__btn:disabled { opacity: 0.5; cursor: default; }
+.morf-close__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-close__quiet { background: var(--fill-3); color: var(--fg); }
+.morf-close__quiet:hover:not(:disabled) { background: var(--fill-4); }
+.morf-close__close { background: none; color: var(--fg-2); font-size: calc(20px * var(--text-scale, 1)); line-height: 1; padding: 2px 6px; }
+.morf-close__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; }

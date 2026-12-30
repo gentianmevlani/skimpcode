@@ -1,0 +1,676 @@
+/* The Canvas: a dark board the owner's artifacts sit on, a glass prompt dock that floats over it,
+   and a focus sheet for one artifact at full size. The artifacts carry their own colour; the
+   chrome around them stays in the hub's neutral scale. */
+
+.cv {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(var(--ink-rgb), 0.05) 0.7px, transparent 1.1px) 0 0 / 22px 22px,
+    var(--stage);
+}
+
+.cv__loading {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-3);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+.cv-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--fg);
+  animation: cv-spin 900ms linear infinite;
+}
+
+@keyframes cv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Board ─────────────────────────────────────────────────────────────── */
+
+.cv-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cv-board.is-panning {
+  cursor: grabbing;
+}
+
+.cv-board__plane {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* A Workspace's document, pinned at the board's top left (CanvasView `pinned`): it pans and zooms with the board. */
+.cv-pinned { position: absolute; top: 0; left: 0; cursor: auto; }
+
+.cv-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  cursor: default;
+  outline: none;
+  transition: transform var(--base) var(--ease-out);
+}
+
+.cv-card__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: 0 0 0 1px var(--line-soft),
+    0 18px 44px -18px rgba(var(--shade-rgb), 0.85);
+  transition: box-shadow var(--base) var(--ease-out);
+}
+
+.cv-card:hover .cv-card__frame {
+  box-shadow: 0 0 0 1px var(--line-strong),
+    0 22px 52px -18px rgba(var(--shade-rgb), 0.9);
+}
+
+.cv-card.is-selected .cv-card__frame,
+.cv-card:focus-visible .cv-card__frame {
+  box-shadow: 0 0 0 1.5px var(--bone),
+    0 0 0 6px rgba(var(--ink-rgb), 0.08),
+    0 22px 52px -18px rgba(var(--shade-rgb), 0.9);
+}
+
+.cv-card__failed {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  background: var(--hatch), var(--plate-solid);
+  color: var(--fg);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+.cv-card__failed-why {
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+
+/* While Morf writes, a band of light runs down the frame. */
+.cv-card__sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(var(--ink-rgb), 0.12) 48%, rgba(var(--ink-rgb), 0.02) 52%, transparent 100%) 0 0 / 100% 46% no-repeat;
+  animation: cv-sweep 1.9s var(--ease-in) infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes cv-sweep {
+  from {
+    background-position: 0 -60%;
+  }
+  to {
+    background-position: 0 160%;
+  }
+}
+
+.cv-card__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 2px 0;
+  min-width: 0;
+}
+
+.cv-card__title {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.cv-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.cv-card__live {
+  color: var(--fg);
+}
+
+.cv-card__writing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+
+.cv-card__tail {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.cv-card__stop {
+  flex: none;
+  height: 22px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cv-card__stop:hover {
+  color: var(--fg);
+  border-color: var(--line-bright);
+}
+
+.cv-card__open {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+  color: var(--fg);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--fast) var(--ease-out),
+    transform var(--base) var(--ease-out);
+}
+
+.cv-card:hover .cv-card__open,
+.cv-card.is-selected .cv-card__open,
+.cv-card__open:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* The artifact frame: native size, scaled; two layers cross-fade on reload. */
+.cv-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.cv-frame__doc,
+.cv-frame__blank {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: var(--white);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.cv-frame__doc.is-front,
+.cv-frame__blank {
+  opacity: 1;
+}
+
+.cv-frame__blank {
+  background: var(--plate-solid);
+}
+
+.cv-zoom {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+
+.cv-zoom__btn,
+.cv-zoom__level {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  cursor: pointer;
+}
+
+.cv-zoom__level {
+  min-width: 48px;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.cv-zoom__btn:hover,
+.cv-zoom__level:hover {
+  background: var(--fill-3);
+  color: var(--fg);
+}
+
+/* ── Dock ──────────────────────────────────────────────────────────────── */
+
+.cv-dock-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: min(760px, calc(100% - 180px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 4;
+}
+
+.cv-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 12px 12px;
+  border-radius: var(--r-xl);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--float-shadow);
+}
+
+.cv-dock.is-revising {
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    var(--float-shadow);
+}
+
+.cv-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.cv-seg__btn {
+  height: 24px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out);
+}
+
+.cv-seg__btn:hover {
+  color: var(--fg);
+}
+
+.cv-seg__btn.is-active {
+  background: var(--fill-4);
+  color: var(--fg);
+}
+
+.cv-dock__target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 2px 2px 0;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.cv-dock__target > span {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cv-dock__target strong {
+  color: var(--fg);
+  font-weight: 500;
+  min-width: 0;
+}
+
+.cv-dock__clear {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cv-dock__clear:hover {
+  color: var(--fg);
+}
+
+.cv-dock__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cv-dock__input {
+  flex: 1;
+  min-height: 36px;
+  max-height: 160px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.cv-dock__input::placeholder {
+  color: var(--fg-3);
+}
+
+.cv-dock__input:disabled {
+  cursor: not-allowed;
+}
+
+.cv-dock__go {
+  flex: none;
+  height: 36px;
+  padding: 0 20px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.cv-notice,
+.cv-callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--float-shadow);
+  color: var(--fg-2);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+
+.cv-notice > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cv-notice.is-error {
+  background: var(--hatch), var(--glass-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    var(--float-shadow);
+  color: var(--fg);
+}
+
+.cv-notice__close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-3);
+  cursor: pointer;
+}
+
+.cv-notice__close:hover {
+  background: var(--fill-3);
+  color: var(--fg);
+}
+
+.cv-callout {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 16px;
+}
+
+.cv-callout p {
+  margin: 0;
+}
+
+.cv-callout strong {
+  color: var(--fg);
+}
+
+.cv-callout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Focus ─────────────────────────────────────────────────────────────── */
+
+.cv-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: rgba(var(--stage-rgb), 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(0%);
+  backdrop-filter: blur(18px) saturate(0%);
+  animation: cv-focus-in 260ms var(--ease-out);
+}
+
+@keyframes cv-focus-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cv-focus__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cv-focus__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.cv-focus__kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 400;
+}
+
+.cv-focus__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-focus__time {
+  min-width: 82px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  text-align: center;
+}
+
+.cv-focus__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-2);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.cv-menu-anchor {
+  position: relative;
+}
+
+.cv-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  min-width: 168px;
+  padding: 5px;
+  border-radius: var(--r-md);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--float-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-menu__item {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-menu__item:hover,
+.cv-menu__item:focus-visible {
+  background: var(--fill-3);
+}
+
+.cv-focus__stage {
+  flex: 1;
+  min-height: 0;
+  margin: 20px 28px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+}
+
+.cv-focus__sheet {
+  border-radius: calc(10px * var(--radius-scale, 1));
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line-soft),
+    0 40px 90px -30px rgba(var(--shade-rgb), 0.9);
+  align-self: center;
+}
+
+.cv-focus__sheet.is-tall {
+  align-self: flex-start;
+}
+
+.cv-focus__foot {
+  flex: none;
+  margin: 0;
+  padding: 12px 28px 16px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cv-focus__ask {
+  color: var(--fg-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-card__sweep,
+  .cv-spinner {
+    animation: none;
+  }
+  .cv-card,
+  .cv-focus {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cv-dock,
+  .cv-notice,
+  .cv-callout,
+  .cv-menu,
+  .cv-zoom,
+  .cv-card__open {
+    background: color-mix(in srgb, var(--fg) 7%, var(--stage));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .cv-focus {
+    background: color-mix(in srgb, var(--fg) 5%, var(--stage));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

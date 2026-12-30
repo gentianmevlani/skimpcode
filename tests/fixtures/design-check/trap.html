@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trap</title><style>button { min-height: 48px; padding: 0 20px; }</style></head>
+<body>
+<main><h1>Trap</h1><button type="button" id="stuck">Stay here</button> <button type="button">Never reached</button></main>
+<script>document.querySelector('#stuck').onkeydown = (e) => { if (e.key === 'Tab') e.preventDefault(); };</script>
+</body>
+</html>

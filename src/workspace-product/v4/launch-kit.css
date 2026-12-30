@@ -1,0 +1,64 @@
+/* Canvas › Launch kit (launch-kit.tsx). The networks' frames keep their own colours in every theme, because that is how people will see them. */
+.v4 .lk { flex: 1; min-height: 0; overflow: auto; width: 100%; padding: 12px 28px 80px; box-sizing: border-box; container-type: inline-size;
+  > * { width: 100%; max-width: 1320px; margin-inline: auto; box-sizing: border-box; } > section + section { margin-top: 64px; }
+  h3 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 20px; font-size: 30px; font-weight: 550; letter-spacing: -.03em; small { font-size: 14px; letter-spacing: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; } }
+  textarea { field-sizing: content; resize: none; font: inherit; }
+}
+/* Text that can be changed where it stands. */
+.v4 .lk-words { display: block; min-width: 0;
+  textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; color: inherit; line-height: inherit; letter-spacing: inherit; overflow: hidden; outline: 1px solid transparent; outline-offset: 5px;
+    &:hover { outline-color: color-mix(in srgb, currentColor 30%, transparent); } &:focus { outline: 2px solid currentColor; } }
+  small { display: block; margin-top: 8px; padding: 6px 9px; border-radius: 5px; background: #ffe9b8; color: #4a3200; font: 500 12px/1.4 system-ui; letter-spacing: 0; } }
+
+/* Before there is a kit. */
+.v4 .lk-start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; min-height: min(640px, 90cqh);
+  h2 { margin: 0 0 16px; font-size: clamp(38px, 4.6cqw, 62px); font-weight: 600; line-height: 1; letter-spacing: -.045em; text-wrap: balance; } p { margin: 0 0 26px; color: var(--text-secondary); font-size: 16px; line-height: 1.55; max-width: 52ch; } }
+.v4 .lk-brief { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
+  :is(textarea, input) { box-sizing: border-box; min-width: 0; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-size: 15px; line-height: 1.5; &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; } }
+  textarea { grid-column: 1 / -1; min-height: 98px; } .btn { height: auto; padding-inline: 20px; } > :is(small, p) { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--text-primary); } }
+.v4 .lk .lk-fan { position: relative; height: 560px; u { display: block; height: 9px; margin: 9px 0; border-radius: 5px; background: #0001; &:last-of-type { width: 62%; } }
+  > .lk-net { position: absolute; box-shadow: 0 24px 60px rgb(0 0 0 / .4); } > .lk-net:nth-child(1) { right: 0; top: 0; width: 290px; } > .lk-net:nth-child(2) { left: 0; top: 34px; width: 56%; } > .lk-net:nth-child(3) { left: 4%; top: 196px; width: 56%; } }
+.v4 .lk[data-busy] :is(.lk-fan u, .lk-picture) { animation: lk-wait 1.4s ease-in-out infinite; } @keyframes lk-wait { 50% { opacity: .45; } }
+
+/* The poster. */
+.v4 .lk-poster { position: relative; display: flex; flex-direction: column; gap: 20px; min-height: 480px; padding: 32px 40px 40px; overflow: hidden; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+  > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } > :not(img) { position: relative; }
+  &[data-picture] { color: #fff; &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .82), rgb(0 0 0 / .25) 60%, rgb(0 0 0 / .45)); } > :not(img) { z-index: 1; } }
+  .is-headline textarea { padding-bottom: .16em; margin-bottom: -.1em; } .is-headline { margin-top: auto; font-size: clamp(44px, 8.4cqw, 116px); font-weight: 650; line-height: .94; letter-spacing: -.055em; } .is-tagline { max-width: 34ch; font-size: clamp(18px, 2cqw, 26px); line-height: 1.3; letter-spacing: -.015em; } }
+.v4 .lk-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-size: 16px; font-weight: 550; label { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+  input { padding: 6px 10px; border: 1px solid currentColor; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: 13px; } }
+.v4 .lk-poster[data-picture] .lk-top input { color-scheme: dark; }
+.v4 .lk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; details { position: relative; } summary { list-style: none; cursor: pointer; } details[open] .lk-brief { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: min(520px, 80cqw); padding: 16px; border: 1px solid var(--border-structural); border-radius: var(--radius-sm); background: var(--bg-elevated); box-shadow: 0 20px 50px rgb(0 0 0 / .4); } }
+.v4 .lk-tools + section { margin-top: 56px; }
+.v4 .lk-shots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-right: auto; > button:not(.btn) { width: 48px; height: 48px; padding: 0; overflow: hidden; border-radius: 5px; outline: 2px solid transparent; outline-offset: 2px; cursor: pointer; &:is([aria-pressed='true'], :focus-visible) { outline-color: var(--accent); } img { display: block; width: 100%; height: 100%; object-fit: cover; } } }
+
+/* Posts and ads, each in its network's shape. */
+.v4 .lk-wall { columns: 3 320px; column-gap: 28px; } .v4 .lk-tile { break-inside: avoid; margin-bottom: 34px; }
+.v4 .lk-bar { display: flex; align-items: center; gap: 4px; min-height: 32px; margin-bottom: 8px; h4 { margin: 0 auto 0 0; font-size: 14px; font-weight: 550; } }
+.v4 .lk-net { display: grid; gap: 12px; padding: 16px; overflow: hidden; border-radius: 10px; background: #fff; color: #16181c; font: 400 14.5px/1.45 system-ui, sans-serif; letter-spacing: 0;
+  > header { display: flex; align-items: center; gap: 10px; min-width: 0; span { display: grid; min-width: 0; line-height: 1.25; } b { font-weight: 650; } small { font-size: 12.5px; color: #5c636a; overflow-wrap: anywhere; } em { margin-left: auto; font-style: normal; font-weight: 650; font-size: 12.5px; } }
+  .is-title { font-size: 15.5px; font-weight: 650; line-height: 1.3; } .is-quiet { font-size: 13px; color: #5c636a; }
+  > .lk-picture { width: calc(100% + 32px); margin-inline: -16px; }
+  > footer { display: flex; align-items: center; gap: 14px; margin: -12px -16px -16px; padding: 12px 16px; background: #f0f2f5; span { flex: 1; min-width: 0; } small { font-size: 12px; } > i { flex: none; padding: 8px 14px; border-radius: 6px; background: #d9dce1; font-style: normal; font-weight: 600; font-size: 13.5px; } } }
+.v4 .lk-face { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 650 16px/1 system-ui; }
+.v4 .lk-picture { position: relative; display: grid; place-items: end start; overflow: hidden; background: var(--accent); color: var(--on-accent); container-type: inline-size; img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  b { padding: 7cqw; font: 650 10.5cqw/1 var(--sans, system-ui); letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; } }
+.v4 .lk-net[data-net='x'] { background: #000; color: #e7e9ea; outline: 1px solid #2f3336; outline-offset: -1px; header small { color: #8b98a5; } > .lk-picture { width: 100%; margin: 0; border-radius: 14px; } }
+.v4 .lk-net[data-net='instagram'] .lk-face { outline: 2px solid #d6249f; outline-offset: 2px; }
+.v4 .lk-net[data-net='google'] { gap: 7px; .is-title { color: #1a0dab; font: 400 20px/1.3 arial, sans-serif; } font-family: arial, sans-serif; .lk-words:not(.is-title) { color: #474747; } .lk-face { width: 28px; height: 28px; font-size: 13px; } }
+.v4 .lk-net[data-net='reddit'] { background: #0e1113; color: #f2f4f5; header small, .is-quiet { color: #a2abb0; } > footer { background: #1c2124; > i { background: #115bca; color: #fff; } } }
+.v4 .lk-net[data-net='tiktok'] { position: relative; padding: 0; gap: 0; max-width: 300px; border: 7px solid #0a0a0a; border-radius: 34px; background: #000; color: #fff; > .lk-picture { width: 100%; margin: 0; border-radius: 26px; }
+  .lk-over { position: absolute; inset: auto 0 0; display: grid; gap: 8px; padding: 90px 16px 20px; border-radius: 0 0 26px 26px; background: linear-gradient(to top, rgb(0 0 0 / .85) 45%, transparent); font-size: 13.5px; .is-quiet, > small { color: #d0d0d0; font-size: 12px; } } .lk-cta { padding: 10px 12px; border-radius: 6px; background: #fe2c55; .is-title { font-size: 14px; } } }
+/* A phone's picture keeps its headline at the top, clear of the words over it. */
+.v4 .lk-net[data-net='tiktok'] .lk-picture { place-items: start; b { padding-top: 16cqw; } }
+
+/* The inbox and the list. */
+.v4 .lk-mail { display: grid; grid-template-columns: minmax(240px, 360px) minmax(0, 1fr); overflow: hidden; border-radius: 10px; background: #fff; color: #16181c; font: 400 15px/1.6 system-ui, sans-serif;
+  nav { background: #f4f5f7; border-right: 1px solid #e0e2e6; button { display: grid; gap: 1px; width: 100%; height: auto; padding: 15px 18px; border: 0; border-bottom: 1px solid #e0e2e6; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; white-space: normal; cursor: pointer; &[aria-current] { background: #fff; } &:focus-visible { outline: 2px solid #1a5fd0; outline-offset: -2px; } :is(small, span) { color: #5c636a; font-size: 13px; } b { font-weight: 650; } span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } }
+  article { display: grid; align-content: start; gap: 20px; padding: 26px 32px 36px; header { display: flex; align-items: center; gap: 12px; span { display: grid; margin-right: auto; line-height: 1.3; } small { color: #5c636a; font-size: 13px; } .btn { color: #16181c; } } .is-title { font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; } > .lk-words:last-child { max-width: 62ch; } } }
+.v4 .lk-list { columns: 2 360px; column-gap: 40px; margin: 0; padding: 0; list-style: none; li { break-inside: avoid; border-top: 1px solid var(--border-structural); } label { display: flex; gap: 14px; padding: 15px 0; font-size: 16px; line-height: 1.45; cursor: pointer; } input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); } input:checked + span { color: var(--text-secondary); text-decoration: line-through; } }
+@container (max-width: 860px) { .v4 .lk-start { grid-template-columns: 1fr; } .v4 .lk-fan { display: none; } .v4 .lk-mail { grid-template-columns: 1fr; } .v4 .lk-poster { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { .v4 .lk * { animation: none !important; } }
+/* Real avatars, feeds and phones are round, whatever corners the theme gives SkimpCode's own parts. */
+.v4 .lk .lk-face { border-radius: 50% !important; } .v4 .lk :is(.lk-net, .lk-mail) { border-radius: 12px !important; } .v4 .lk .lk-net[data-net='x'] > .lk-picture { border-radius: 14px !important; }
+.v4 .lk .lk-net[data-net='tiktok'] { border-radius: 36px !important; > .lk-picture { border-radius: 29px !important; } .lk-over { border-radius: 0 0 29px 29px !important; } } .v4 .lk .lk-net footer > i, .v4 .lk .lk-cta { border-radius: 7px !important; }

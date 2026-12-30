@@ -1,0 +1,16 @@
+{
+  "name": "@shipgate/verify",
+  "version": "1.2.0",
+  "description": "Zero-custody Dual-SMT (Z3 + cvc5) + Ed25519-signed WebAssembly PR merge gate and CLI for SkimpCode & ShipGate",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "shipgate-verify": "./bin/shipgate-verify.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

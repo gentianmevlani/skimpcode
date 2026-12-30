@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orders</title>
+<style>body { font: 16px system-ui; margin: 24px; } td { padding: 8px; white-space: nowrap; }</style>
+</head>
+<body>
+<main><h1>Orders</h1><p id="state">Loading orders</p><table><tbody id="rows"></tbody></table></main>
+<script>
+  fetch('/api/track', { method: 'POST', body: '{"seen":true}' });
+  fetch('/api/orders').then((r) => { if (!r.ok) return new Promise(() => {}); return r.json(); }).then(({ items }) => {
+    document.querySelector('#state').textContent = items.length ? 'Newest first' : 'No orders yet';
+    document.querySelector('#rows').innerHTML = items.map((o) => `<tr><td>${o.id}</td><td>${o.customer}</td><td><b>${o.status}</b></td><td><i>Quay</i></td></tr>`).join('');
+  });
+</script>
+</body>
+</html>

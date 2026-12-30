@@ -1,0 +1,35 @@
+{
+  "name": "@islx/benchmarks",
+  "version": "1.0.0",
+  "description": "SkimpCode Definitive 6-Arm Cross-Model Economic Scaling Harness across N ∈ {10, 100, 1000} capabilities using real @islx/capability-resolver, Wasm execution, and host CPU/wall pricing.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./six-arm-harness": "./src/six-arm-harness.mjs",
+    "./provider-adapters": "./src/provider-adapters.mjs",
+    "./scaling-corpus": "./src/scaling-corpus.mjs"
+  },
+  "bin": {
+    "islx-6arm-benchmark": "./bin/run-6arm-benchmark.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "artifacts/",
+    "README.md"
+  ],
+  "scripts": {
+    "bench": "node ./bin/run-6arm-benchmark.mjs",
+    "test": "node --test ./tests/benchmarks.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

@@ -1,0 +1,134 @@
+.cv { flex-direction: row; min-width: 0; background: var(--stage); container: canvas / inline-size; }
+.cv-workspace { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--stage); }
+.cv-workspace.has-grid .cv-board { background: radial-gradient(circle at 1px 1px, var(--line-strong) 0.7px, transparent 1px) var(--cv-grid-x, 0px) var(--cv-grid-y, 0px) / var(--cv-grid-gap, 20px) var(--cv-grid-gap, 20px); }
+.cv-dock-wrap { width: min(760px, calc(100% - 40px)); bottom: 20px; gap: 8px; max-height: calc(100% - 24px); pointer-events: none; }
+.cv-dock-wrap > * { pointer-events: auto; }
+.cv-dock { flex: none; border: 1px solid var(--line-strong); border-radius: calc(24px * var(--radius-scale, 1)); background: var(--plate-solid); padding: 12px 16px; }
+.cv-dock__input { min-width: 0; }
+/* The prompt field draws no ring of its own (the global :focus-visible would box it); the card shows focus instead. */
+.cv-dock .cv-dock__input:focus-visible { outline: none; }
+.cv-dock__provider { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; padding-top: 6px; border-top: 1px solid var(--line-soft); color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.cv-tool-shelf { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.cv-tool-shelf__head { display: flex; align-items: center; gap: 8px; }
+.cv-tool-shelf__toggle, .cv-tool-shelf__edit { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: var(--plate-solid); color: var(--fg-2); font: inherit; font-size: calc(11px * var(--text-scale, 1)); cursor: pointer; }
+.cv-tool-shelf__toggle svg { transition: transform 180ms ease; }
+.cv-tool-shelf__toggle[aria-expanded='false'] svg { transform: rotate(180deg); }
+.cv-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; max-width: 100%; padding: 6px; border: 1px solid var(--line-strong); border-radius: calc(18px * var(--radius-scale, 1)); background: var(--plate-solid); box-shadow: 0 8px 30px -12px rgba(var(--shade-rgb), 0.25); }
+.cv-tools[hidden] { display: none; }
+.cv-tools__group { display: flex; align-items: center; gap: 2px; }
+.cv-tools__btn { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: calc(10px * var(--radius-scale, 1)); background: transparent; color: var(--fg-2); cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 150ms ease; }
+.cv-tools__btn:hover:not(:disabled) { background: var(--fill-2); color: var(--fg); }
+.cv-tools__btn.is-active { background: var(--fill-3); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.cv-tools__btn:active:not(:disabled) { transform: scale(0.94); }
+.cv-tools__btn:disabled { opacity: 0.3; cursor: default; }
+.cv-tools__sep { width: 1px; height: 22px; margin: 0 3px; background: var(--line); }
+.cv-tools__btn:focus-visible, .cv-tool-shelf button:focus-visible, .cv-editor button:focus-visible { outline: 2px solid var(--ring, var(--fg-2)); outline-offset: 2px; }
+.cv-zoom { top: 16px; bottom: auto; left: 16px; right: auto; z-index: 2; background: var(--plate-solid); border: 1px solid var(--line); }
+.cv-board.tool-select { cursor: default; }
+.cv-board.tool-pan { cursor: grab; }
+.cv-board.is-panning { cursor: grabbing; }
+.cv-board:is(.tool-pen, .tool-marker, .tool-rectangle, .tool-ellipse, .tool-diamond, .tool-triangle, .tool-line, .tool-arrow, .tool-eraser) { cursor: crosshair; }
+.cv-board:is(.tool-text, .tool-note) { cursor: text; }
+.cv-card.is-lifted { transition: none; }
+.cv-ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; color: var(--fg); }
+.cv-ink__stroke { fill: none; pointer-events: none; }
+.tool-select .cv-ink__stroke { pointer-events: stroke; cursor: move; }
+.cv-object { pointer-events: none; }
+.tool-select .cv-object { pointer-events: all; cursor: move; }
+.cv-selection { pointer-events: none; }
+.cv-selection__resize { pointer-events: all; cursor: nwse-resize; }
+.cv-editor { position: relative; display: flex; flex-direction: column; flex: 0 0 282px; width: 282px; min-height: 0; background: var(--plate-solid); border-left: 1px solid var(--line); z-index: 5; }
+.cv-editor__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 20px 16px 16px; border-bottom: 1px solid var(--line-soft); }
+.cv-editor__eyebrow { display: block; margin-bottom: 5px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.cv-editor__head h2 { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 500; letter-spacing: -0.02em; color: var(--fg); }
+.cv-editor__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; overscroll-behavior: contain; }
+.cv-editor__intro { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); line-height: 1.7; margin: 20px 0 0; }
+.cv-editor__section { padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
+.cv-editor__section h3 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); font-weight: 500; }
+.cv-editor__section h3 span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.cv-editor__section p { font-size: calc(11px * var(--text-scale, 1)); line-height: 1.7; color: var(--fg-3); margin: 12px 0 0; }
+.cv-editor__fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+.cv-editor__fields:disabled { opacity: 0.5; }
+.cv-editor__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cv-editor__field { display: flex; flex-direction: column; min-width: 0; gap: 6px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.cv-editor__field input { width: 100%; min-width: 0; padding: 8px 8px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.cv-editor__field input:focus, .cv-editor__text:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.cv-editor__color { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; color: var(--fg-3); font-size: calc(11px * var(--text-scale, 1)); }
+.cv-editor input[type='color'] { width: 30px; height: 27px; padding: 2px; border: 1px solid var(--line); border-radius: calc(6px * var(--radius-scale, 1)); background: transparent; cursor: pointer; }
+.cv-editor__fill { display: flex; align-items: center; gap: 6px; }
+.cv-editor__fill button { padding: 4px 8px; border: 1px solid var(--line); border-radius: calc(6px * var(--radius-scale, 1)); background: transparent; color: var(--fg-3); font: inherit; cursor: pointer; }
+.cv-editor__text { display: block; width: 100%; resize: vertical; min-height: 90px; padding: 12px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.6; }
+.cv-editor__lock { display: flex; align-items: center; gap: 8px; width: 100%; margin: 16px 0 0; padding: 8px 0; border: 0; background: transparent; color: var(--fg-3); font: inherit; font-size: calc(11px * var(--text-scale, 1)); cursor: pointer; }
+.cv-editor__lock[aria-pressed='true'] { color: var(--fg); }
+.cv-editor__actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+.cv-editor__action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: transparent; color: var(--fg-2); font: inherit; font-size: calc(11px * var(--text-scale, 1)); cursor: pointer; }
+.cv-editor__action:hover:not(:disabled) { color: var(--fg); background: var(--fill-1); }
+.cv-editor__action:disabled { opacity: 0.35; cursor: default; }
+.cv-editor__layers { list-style: none; margin: 0; padding: 0; }
+.cv-editor__layers li { display: flex; align-items: center; gap: 2px; padding: 2px 0; }
+.cv-editor__layer { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px; border: 0; border-radius: calc(6px * var(--radius-scale, 1)); background: transparent; color: var(--fg-3); font: inherit; font-size: calc(11px * var(--text-scale, 1)); text-align: left; cursor: pointer; }
+.cv-editor__layer .truncate { flex: 1; }
+.cv-editor__layer[aria-pressed='true'] { background: var(--fill-2); color: var(--fg); }
+.cv-editor__layer-order { display: grid; place-items: center; width: 21px; height: 26px; padding: 0; border: 0; border-radius: calc(6px * var(--radius-scale, 1)); background: transparent; color: var(--fg-3); cursor: pointer; }
+.cv-editor__layer-order:disabled { opacity: 0.25; cursor: default; }
+.cv-editor__foot { flex: none; padding: 12px 16px; border-top: 1px solid var(--line-soft); color: var(--fg-3); font-size: calc(10px * var(--text-scale, 1)); line-height: 1.6; }
+.cv-image-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-image-filters button { padding: 8px 12px; border: 1px solid var(--line); border-radius: calc(6px * var(--radius-scale, 1)); color: var(--fg-3); background: transparent; font: inherit; font-size: calc(11px * var(--text-scale, 1)); cursor: pointer; }
+.cv-image-filters button[aria-pressed='true'] { background: var(--fill-3); color: var(--fg); border-color: var(--line-strong); }
+.cv-image-slider { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.cv-image-slider > span { display: flex; justify-content: space-between; gap: 8px; }
+.cv-image-slider input { width: 100%; accent-color: var(--accent, var(--fg)); }
+.cv-image-slider output { font-variant-numeric: tabular-nums; }
+.cv-hands__video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cv-spot { position: fixed; top: 0; left: 0; width: 18px; height: 18px; border-radius: 50%; pointer-events: none; display: none; z-index: 90; }
+.cv-spot__ring { position: absolute; inset: 0; border: 1px solid var(--fg); border-radius: 50%; box-shadow: 0 0 16px rgba(var(--ink-rgb), 0.15); }
+.cv-spot__dot { position: absolute; inset: 6px; background: var(--fg); border-radius: 50%; }
+.cv-hands-note { margin: 0; padding: 6px 12px; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--plate-solid); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); line-height: 1.6; }
+@container canvas (max-width: 900px) {
+  .cv-editor { position: absolute; right: 12px; top: 12px; bottom: calc(var(--cv-dock-h, 80px) + 32px); max-height: calc(100% - 24px); width: min(282px, calc(100% - 24px)); border: 1px solid var(--line-strong); border-radius: calc(18px * var(--radius-scale, 1)); box-shadow: var(--float-shadow); overflow: hidden; }
+  .cv-tools__group:first-child { flex-wrap: wrap; justify-content: center; }
+}
+@container canvas (max-width: 560px) {
+  .cv-dock-wrap { width: calc(100% - 24px); bottom: 12px; }
+  .cv-tools { gap: 2px; padding: 5px; }
+  .cv-tools__btn { width: 29px; height: 30px; }
+  .cv-tools__sep { display: none; }
+  .cv-editor { bottom: calc(var(--cv-dock-h, 96px) + 24px); }
+  .cv-dock__target { flex-wrap: wrap; gap: 6px; }
+  .cv-dock__go { padding: 0 12px; }
+  .cv-seg__btn { padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .cv-tools__btn, .cv-tool-shelf__toggle svg { transition: none; } }
+
+/* Canvas as its own page: the board fills the window, toolbar sits in one row under the header. */
+.canvas-page { display: flex; min-width: 0; min-height: 0; height: 100%; }
+.canvas-page > .cv { flex: 1; min-height: 0; }
+.cv--page .cv-zoom { top: auto; left: auto; right: 16px; bottom: 16px; opacity: 0.78; transition: opacity 160ms ease; }
+.cv--page .cv-zoom:hover, .cv--page .cv-zoom:focus-within { opacity: 1; }
+/* The page's grid is KineticGrid's canvas (lines and crossings that lean toward the pointer), not the dots. It takes the
+   page's ink and accent through `color` and `accent-color`, which it reads back. */
+.cv--page .cv-workspace.has-grid .cv-board { background: none; }
+.cv-kgrid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--fg); accent-color: var(--accent); }
+.cv--page .cv-dock-wrap { bottom: 16px; width: min(720px, calc(100% - 140px)); }
+
+/* Selection the way a design tool does it: marquee, group box, eight handles, smart guides, text typed in place. */
+.cv-selection__resize { pointer-events: all; }
+.cv-selection__resize--nw, .cv-selection__resize--se { cursor: nwse-resize; }
+.cv-selection__resize--ne, .cv-selection__resize--sw { cursor: nesw-resize; }
+.cv-selection__resize--n, .cv-selection__resize--s { cursor: ns-resize; }
+.cv-selection__resize--e, .cv-selection__resize--w { cursor: ew-resize; }
+.cv-guide { stroke: var(--accent, #ff7a1a); pointer-events: none; }
+.cv-marquee { fill: rgba(var(--accent-rgb, 255, 122, 26), 0.09); stroke: var(--accent, var(--fg-2)); stroke-dasharray: 4 3; pointer-events: none; }
+.cv-inline-edit { position: absolute; box-sizing: border-box; pointer-events: all; }
+.cv-inline-edit textarea { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: 1px dashed var(--accent, var(--fg-3)); outline-offset: 2px; resize: none; background: transparent; font-family: var(--font-sans, 'Google Sans Flex', sans-serif); overflow: hidden; }
+.cv-editor__align { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cv-editor__align button, .cv-editor__distribute button { display: grid; place-items: center; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: calc(6px * var(--radius-scale, 1)); background: transparent; color: var(--fg-2); cursor: pointer; }
+.cv-editor__align button:hover, .cv-editor__distribute button:hover { background: var(--fill-1); color: var(--fg); }
+.cv-editor__distribute { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.cv-editor__distribute button { padding: 0 8px; font: inherit; font-size: calc(11px * var(--text-scale, 1)); gap: 6px; grid-auto-flow: column; }
+.cv-editor__select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1)); }
+.cv-editor__range { display: flex; flex-direction: column; gap: 6px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.cv-editor__range > span { display: flex; justify-content: space-between; }
+.cv-editor__range input { width: 100%; accent-color: var(--accent, var(--fg)); }
+.cv-editor__keys { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.cv-editor__keys kbd { font-family: var(--font-mono, monospace); font-size: 0.92em; color: var(--fg-2); }

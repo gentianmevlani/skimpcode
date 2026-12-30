@@ -1,0 +1,166 @@
+{
+  "schema": "islx.ability-pack/v1",
+  "packId": "vibecheck",
+  "namespace": "@islx/ability-pack-vibecheck",
+  "name": "VibeCheck Repository Intelligence & Assurance Pack",
+  "version": "1.0.0",
+  "category": "code-assurance",
+  "publisher": {
+    "id": "islx",
+    "name": "SkimpCode",
+    "homepage": "https://islx.dev",
+    "signingKeyId": "islx-vibecheck-pack-ed25519-v1"
+  },
+  "runtimeCompatibility": {
+    "islxCore": ">=1.0.0 <4.0.0",
+    "node": ">=20.20.2",
+    "surfaces": ["living-desktop", "engine-cli-sdk-mcp", "enterprise-control-plane"]
+  },
+  "dependencies": {
+    "packs": [],
+    "capabilities": [],
+    "npmRuntimeDependencies": "stdlib-only (zero third-party npm dependencies; wraps vendored @wholestack/vibecheck)"
+  },
+  "contract": "./contracts/vibecheck-pack.isl",
+  "defaultPermissionMode": "read_only",
+  "requiresApprovalFor": [
+    "production_mutation",
+    "destructive_change",
+    "publish_release",
+    "waive_gate"
+  ],
+  "budgetConstraints": {
+    "defaultTokenBudgetPerAbility": 0,
+    "maxAutonomousTokensPerPipeline": 0,
+    "maxAutonomousSpendUsd": 0,
+    "deterministicAbilityTokenLimit": 0
+  },
+  "evidenceRequirements": {
+    "receiptSchema": "islx.ability-receipt/v1",
+    "requireEvidenceHash": true,
+    "requireAuthenticatedSignatureForProduction": true,
+    "unsignedSha256IsAuthenticatedProof": false,
+    "maxEvidenceAgeSeconds": 86400
+  },
+  "lifecycle": {
+    "installIsolation": "isolated_pack_directory_no_global_mutation",
+    "supportsUpgrade": true,
+    "supportsRollback": true,
+    "supportsRevocation": true,
+    "failureHandling": "fail_closed_with_receipt"
+  },
+  "abilities": [
+    {
+      "id": "vibecheck.code_graph",
+      "version": "1.0.0",
+      "title": "Repository Code Graph & Module Indexer",
+      "islBehavior": "VibecheckCodeGraph",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [],
+      "preconditions": ["repo_root_exists", "repo_root_readable_directory"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "no_repo_mutation"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "skips_build_and_vcs_dirs"],
+      "inputs": ["repoRoot", "ignoreDirs", "include", "exclude", "entries", "aliases"],
+      "outputs": ["fingerprint", "modules", "files", "imports", "unresolvedImports", "exportedSymbols", "testFiles", "summary", "evidenceHash"]
+    },
+    {
+      "id": "vibecheck.architecture_routes",
+      "version": "1.0.0",
+      "title": "Architecture Route, IPC & Schema Extractor",
+      "islBehavior": "VibecheckArchitectureRoutes",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [],
+      "preconditions": ["repo_root_exists", "repo_root_readable_directory"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "provenance_labeled_confirmed_or_inferred"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "every_fact_has_file_line_evidence"],
+      "inputs": ["repoRoot", "ignoreDirs", "codeGraph"],
+      "outputs": ["routes", "ipcChannels", "models", "brokenRoutes", "provenanceSummary", "evidence", "evidenceHash"]
+    },
+    {
+      "id": "vibecheck.security_scan",
+      "version": "1.0.0",
+      "title": "VibeCheck Static Security & Reliability Scanner",
+      "islBehavior": "VibecheckSecurityScan",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [],
+      "preconditions": ["repo_root_exists", "repo_root_readable_directory"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "findings_severity_ranked"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "registry_lookups_disabled_offline"],
+      "inputs": ["repoRoot", "files", "engines", "ignoreDirs", "suppressions", "minSeverity"],
+      "outputs": ["filesScanned", "filesSkipped", "engines", "engineFailures", "findings", "bySeverity", "byEngine", "health", "criticalCount", "highCount", "evidenceHash"]
+    },
+    {
+      "id": "vibecheck.impact_radius",
+      "version": "1.0.0",
+      "title": "Transitive Blast Radius & Test Impact Analyzer",
+      "islBehavior": "VibecheckImpactRadius",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [],
+      "preconditions": ["repo_or_graph_present", "target_paths_or_symbol_specified"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "transitive_dependents_computed"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation"],
+      "inputs": ["repoRoot", "changedPaths", "symbolName", "codeGraph", "routes", "maxDepth"],
+      "outputs": ["targets", "impactedFiles", "impactedSymbols", "affectedRoutes", "requiredTests", "byRisk", "riskTier", "evidenceHash"]
+    },
+    {
+      "id": "vibecheck.regression_delta",
+      "version": "1.0.0",
+      "title": "Baseline vs Candidate Regression Delta Analyzer",
+      "islBehavior": "VibecheckRegressionDelta",
+      "executionMode": "deterministic",
+      "permissionScope": "read_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": ["vibecheck.code_graph", "vibecheck.security_scan"],
+      "preconditions": ["repo_root_exists", "candidate_graph_and_scan_resolvable"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "regression_flags_explicit"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation"],
+      "inputs": ["repoRoot", "baseline", "baselineRoot", "changedPaths", "code_graphResult", "security_scanResult"],
+      "outputs": ["hasBaseline", "fileDelta", "introducedFindings", "resolvedFindings", "brokenSymbolContracts", "unresolvedImports", "unverifiedHighBlastRadiusChanges", "hasRegressions", "evidenceHash"]
+    },
+    {
+      "id": "vibecheck.release_readiness",
+      "version": "1.0.0",
+      "title": "Repository Release Readiness & Ship Gate Verdict",
+      "islBehavior": "VibecheckReleaseReadiness",
+      "executionMode": "deterministic",
+      "permissionScope": "propose_only",
+      "networkAccess": "none",
+      "expectedTokens": 0,
+      "dependencies": [
+        "vibecheck.code_graph",
+        "vibecheck.architecture_routes",
+        "vibecheck.security_scan",
+        "vibecheck.regression_delta"
+      ],
+      "preconditions": ["repo_root_exists", "upstream_assurance_stages_resolvable"],
+      "postconditions": ["evidence_hash_present", "zero_llm_tokens_used", "sealed_ship_or_no_ship_verdict_emitted"],
+      "invariants": ["no_external_state_mutation", "no_model_invocation", "critical_or_broken_blocks_ship"],
+      "inputs": [
+        "repoRoot",
+        "baseline",
+        "baselineRoot",
+        "changedPaths",
+        "allowHighFindings",
+        "allowBrokenRoutes",
+        "code_graphResult",
+        "architecture_routesResult",
+        "security_scanResult",
+        "regression_deltaResult"
+      ],
+      "outputs": ["verdict", "gates", "blockers", "warnings", "remediationPlan", "metrics", "abilityReceipt", "evidenceHash"]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://islx.dev/schemas/ability-pack.v1.schema.json",
+  "title": "ISLX Ability Pack Manifest V1",
+  "type": "object",
+  "required": [
+    "schema",
+    "packId",
+    "version",
+    "publisher",
+    "runtimeCompatibility",
+    "contract",
+    "budgetConstraints",
+    "evidenceRequirements",
+    "abilities"
+  ],
+  "properties": {
+    "schema": { "const": "islx.ability-pack/v1" },
+    "packId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "namespace": { "type": "string", "pattern": "^@[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$" },
+    "category": { "type": "string" },
+    "publisher": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "homepage": { "type": "string", "format": "uri" },
+        "signingKeyId": { "type": "string" }
+      }
+    },
+    "runtimeCompatibility": {
+      "type": "object",
+      "required": ["islxCore", "node"],
+      "properties": {
+        "islxCore": { "type": "string" },
+        "node": { "type": "string" },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "enum": ["living-desktop", "engine-cli-sdk-mcp", "enterprise-control-plane"]
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "packs": { "type": "array" },
+        "capabilities": { "type": "array" },
+        "npmRuntimeDependencies": { "type": "string" }
+      }
+    },
+    "contract": { "type": "string", "pattern": "\\.isl$" },
+    "defaultPermissionMode": { "enum": ["read_only", "propose_only", "approval_gated"] },
+    "requiresApprovalFor": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "budgetConstraints": {
+      "type": "object",
+      "required": ["defaultTokenBudgetPerAbility", "deterministicAbilityTokenLimit"],
+      "properties": {
+        "defaultTokenBudgetPerAbility": { "type": "integer", "minimum": 0 },
+        "maxAutonomousTokensPerPipeline": { "type": "integer", "minimum": 0 },
+        "maxAutonomousSpendUsd": { "type": "number", "minimum": 0 },
+        "deterministicAbilityTokenLimit": { "const": 0 }
+      }
+    },
+    "evidenceRequirements": {
+      "type": "object",
+      "required": ["receiptSchema", "requireEvidenceHash", "unsignedSha256IsAuthenticatedProof"],
+      "properties": {
+        "receiptSchema": { "const": "islx.ability-receipt/v1" },
+        "requireEvidenceHash": { "const": true },
+        "requireAuthenticatedSignatureForProduction": { "type": "boolean" },
+        "unsignedSha256IsAuthenticatedProof": { "const": false },
+        "maxEvidenceAgeSeconds": { "type": "integer", "minimum": 60 }
+      }
+    },
+    "abilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "title", "islBehavior", "executionMode", "permissionScope"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "version": { "type": "string" },
+          "title": { "type": "string" },
+          "islBehavior": { "type": "string" },
+          "executionMode": { "enum": ["deterministic", "formal", "hybrid", "inference"] },
+          "permissionScope": { "enum": ["read_only", "propose_only", "approval_gated"] },
+          "networkAccess": { "type": "string" },
+          "expectedTokens": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "reflexes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "triggerTopic", "abilities", "autonomous", "requiresApproval"],
+        "properties": {
+          "id": { "type": "string" },
+          "triggerTopic": { "type": "string" },
+          "abilities": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "autonomous": { "type": "boolean" },
+          "requiresApproval": { "type": "boolean" },
+          "approvalReason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

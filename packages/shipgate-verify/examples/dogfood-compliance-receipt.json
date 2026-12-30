@@ -1,0 +1,71 @@
+{
+  "trustRoot": {
+    "schema": "shipgate.trust-root.v1",
+    "ownerLabel": "shipgate-rc1-release",
+    "createdAt": "2026-12-27T01:32:07.152Z",
+    "trustedFingerprints": [
+      "b3690dce6ecee8197c8df5b5aae6c4feed748521f438feb47f35ad8d4586f737"
+    ],
+    "trustedPublicKeys": [
+      "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAgzm6KGB9Kf/4ftCLt9vb0iZ/li5822AvZM9efxvIOdY=\n-----END PUBLIC KEY-----\n"
+    ]
+  },
+  "complianceReceipt": {
+    "schema": "shipgate.compliance-receipt.v1",
+    "payload": {
+      "vertical": "fintech-payments",
+      "issuedAt": "2026-12-27T01:32:08.227Z",
+      "verdict": "PASS",
+      "git": {
+        "baseRef": "main",
+        "headRef": "HEAD",
+        "baseSha": "d4ab017508b40244fca828fea6921cd6abde6308",
+        "headSha": "6df4e98fe07d048a701f5355b7fb39073ded8b36"
+      },
+      "solvers": {
+        "dualQuorumRequired": true,
+        "z3Version": "4.16.0",
+        "cvc5Version": "1.3.4",
+        "gateElapsedMs": 206.71,
+        "withinInteractiveTwoSecondBudget": true
+      },
+      "files": [
+        {
+          "path": "src/allowance-kernel.ts",
+          "sha256": "62987f8a96ccc5e8bbf5850eea85150c808b2dc3eac0b96ff9d8b2761e1f9061"
+        }
+      ],
+      "proofSummary": {
+        "provenRulesCount": 1,
+        "brokenRulesCount": 0,
+        "unapprovedWeakeningsCount": 0,
+        "wasmPacksLoaded": 3,
+        "wasmFindingsCount": 0,
+        "authorityDiffVerdict": "PROVEN_NO_WIDENING"
+      },
+      "ownerAmendments": [],
+      "controls": {
+        "soc2": [
+          "CC8.1",
+          "CC6.1",
+          "CC7.1"
+        ],
+        "pciDss": [
+          "6.3.2",
+          "6.4.1",
+          "6.5.1"
+        ],
+        "financialControls": [
+          "ITGC-CHG-01",
+          "SOX-404-DUAL-ORACLE"
+        ]
+      }
+    },
+    "attestation": {
+      "payloadSha256": "c5edbef19b170b2bd8d11775e5aaf3061a3b2dba6799c5bcc0fd45dff1f249f3",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAgzm6KGB9Kf/4ftCLt9vb0iZ/li5822AvZM9efxvIOdY=\n-----END PUBLIC KEY-----\n",
+      "publicKeyFingerprint": "b3690dce6ecee8197c8df5b5aae6c4feed748521f438feb47f35ad8d4586f737",
+      "signatureBase64": "jo7eAoN0GWtPgvlFlRXtkcmNSkgdpgD1X+xrw6wQb9rpznrNhlNwo/wWSPP2gL9+pNFoa1VpGABluS4VVGJQBA=="
+    }
+  }
+}

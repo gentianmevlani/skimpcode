@@ -1,0 +1,11 @@
+/* Home's social widgets (Reddit, X, LinkedIn): the site itself, filling the widget. */
+.sw { display: flex; flex-direction: column; min-height: 0; }
+.sw-site { position: relative; flex: 1; min-height: 0; margin-top: 8px; overflow: hidden; border-radius: var(--r-md); background: var(--well); }
+.sw-site webview { position: absolute; inset: 0; display: flex; }
+.sw-site:not([data-state='ready']) webview { visibility: hidden; }
+.sw-site > :not(webview) { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; }
+.sw-fine { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+
+/* A site would take the pointer from a widget being moved or resized over it. */
+.morf-home:has([data-widget-grip]:active, .home-widget__resize-handle:active) .sw-site webview,
+.home-widget.is-editing .sw-site webview { pointer-events: none; }

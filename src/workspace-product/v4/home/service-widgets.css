@@ -1,0 +1,195 @@
+/* Home service widgets (service-widgets.tsx), WholeStack (Omega)'s integration widgets: wholestack-core
+   apps/desktop/src/components/home-widgets/integration-widgets.css, scoped under .morf-home like the rest of Morf's Home. */
+
+/* The card grows with its rows and the widget frame scrolls (Omega's fixed height let the rows run under the stamp). */
+.morf-home .iw { min-height: 100%; gap: 10px; }
+.morf-home .iw-head { min-width: 0; container-type: inline-size; }
+.morf-home .iw-head .home-panel__title { min-width: 0; overflow: hidden; white-space: nowrap; }
+
+/* A narrow card keeps its name and controls; the range is in the quick actions and the account in the service. */
+@container (max-width: 320px) {
+  .morf-home :is(.iw-head__range, .iw-head__account) { display: none; }
+}
+
+.morf-home .iw-head__account { overflow: hidden; text-overflow: ellipsis; font-weight: 450; color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); }
+.morf-home .iw-head__tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.morf-home .iw-head__range {
+  max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 4px;
+  font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; color: var(--fg-4);
+}
+
+.morf-home .iw-mark {
+  /* Service marks use light lettering on their fixed brand colors. */
+  --service-mark-ink-rgb: 255, 255, 255;
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 5px;
+  color: rgb(var(--service-mark-ink-rgb)); font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+}
+
+.morf-home .iw-icon {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--fg-3); font-size: 13px; cursor: pointer;
+  transition: background var(--fast) var(--ease-out), color var(--fast) var(--ease-out);
+}
+.morf-home .iw-icon:hover, .morf-home .iw-icon[aria-expanded='true'] { background: var(--line-soft); color: var(--fg); }
+.morf-home :is(.iw-icon, .iw-row, .iw-pulse__row, .iw-seg button, .iw-chip, .iw-link, .iw-key__go):focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.morf-home .iw-icon.is-spinning { animation: iw-spin 0.9s linear infinite; }
+
+@keyframes iw-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .iw-icon.is-spinning { animation: none; opacity: 0.5; }
+}
+
+.morf-home .iw-body { display: flex; flex-direction: column; gap: 12px; flex: 1 0 auto; }
+.morf-home .iw-stamp { font-size: calc(10.5px * var(--text-scale, 1)); color: var(--fg-4); }
+
+/* Numbers */
+
+.morf-home .iw-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px 14px; }
+.morf-home .iw-metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.morf-home .iw-metric__label { font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.morf-home .iw-metric__value {
+  font-family: var(--font-display); font-size: calc(20px * var(--text-scale, 1)); font-weight: 600;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--fg); white-space: nowrap;
+}
+.morf-home .iw--sm .iw-metric__value { font-size: calc(17px * var(--text-scale, 1)); }
+.morf-home .iw-metric__note { font-size: calc(10.5px * var(--text-scale, 1)); color: var(--fg-4); }
+.morf-home .iw-metric.is-bad :is(.iw-metric__value, .iw-metric__note) { color: var(--bad); }
+.morf-home .iw-metric.is-warn .iw-metric__note { color: var(--warn); }
+.morf-home :is(.iw--stripe, .iw--posthog) .iw-metric:first-child .iw-metric__value { font-size: 32px; letter-spacing: -0.04em; }
+
+/* Chart */
+
+.morf-home .iw-chart { display: flex; flex-direction: column; gap: 6px; }
+.morf-home .iw-chart__label { display: flex; justify-content: space-between; gap: 8px; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .iw-chart__label strong { font-weight: 550; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.morf-home .iw-chart__svg { display: block; width: 100%; overflow: visible; cursor: crosshair; }
+.morf-home .iw-chart.is-compact .iw-chart__svg { cursor: default; }
+.morf-home .iw-chart__fill { fill: var(--fg); opacity: 0.07; }
+.morf-home .iw-chart__line { fill: none; stroke: var(--fg-2); stroke-width: 1.5; stroke-linejoin: round; }
+.morf-home .iw-chart__bar { fill: var(--fg-3); opacity: 0.55; }
+.morf-home .iw-chart__bar.is-hover { fill: var(--fg); opacity: 0.85; }
+.morf-home .iw-chart__cursor { stroke: var(--line-strong); stroke-width: 1; }
+
+/* List */
+
+.morf-home .iw-list { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.morf-home .iw-list__head { font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home :is(.iw-list ul, .iw-pulse__list) { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.morf-home .iw-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: calc(100% + 12px); margin: 0 -6px; padding: 7px 6px;
+  border: 0; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.morf-home .iw-list li + li .iw-row { box-shadow: inset 0 1px 0 var(--line-soft); }
+.morf-home .iw-row:hover:not(:disabled) { background: var(--line-soft); }
+.morf-home .iw-row:disabled { cursor: default; }
+.morf-home .iw-row__main { display: flex; flex-direction: column; min-width: 0; }
+.morf-home :is(.iw-row__title, .iw-row__sub) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.morf-home .iw-row__title { font-size: calc(12.5px * var(--text-scale, 1)); color: var(--fg); }
+.morf-home .iw-row__sub { font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .iw-row__side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: calc(11.5px * var(--text-scale, 1)); }
+.morf-home .iw-row__value { font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.morf-home .iw-row__at { min-width: 52px; text-align: right; color: var(--fg-4); }
+
+.morf-home .iw-badge {
+  padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--line);
+  font-size: calc(10.5px * var(--text-scale, 1)); color: var(--fg-3); white-space: nowrap;
+}
+.morf-home .iw-badge.is-good { color: var(--ok); }
+.morf-home .iw-badge.is-warn { color: var(--warn); }
+.morf-home .iw-badge.is-bad { color: var(--bad); border-color: currentColor; }
+
+.morf-home .iw-quiet { margin: 0; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-3); }
+
+/* Settings (replaces the body while open) */
+
+.morf-home .iw-set { display: flex; flex-direction: column; gap: 10px; }
+.morf-home .iw-set__row { display: grid; grid-template-columns: 72px 1fr; align-items: start; gap: 10px; margin: 0; }
+.morf-home .iw-set__label { padding-top: 4px; font-size: calc(11.5px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .iw-seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-control, 8px); justify-self: start; }
+.morf-home .iw-seg button {
+  padding: 3px 9px; border: 0; border-radius: var(--r-sm); background: none; color: var(--fg-3);
+  font: inherit; font-size: calc(11.5px * var(--text-scale, 1)); cursor: pointer;
+}
+.morf-home .iw-seg button[aria-pressed='true'] { background: var(--fg); color: var(--plate-solid); }
+.morf-home .iw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.morf-home .iw-chip {
+  padding: 3px 10px; border: 1px solid var(--line); border-radius: var(--r-pill); background: none; color: var(--fg-4);
+  font: inherit; font-size: calc(11.5px * var(--text-scale, 1)); text-decoration: line-through; cursor: pointer;
+}
+.morf-home .iw-chip[aria-pressed='true'] { border-color: var(--line-strong); color: var(--fg); text-decoration: none; }
+.morf-home .iw-set__field { display: flex; flex-direction: column; gap: 4px; }
+.morf-home :is(.iw-set__field select, .iw-set__field input) {
+  width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: transparent; color: var(--fg); font: inherit; font-size: calc(12px * var(--text-scale, 1));
+}
+.morf-home .iw-set__field input[aria-invalid='true'] { border-color: var(--bad); }
+.morf-home .iw-set__field small { font-size: calc(10.5px * var(--text-scale, 1)); color: var(--fg-4); }
+.morf-home .iw-set__foot { display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.morf-home .iw-link { border: 0; background: none; padding: 0; color: var(--fg-3); font: inherit; font-size: calc(11.5px * var(--text-scale, 1)); cursor: pointer; }
+.morf-home .iw-link:hover { color: var(--fg); }
+
+/* Key form (SkimpCode connects in the widget; Omega sent the owner to Settings) */
+
+.morf-home .iw-key { display: flex; flex-direction: column; gap: 10px; }
+.morf-home .iw-key__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.morf-home .iw-key__go {
+  padding: 6px 14px; border: 0; border-radius: var(--r-pill); background: var(--fg); color: var(--plate-solid);
+  font: inherit; font-size: calc(12px * var(--text-scale, 1)); font-weight: 550; cursor: pointer;
+}
+.morf-home .iw-key__go:disabled { opacity: 0.45; cursor: default; }
+.morf-home .iw-key__error { margin: 0; font-size: calc(11.5px * var(--text-scale, 1)); color: var(--bad); }
+
+/* Stack pulse */
+
+.morf-home .iw-pulse__row {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) minmax(40px, 90px) auto; align-items: center; gap: 12px;
+  width: calc(100% + 12px); margin: 0 -6px; padding: 8px 6px;
+  border: 0; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.morf-home .iw-pulse__list li + li .iw-pulse__row { box-shadow: inset 0 1px 0 var(--line-soft); }
+.morf-home .iw-pulse__row:hover:not(:disabled) { background: var(--line-soft); }
+.morf-home .iw-pulse__name { display: flex; flex-direction: column; min-width: 0; font-size: calc(12.5px * var(--text-scale, 1)); color: var(--fg); }
+.morf-home .iw-pulse__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .iw-pulse__value {
+  display: flex; flex-direction: column; align-items: flex-end;
+  font-family: var(--font-display); font-size: calc(15px * var(--text-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg);
+}
+.morf-home .iw-pulse__value small { font-family: var(--font-sans); font-size: calc(10.5px * var(--text-scale, 1)); font-weight: 450; }
+.morf-home .iw-pulse__value .is-bad { color: var(--bad); }
+.morf-home .iw--sm .iw-pulse__row { grid-template-columns: 18px minmax(0, 1fr) auto; }
+.morf-home .iw--sm .iw-pulse__row > :nth-child(3) { display: none; } /* the trend, or its empty slot */
+
+/* The service's mark, sized for an empty widget. */
+.morf-home .iw-empty-brand { display: flex; justify-content: center; flex-shrink: 0; padding: 8px 0; }
+.morf-home .iw-empty-brand .iw-mark { border-radius: 16px; }
+.morf-home .wempty.is-compact .iw-empty-brand { padding: 0; }
+.morf-home .wempty.is-compact .iw-empty-brand .iw-mark { width: 44px !important; height: 44px !important; border-radius: 12px; }
+.morf-home .wempty.is-compact .iw-empty-brand svg { width: 28px; height: 28px; }
+
+/* In-place controls share the Home surface and remain usable at narrow widths. */
+.morf-home .iw-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.morf-home :is(.iw-quick-actions button, .iw-quick-actions select) {
+  max-width: 100%; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--fill-1); color: var(--fg-2); font: inherit; font-size: 12px;
+}
+.morf-home :is(.iw-quick-actions button[aria-pressed='true'], .iw-quick-actions button:hover) { color: var(--fg); background: var(--fill-2); border-color: var(--line-strong); }
+.morf-home .iw-quick-actions :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* By the card's own box (`card`, home.css): a thin card keeps the headline numbers and the list; a short one drops
+   the chart; a wide one sets the list in two columns. */
+@container card (max-width: 300px) {
+  .morf-home .iw-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .morf-home :is(.iw-row__at, .iw-row__side, .iw-quick-actions) { display: none; }
+}
+@container card (max-height: 260px) {
+  .morf-home .iw-metrics ~ .iw-chart { display: none; }
+}
+@container card (max-height: 180px) {
+  .morf-home .home-panel.iw { padding: 12px 16px; gap: 6px; }
+  .morf-home .iw-body { gap: 6px; }
+  .morf-home .iw :is(.iw-quick-actions, .iw-stamp, .iw-empty-brand) { display: none; }
+  .morf-home .iw .wempty { padding: 0; min-height: 0; }
+  .morf-home .iw .wempty.is-empty .wempty__copy > span { display: none; }
+}

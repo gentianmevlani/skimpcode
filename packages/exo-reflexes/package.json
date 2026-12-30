@@ -1,0 +1,29 @@
+{
+  "name": "@islx/exo-reflexes",
+  "version": "1.0.0",
+  "description": "SkimpCode Exo Procedural Skills, Event-Driven State Reflex Runtime, and Unified First-Party Capability Ecosystem Installer.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./exo-skills": "./src/exo-skills.mjs",
+    "./reflex-runtime": "./src/reflex-runtime.mjs",
+    "./ecosystem-hub": "./src/ecosystem-hub.mjs"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

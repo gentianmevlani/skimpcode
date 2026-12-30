@@ -1,0 +1,31 @@
+{
+  "name": "@islx/state-runtime",
+  "version": "1.0.0",
+  "description": "SkimpCode Universal State & Event Engine — persistent entity identities, contract-gated incremental transitions, dependency invalidation, O(1) hash-chained ledger & snapshots, atomic rollback, subscriptions, and deterministic replay.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./crypto": "./src/crypto.mjs",
+    "./diff": "./src/diff.mjs",
+    "./dependency-graph": "./src/dependency-graph.mjs",
+    "./ledger": "./src/ledger.mjs",
+    "./runtime": "./src/runtime.mjs"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

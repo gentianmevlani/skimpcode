@@ -1,0 +1,74 @@
+/* Canvas: its three views and the video editor's scene view. */
+.v4 .cx-views { position: absolute; top: 14px; left: 16px; z-index: 6; }
+.v4 .cx:has(> .cx-editor) { padding-top: 58px; box-sizing: border-box; }
+
+.v4 :is(.sd-picker, .sd-ask) { margin: auto; padding: 0; border: 1px solid var(--border-structural); border-radius: var(--radius-lg); background: var(--bg-elevated); color: var(--text-primary); }
+.v4 :is(.sd-picker, .sd-ask)::backdrop { background: rgb(0 0 0 / .6); }
+.v4 .sd-picker header { display: flex; align-items: center; gap: 10px; }
+.v4 .sd-picker h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
+
+/* The video editor's prompt box. */
+.v4 .cr-transport .btn[aria-pressed="true"] { background: var(--bg-active); }
+.v4 .sd { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1180px; min-width: 0; margin: 0 auto; padding: 4px 14px 16px; }
+.v4 .sd-face :is(video, img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.v4 .sd-tile:is(:hover, :focus-within, [data-on], [data-failed]) .sd-acts { opacity: 1; pointer-events: auto; }
+
+.v4 .sd-box { padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-elevated); }
+.v4 .sd-pics { display: flex; flex-wrap: wrap; gap: 6px; }
+.v4 .sd-pic { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: 12px; }
+.v4 button.sd-pic:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+.v4 button.sd-pic:disabled { opacity: .45; cursor: not-allowed; }
+.v4 .sd-pic .icon { width: 13px; height: 13px; }
+.v4 .sd-pic.has { padding: 0 4px 0 3px; color: var(--text-primary); }
+.v4 .sd-pic.has img { width: 36px; height: 24px; object-fit: cover; border-radius: var(--radius-pill); }
+.v4 .sd-pic.has button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
+.v4 .sd-pic.has button:hover { background: var(--bg-hover); }
+.v4 .sd-box textarea { display: block; width: 100%; margin: 8px 0 4px; padding: 2px; border: 0; outline: 0; resize: none; background: transparent; color: var(--text-primary); font-size: 14.5px; line-height: 1.5; }
+.v4 .sd-opts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.v4 .sd-opts .v4-model-btn { max-width: 190px; padding: 0 8px; border-color: transparent; background: none; font-size: 12px; color: var(--text-secondary); }
+.v4 .sd-opts .v4-model-btn:is(:hover, [aria-expanded="true"]) { background: var(--bg-hover); color: var(--text-primary); }
+.v4 .sd-opts .send { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; padding: 0; border-radius: 50%; }
+
+.v4 .sd-mode { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); }
+.v4 .sd-mode button { height: 24px; padding: 0 10px; border-radius: var(--radius-pill); color: var(--text-secondary); font-size: 12px; }
+.v4 .sd-mode button[aria-pressed="true"] { background: var(--bg-active); color: var(--text-primary); }
+.v4 .sd-film { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 32px; font-size: 12.5px; color: var(--text-secondary); }
+.v4 .sd-film > span { margin-right: auto; }
+.v4 .sd-card header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+.v4 .sd-card label { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 8px; }
+.v4 .sd-card label > span { padding-top: 4px; font-size: 12px; color: var(--text-secondary); }
+.v4 .sd-card textarea { margin: 0 0 6px; padding: 5px 9px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.v4 .sd-card textarea:disabled { opacity: .55; }
+.v4 .sd-card small { font-size: 12px; color: var(--text-secondary); }
+.v4 .sd-gap { flex: 1; }
+
+/* Motion graphics: EOMD's fonts are drawn on a canvas, by these names. */
+@font-face { font-family: 'GenDisplay'; src: url('../../../electron/eomd/Montserrat-Bold.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'GenArmy'; src: url('../../../electron/eomd/Fraunces-SoftBlack.woff2') format('woff2'); font-weight: 100 900; }
+.v4 .mo-view { display: block; }
+.v4 .mo-live { margin-right: auto; }
+.v4 .mo-words { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.v4 .mo-words input { flex: 1 1 150px; min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: 14px; }
+.v4 .mo-words input:focus { outline: 0; }
+.v4 .mo-color { width: 24px; height: 24px; padding: 0; border: 1px solid var(--border-subtle); border-radius: 50%; background: none; overflow: hidden; cursor: pointer; }
+.v4 .mo-color::-webkit-color-swatch-wrapper { padding: 0; }
+.v4 .mo-color::-webkit-color-swatch { border: 0; }
+
+.v4 .sd-ask { width: min(440px, calc(100vw - 48px)); }
+.v4 .sd-ask > div { padding: 18px 20px; }
+.v4 .sd-ask h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.v4 .sd-ask p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+.v4 .sd-ask footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+.v4 .sd-picker { width: min(760px, calc(100vw - 48px)); }
+.v4 .sd-picker > div { padding: 16px 18px 18px; }
+.v4 .sd-picker p { margin: 24px 0; text-align: center; font-size: 13px; color: var(--text-secondary); }
+.v4 .sd-picker ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; max-height: 56vh; margin: 14px 0 0; padding: 2px; overflow: auto; list-style: none; }
+.v4 .sd-picker li button { display: grid; gap: 5px; width: 100%; padding: 4px; border-radius: var(--radius-sm); text-align: left; }
+.v4 .sd-picker li button:hover { background: var(--bg-hover); }
+.v4 .sd-picker li :is(img, video) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-sm); }
+.v4 .sd-picker li button > .icon { width: 100%; height: 40px; }
+.v4 .sd-picker li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-secondary); }
+@media (max-width: 760px) {
+  .v4 .cx:has(> .cx-editor) { padding-top: 52px; }
+}

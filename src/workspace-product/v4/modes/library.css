@@ -1,0 +1,26 @@
+/* Command › Library: over the conversations, beside the rail. They share one place in the grid, or the conversations move to a row below. */
+.v4 .v4-work:has(> .lib) > .chat-panes { grid-column: -2 / -1; grid-row: 1; visibility: hidden; }
+.v4 .mc.lib {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  z-index: 5;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  .lib-top { flex: none; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 28px;
+    h1 { display: flex; align-items: baseline; gap: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; small { color: var(--muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; } }
+    input { flex: 0 1 240px; min-width: 90px; height: 30px; margin-left: auto; padding: 0 11px; border: 1px solid var(--m-line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; } }
+  .tl { gap: 30px; }
+  section > header { display: flex; align-items: baseline; gap: 10px; h2 { font-size: 15px; } p { color: var(--muted); font-size: 13px; } }
+  .lib-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 16px; margin-top: 12px; }
+  article { display: grid; align-content: start; gap: 9px; min-width: 0; footer { display: flex; flex-wrap: wrap; gap: 6px; } }
+  .tl-open { display: grid; gap: 3px; width: 100%; min-width: 0; padding: 0; color: var(--text); text-align: left; white-space: normal; .tl-shot, iframe { margin-bottom: 6px; } :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  button.tl-open:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .tl-open iframe { zoom: .5; width: 100%; height: 290px; border: 0; pointer-events: none; border-radius: calc(var(--round) / .5); background: var(--ground); outline: 1px solid var(--m-line); outline-offset: -1px; }
+  .hp-btn { height: 28px; padding: 0 11px; font-size: 12.5px; }
+  .lib-empty { display: grid; justify-items: start; gap: 12px; max-width: 560px; padding: 28px 30px;
+    h2 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+    p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; strong { color: var(--text); font-weight: 550; } }
+    .hp-btn { height: 34px; margin-top: 4px; padding: 0 15px; font-size: 13px; } }
+}

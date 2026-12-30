@@ -1,0 +1,370 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Home's top card, dressed by the owner (HeroSettings.tsx): wallpaper, clock styles, customize panel. */
+
+.morf-home .home-hero > .home-hero__main, .morf-home .home-hero > .home-ready {
+  position: relative;
+  z-index: 2;
+}
+
+.morf-home .home-hero.is-setting {
+  overflow: visible;
+  z-index: 20;
+}
+
+/* Wallpaper and the shade under the text */
+
+/* .home-hero in the selector: a wallpaper's own class (.halftone-horizon is position: relative) must not take it out of the card. */
+.morf-home .home-hero .home-hero__wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.morf-home .home-hero.has-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  /* The text runs down the middle: the shade gathers there and falls away to the edges. */
+  background:
+    radial-gradient(70% 62% at 50% 46%, rgba(var(--shade-rgb), calc(var(--hero-dim, 0.35) + 0.12)), rgba(var(--shade-rgb), calc(var(--hero-dim, 0.35) * 0.45)) 75%, rgba(var(--shade-rgb), calc(var(--hero-dim, 0.35) * 0.3)) 100%);
+}
+
+.morf-home .home-hero.has-wall {
+  /* Wallpaper controls keep light ink even when the surrounding app uses a light theme. */
+  --hero-wall-rgb: 5, 7, 12;
+  --hero-ink-rgb: 255, 255, 255;
+  background: rgb(var(--hero-wall-rgb));
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-ink-rgb), 0.08);
+}
+
+/* Text over a wallpaper is always light, in either theme. */
+.morf-home .home-hero.has-wall > .home-hero__main, .morf-home .home-hero.has-wall > .home-ready {
+  --fg: rgb(var(--hero-ink-rgb));
+  --fg-2: rgba(var(--hero-ink-rgb), 0.84);
+  --fg-3: rgba(var(--hero-ink-rgb), 0.64);
+  --fg-4: rgba(var(--hero-ink-rgb), 0.46);
+  color: var(--fg);
+  text-shadow: 0 1px 12px rgba(var(--shade-rgb), 0.35);
+}
+
+/* Morf's ask on a wallpaper: a frosted ring around a smoked field, chips in light ink. */
+
+
+
+
+.morf-home .home-hero.has-wall .home-door:not(.home-door--lead), .morf-home .home-hero.has-wall .home-chip__icon {
+  background: rgba(var(--hero-ink-rgb), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-ink-rgb), 0.14);
+  color: rgb(var(--hero-ink-rgb));
+}
+
+
+.morf-home .home-hero.has-wall .home-chip:hover {
+  background: rgba(var(--hero-ink-rgb), 0.08);
+}
+
+.morf-home .home-hero.has-wall > .home-ready {
+  border-top-color: rgba(var(--hero-ink-rgb), 0.12);
+  background: rgba(var(--shade-rgb), 0.28);
+}
+
+/* Settings panel */
+
+.morf-home .hero-set {
+  position: absolute;
+  top: 48px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100% - 24px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--plate-solid);
+  box-shadow: 0 18px 50px rgba(var(--shade-rgb), 0.35);
+  color: var(--fg);
+  text-shadow: none;
+}
+
+.morf-home .hero-set__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.morf-home .hero-set__row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 8px;
+}
+
+.morf-home .hero-set__label {
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .hero-set__row .hero-set__label {
+  width: 64px;
+}
+
+.morf-home .hero-set__row input[type='range'] {
+  flex: 1;
+  accent-color: var(--fg);
+}
+
+.morf-home .hero-set__walls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.morf-home .hero-set__wall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  cursor: pointer;
+}
+
+.morf-home .hero-set__swatch {
+  width: 100%;
+  aspect-ratio: 9 / 13;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--fast) var(--ease-out), transform var(--fast) var(--ease-out);
+}
+
+.morf-home .hero-set__wall:hover .hero-set__swatch {
+  transform: translateY(-1px);
+}
+
+.morf-home .hero-set__wall[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.morf-home .hero-set__wall[aria-pressed='true'] .hero-set__swatch {
+  box-shadow: 0 0 0 2px var(--plate-solid), 0 0 0 4px var(--fg);
+}
+
+.morf-home .hero-set__wall:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+}
+
+.morf-home .hero-set__input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+.morf-home .hero-set__help {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  color: var(--fg-4);
+}
+
+/* Clock styles */
+
+.morf-home .home-clock__face {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 2px 10px rgba(var(--shade-rgb), 0.2));
+}
+
+.morf-home .home-clock__rim {
+  fill: rgba(var(--hi-rgb, 255, 255, 255), 0.04);
+  stroke: var(--fg-4);
+  stroke-width: 1.2;
+}
+
+.morf-home .home-hero.has-wall .home-clock__rim {
+  fill: rgba(var(--hero-ink-rgb), 0.08);
+}
+
+.morf-home .home-clock__tick {
+  stroke: var(--fg-4);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.morf-home .home-clock__tick.is-major {
+  stroke: var(--fg-2);
+  stroke-width: 2;
+}
+
+.morf-home .home-clock__hand {
+  stroke: var(--fg);
+  stroke-linecap: round;
+}
+
+.morf-home .home-clock__hand.is-hour {
+  stroke-width: 3.6;
+}
+
+.morf-home .home-clock__hand.is-minute {
+  stroke-width: 2.4;
+}
+
+.morf-home .home-clock__hand.is-second {
+  stroke: #ff6a3d;
+  stroke-width: 1.1;
+}
+
+.morf-home .home-clock__pin {
+  fill: var(--fg);
+}
+
+/* Analog styles (owner, 2026-10-26). Classic above is the default; each below changes one idea. */
+.morf-home .home-clock__face--bold .home-clock__hand.is-hour {
+  stroke-width: 6;
+}
+
+.morf-home .home-clock__face--bold .home-clock__hand.is-minute {
+  stroke-width: 4;
+}
+
+.morf-home .home-clock__face--bold .home-clock__rim {
+  stroke: var(--fg-2);
+  stroke-width: 3;
+}
+
+.morf-home .home-clock__face--minimal .home-clock__hand.is-hour {
+  stroke-width: 2.6;
+}
+
+.morf-home .home-clock__face--minimal .home-clock__hand.is-minute {
+  stroke-width: 1.6;
+}
+
+.morf-home .home-clock__dot {
+  fill: var(--fg-4);
+}
+
+.morf-home .home-clock__dot.is-major {
+  fill: var(--fg-2);
+}
+
+.morf-home .home-clock__num {
+  fill: var(--fg-2);
+  font-family: var(--font-display);
+  font-size: calc(8px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .home-clock__face--ring .home-clock__num {
+  font-size: calc(9px * var(--text-scale, 1));
+  fill: var(--fg-3);
+}
+
+.morf-home .home-clock__face--ring .home-clock__rim {
+  stroke: var(--fg-4);
+  stroke-width: 1;
+  fill: none;
+}
+
+.morf-home .home-clock__sweep {
+  fill: none;
+  stroke: #ff6a3d;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: stroke-dasharray 1s linear;
+}
+
+.morf-home .home-clock--big .home-clock__time {
+  font-size: calc(72px * var(--text-scale, 1));
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  padding-bottom: 2px;
+}
+
+.morf-home .home-clock__secs {
+  font-size: 0.42em;
+  font-weight: 400;
+  color: var(--fg-3);
+  align-self: flex-start;
+  margin-top: 0.3em;
+}
+
+/* Clock type chips name each face in its own typeface. */
+.morf-home .hero-set__face--condensed { font-family: 'Oswald', var(--font-display); }
+.morf-home .hero-set__face--grotesk { font-family: 'Space Grotesk', var(--font-display); }
+.morf-home .hero-set__face--neon { font-family: 'Space Mono', var(--font-mono); font-weight: 500; }
+.morf-home .hero-set__face--comic { font-family: 'Bangers', var(--font-display); letter-spacing: 0.05em; }
+.morf-home .hero-set__face--outline { -webkit-text-stroke: 0.6px currentColor; font-weight: 500; }
+.morf-home .hero-set__face--thin { font-weight: 400; }
+.morf-home .hero-set__face--poster { font-family: 'Bebas Neue', var(--font-display); font-size: 1.12em; letter-spacing: 0.04em; }
+.morf-home .hero-set__face--serif { font-family: 'DM Serif Display', var(--font-serif); }
+.morf-home .hero-set__face--mono, .morf-home .hero-set__face--lcd { font-family: var(--font-mono); }
+
+/* The two start badges (owner, 2026-10-26): both white, the same size, a little smaller, each with its mark. */
+
+
+
+
+/* The clock's settings as one group: the kind of clock on top, then what that kind offers, each on its own labelled line. */
+.morf-home .hero-set__clock { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.morf-home .hero-set__clock > legend { padding: 0; margin-bottom: 8px; }
+.morf-home .hero-set__clocks { flex-wrap: wrap; }
+.morf-home .hero-set__sub { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 8px; }
+.morf-home .hero-set__sublabel { color: var(--fg-3); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-home .hero-set__size output { min-width: 4ch; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Top card › Clock: drawn kinds in a grid, faces set in their own type, a size row with steps. */
+.morf-home .hc-set { display: grid; gap: 10px; padding: 12px; border-radius: calc(12px * var(--radius-scale, 1)); background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.morf-home .hc-set__head { display: flex; align-items: center; justify-content: space-between; min-height: 22px; }
+.morf-home .hc-set__kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.morf-home .hc-kind { display: grid; justify-items: center; gap: 6px; padding: 10px 4px 8px; border: 0; border-radius: calc(10px * var(--radius-scale, 1)); background: var(--plate-solid); box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--fg-3); font: inherit; cursor: pointer; transition: box-shadow var(--fast) var(--ease-out), color var(--fast) var(--ease-out), transform var(--fast) var(--ease-out); }
+.morf-home .hc-kind:hover { color: var(--fg); transform: translateY(-1px); }
+.morf-home .hc-kind[aria-checked='true'] { color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+.morf-home .hc-kind b { font-size: calc(11px * var(--text-scale, 1)); font-weight: 500; }
+.morf-home .hc-kind:focus-visible, .morf-home .hc-face:focus-visible, .morf-home .hc-step:focus-visible, .morf-home .hc-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.morf-home .hc-glyph { display: grid; place-items: center; height: 26px; min-width: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
+.morf-home .hc-glyph--digital { font-size: 13px; font-weight: 500; }
+.morf-home .hc-glyph--big { font-size: 19px; font-weight: 750; letter-spacing: -0.04em; }
+.morf-home .hc-glyph--svg { width: 26px; }
+.morf-home .hc-glyph--flip { display: flex; gap: 2px; }
+.morf-home .hc-glyph--flip i { display: grid; place-items: center; height: 22px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, currentColor 16%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 30%, transparent); font-style: normal; font-size: 12px; font-weight: 650; }
+.morf-home .hc-glyph--disk { width: 30px; background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 6px 6px; opacity: 0.85; }
+.morf-home .hc-glyph--off { font-size: 16px; }
+.morf-home .hc-set__faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.morf-home .hc-set__faces--analog { grid-template-columns: repeat(3, 1fr); }
+.morf-home .hc-face { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 0; border-radius: calc(8px * var(--radius-scale, 1)); background: transparent; box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--fg-2); cursor: pointer; }
+.morf-home .hc-face span { font-size: 18px; line-height: 1.1; }
+.morf-home .hc-face small { font-family: var(--font-body, inherit); font-size: calc(10.5px * var(--text-scale, 1)); color: var(--fg-3); -webkit-text-stroke: 0; letter-spacing: 0; }
+.morf-home .hc-face:hover { color: var(--fg); background: var(--plate-solid); }
+.morf-home .hc-face[aria-checked='true'] { color: var(--fg); background: var(--plate-solid); box-shadow: inset 0 0 0 1.5px var(--fg); }
+.morf-home .hc-set__size { display: grid; grid-template-columns: auto 24px 1fr 24px auto; align-items: center; gap: 8px; }
+.morf-home .hc-set__size input[type='range'] { min-width: 0; accent-color: var(--fg); }
+.morf-home .hc-step { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--plate-solid); box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--fg); font-size: 14px; line-height: 1; cursor: pointer; }
+.morf-home .hc-step:disabled { opacity: 0.35; cursor: default; }
+.morf-home .hc-size-out { min-width: 5ch; padding: 2px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-2); font: inherit; font-size: calc(12px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; }
+.morf-home .hc-size-out:hover { color: var(--fg); background: var(--plate-solid); }
+.morf-home .hc-switch { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--fg-3); font: inherit; font-size: calc(11.5px * var(--text-scale, 1)); cursor: pointer; }
+.morf-home .hc-switch i { position: relative; width: 28px; height: 16px; border-radius: 999px; background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--fast) var(--ease-out); }
+.morf-home .hc-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--fg-2); transition: transform var(--fast) var(--ease-out), background var(--fast) var(--ease-out); }
+.morf-home .hc-switch[aria-checked='true'] { color: var(--fg); }
+.morf-home .hc-switch[aria-checked='true'] i { background: var(--fg); }
+.morf-home .hc-switch[aria-checked='true'] i::after { transform: translateX(12px); background: var(--plate-solid); }

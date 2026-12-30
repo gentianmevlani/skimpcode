@@ -1,0 +1,36 @@
+{
+  "name": "@islx/sdk",
+  "version": "1.1.0",
+  "description": "SkimpCode Stable Production Developer SDK — unified runtime for capability resolution, contract-gated state, authority containment, multimodal witness, and autonomous compounding.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./receipt": {
+      "types": "./src/index.d.ts",
+      "import": "./src/receipt.mjs"
+    },
+    "./runtime": {
+      "types": "./src/index.d.ts",
+      "import": "./src/runtime.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "examples/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "quickstart": "node examples/quickstart.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

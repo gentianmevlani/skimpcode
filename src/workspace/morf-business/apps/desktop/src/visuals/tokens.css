@@ -1,0 +1,118 @@
+/*
+ * Shared tokens for the visual library. Every visual's root carries the `vis` class.
+ *
+ * The visuals are the owner's examples (Tailwind + shadcn), kept as they were drawn: their classes are prefixed `tw:` and
+ * compiled into tw.generated.css (scripts/visuals-tailwind.mjs), and the shadcn colours they name (card, muted,
+ * border, chart-1…5) take the stock shadcn neutral values below, light by default and dark under [data-mode='dark'].
+ * The older --vis-* names stay for the visuals that use them.
+ */
+@import './preflight.css';
+@import './tw.generated.css';
+
+.vis {
+  /* shadcn neutral, light */
+  --vis-c-radius: 0.625rem;
+  --vis-c-background: oklch(1 0 0);
+  --vis-c-foreground: oklch(0.145 0 0);
+  --vis-c-card: oklch(1 0 0);
+  --vis-c-card-foreground: oklch(0.145 0 0);
+  --vis-c-popover: oklch(1 0 0);
+  --vis-c-popover-foreground: oklch(0.145 0 0);
+  --vis-c-primary: oklch(0.205 0 0);
+  --vis-c-primary-foreground: oklch(0.985 0 0);
+  --vis-c-secondary: oklch(0.97 0 0);
+  --vis-c-secondary-foreground: oklch(0.205 0 0);
+  --vis-c-muted: oklch(0.97 0 0);
+  --vis-c-muted-foreground: oklch(0.556 0 0);
+  --vis-c-accent: oklch(0.97 0 0);
+  --vis-c-accent-foreground: oklch(0.205 0 0);
+  --vis-c-destructive: oklch(0.577 0.245 27.325);
+  --vis-c-border: oklch(0.922 0 0);
+  --vis-c-input: oklch(0.922 0 0);
+  --vis-c-ring: oklch(0.708 0 0);
+  --vis-c-chart-1: oklch(0.646 0.222 41.116);
+  --vis-c-chart-2: oklch(0.6 0.118 184.704);
+  --vis-c-chart-3: oklch(0.398 0.07 227.392);
+  --vis-c-chart-4: oklch(0.828 0.189 84.429);
+  --vis-c-chart-5: oklch(0.769 0.188 70.08);
+
+  --vis-fg: rgb(var(--hi-rgb, 0, 0, 0));
+  --vis-fg-soft: rgba(var(--hi-rgb, 0, 0, 0), 0.72);
+  --vis-muted: rgba(var(--hi-rgb, 0, 0, 0), 0.52);
+  --vis-line: rgba(var(--hi-rgb, 0, 0, 0), 0.1);
+  --vis-line-strong: rgba(var(--hi-rgb, 0, 0, 0), 0.2);
+  --vis-well: rgba(var(--hi-rgb, 0, 0, 0), 0.045);
+  --vis-surface: var(--card-bg, light-dark(#ffffff, #1d1d20));
+  --vis-accent: var(--ma-s1, light-dark(#2a78d6, #3987e5));
+  --vis-s1: var(--ma-s1, light-dark(#2a78d6, #3987e5));
+  --vis-s2: var(--ma-s2, light-dark(#eb6834, #d95926));
+  --vis-s3: var(--ma-s3, light-dark(#1baf7a, #199e70));
+  --vis-s4: var(--ma-s4, light-dark(#eda100, #c98500));
+  --vis-s5: var(--ma-s5, light-dark(#e87ba4, #d55181));
+  --vis-good: var(--ma-up, light-dark(#006300, #0ca30c));
+  --vis-bad: var(--ma-down, light-dark(#b42318, #f07167));
+  --vis-warn: var(--ma-warn, #fab219);
+  --vis-ease: var(--ma-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --vis-radius: 14px;
+}
+/*
+ * Light or dark comes from the NEAREST surface that says so: data-mode (Morf's <html>, a sheet, a card) sets --vis-mode,
+ * which inherits, and a style query reads the closest value. Morf's light sheet in the middle of a dark desktop is light.
+ */
+[data-mode='dark'] { --vis-mode: dark; }
+[data-mode='light'] { --vis-mode: light; }
+
+/* shadcn neutral, dark */
+@container style(--vis-mode: dark) {
+  .vis:not([data-mode='light']) {
+    --vis-c-background: oklch(0.145 0 0);
+    --vis-c-foreground: oklch(0.985 0 0);
+    --vis-c-card: oklch(0.205 0 0);
+    --vis-c-card-foreground: oklch(0.985 0 0);
+    --vis-c-popover: oklch(0.205 0 0);
+    --vis-c-popover-foreground: oklch(0.985 0 0);
+    --vis-c-primary: oklch(0.922 0 0);
+    --vis-c-primary-foreground: oklch(0.205 0 0);
+    --vis-c-secondary: oklch(0.269 0 0);
+    --vis-c-secondary-foreground: oklch(0.985 0 0);
+    --vis-c-muted: oklch(0.269 0 0);
+    --vis-c-muted-foreground: oklch(0.708 0 0);
+    --vis-c-accent: oklch(0.269 0 0);
+    --vis-c-accent-foreground: oklch(0.985 0 0);
+    --vis-c-destructive: oklch(0.704 0.191 22.216);
+    --vis-c-border: oklch(1 0 0 / 10%);
+    --vis-c-input: oklch(1 0 0 / 15%);
+    --vis-c-ring: oklch(0.556 0 0);
+    --vis-c-chart-1: oklch(0.488 0.243 264.376);
+    --vis-c-chart-2: oklch(0.696 0.17 162.48);
+    --vis-c-chart-3: oklch(0.769 0.188 70.08);
+    --vis-c-chart-4: oklch(0.627 0.265 303.9);
+    --vis-c-chart-5: oklch(0.645 0.246 16.439);
+  }
+}
+/* A visual that carries data-mode="dark" itself (bar-chart's dark card) */
+.vis[data-mode='dark'] {
+  --vis-c-background: oklch(0.145 0 0);
+  --vis-c-foreground: oklch(0.985 0 0);
+  --vis-c-card: oklch(0.205 0 0);
+  --vis-c-card-foreground: oklch(0.985 0 0);
+  --vis-c-popover: oklch(0.205 0 0);
+  --vis-c-popover-foreground: oklch(0.985 0 0);
+  --vis-c-primary: oklch(0.922 0 0);
+  --vis-c-primary-foreground: oklch(0.205 0 0);
+  --vis-c-secondary: oklch(0.269 0 0);
+  --vis-c-secondary-foreground: oklch(0.985 0 0);
+  --vis-c-muted: oklch(0.269 0 0);
+  --vis-c-muted-foreground: oklch(0.708 0 0);
+  --vis-c-accent: oklch(0.269 0 0);
+  --vis-c-accent-foreground: oklch(0.985 0 0);
+  --vis-c-destructive: oklch(0.704 0.191 22.216);
+  --vis-c-border: oklch(1 0 0 / 10%);
+  --vis-c-input: oklch(1 0 0 / 15%);
+  --vis-c-ring: oklch(0.556 0 0);
+  --vis-c-chart-1: oklch(0.488 0.243 264.376);
+  --vis-c-chart-2: oklch(0.696 0.17 162.48);
+  --vis-c-chart-3: oklch(0.769 0.188 70.08);
+  --vis-c-chart-4: oklch(0.627 0.265 303.9);
+  --vis-c-chart-5: oklch(0.645 0.246 16.439);
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Pilot · Point to Fix</title>
+  <link rel="stylesheet" href="pilot.css">
+  <script src="view.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#4838ee"/><path d="M9 25 16 9h5c9 0 8 12 0 12H12m5-5 5 11" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Pilot</div>
+    <div class="crumb">Point to Fix</div>
+    <div class="file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2H5v20h14V8zM13 2v6h6M8 12h8M8 16h6"/></svg><span id="file">Opening HTML…</span></div>
+    <div id="model"></div>
+  </header>
+  <main>
+    <section class="canvas" aria-label="Chrome preview">
+      <div class="viewport">
+        <button id="phone" title="Show phone layout">Phone</button>
+        <button id="tablet" title="Show tablet layout">Tablet</button>
+        <button id="desktop" title="Show desktop layout">Desktop</button>
+      </div>
+      <div id="stage">
+        <div id="page" hidden>
+          <img id="after" hidden alt="Verified layout" draggable="false">
+          <img id="before" alt="Original layout" draggable="false">
+          <div id="targets"></div>
+          <div id="slider" hidden>
+            <div id="line"><span>‹ ›</span></div>
+            <input id="range" type="range" min="0" max="100" value="48" aria-label="Reveal before image">
+          </div>
+        </div>
+      </div>
+      <div class="caption" id="caption"></div>
+    </section>
+    <aside>
+      <div id="state" class="pill">Measuring</div>
+      <h1 id="headline">Checking layout</h1>
+      <p id="status" role="status" aria-live="polite">Opening the page in an isolated Chrome window.</p>
+      <div id="actions" hidden>
+        <button class="primary" id="go">Fix this</button>
+        <button class="secondary" id="cancel" hidden>Discard</button>
+      </div>
+      <p id="notice" role="alert" hidden></p>
+      <section id="results" hidden>
+        <div class="row"><h2>Viewport checks</h2><b id="passed"></b></div>
+        <div id="widths"></div>
+        <div class="row proof">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5z"/><path d="m8 12 3 3 5-6"/></svg>
+          <span id="proof"></span>
+        </div>
+      </section>
+      <section id="detail" hidden>
+        <h2 id="detail-title">Selected element</h2>
+        <pre id="code"></pre>
+        <p id="usage"></p>
+      </section>
+      <div id="privacy"></div>
+    </aside>
+  </main>
+</body>
+</html>

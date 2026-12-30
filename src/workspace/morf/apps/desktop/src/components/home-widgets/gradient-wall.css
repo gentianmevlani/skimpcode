@@ -1,0 +1,55 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* The colour-wash wallpapers (GradientWall.tsx): a dark base with two colour pools that drift. Fixed palettes in either mode. */
+.morf-home .gradient-wall {
+  --gw-base: #0c0c12;
+  --gw-a: #ff7a45;
+  --gw-b: #c0357e;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--gw-base);
+}
+
+.morf-home .gradient-wall::before, .morf-home .gradient-wall::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  filter: blur(40px);
+  will-change: transform;
+}
+
+/* Four steps a second, not a smooth curve: the drift is too slow to see between steps, and a smooth one redraws the
+   blurred pools, and the desktop over them, on every screen refresh for as long as the card is up (measured 2026-11-11). */
+.morf-home .gradient-wall::before {
+  background: radial-gradient(40% 45% at 25% 75%, var(--gw-a), transparent 70%);
+  animation: gw-drift-a 26s steps(104) infinite alternate;
+}
+
+.morf-home .gradient-wall::after {
+  background: radial-gradient(38% 42% at 78% 22%, var(--gw-b), transparent 70%);
+  animation: gw-drift-b 32s steps(128) infinite alternate;
+}
+
+.morf-home .gradient-wall--sunset { --gw-base: #2a1236; --gw-a: #ff7a45; --gw-b: #c0357e; }
+.morf-home .gradient-wall--ocean { --gw-base: #071a33; --gw-a: #17b6c9; --gw-b: #2f5bd8; }
+.morf-home .gradient-wall--forest { --gw-base: #08201a; --gw-a: #8fbf5a; --gw-b: #1f7a5c; }
+.morf-home .gradient-wall--candy { --gw-base: #3c2a5e; --gw-a: #ffb3d9; --gw-b: #9ad0ff; }
+.morf-home .gradient-wall--graphite { --gw-base: #0e0f12; --gw-a: #5a5d66; --gw-b: #34363c; }
+.morf-home .gradient-wall--custom { --gw-base: color-mix(in srgb, var(--gw-a) 22%, #000); }
+/* The site's own paper ("Your site") is often white: in a dark appearance it goes dark too, keeping its colours as a
+   tint, like the other walls (real app, 2026-11-17: the white paper stayed behind Morf Dark's black cards). */
+.morf-home[data-mode='dark'] .gradient-wall--brand { background: color-mix(in srgb, var(--gw-base) 12%, #0c0c12); }
+.morf-home[data-mode='dark'] .gradient-wall--brand::before { background: radial-gradient(40% 45% at 25% 75%, color-mix(in srgb, var(--gw-a) 45%, #0c0c12), transparent 70%); }
+.morf-home[data-mode='dark'] .gradient-wall--brand::after { background: radial-gradient(38% 42% at 78% 22%, color-mix(in srgb, var(--gw-b) 45%, #0c0c12), transparent 70%); }
+
+@keyframes gw-drift-a {
+  to { transform: translate3d(14%, -10%, 0) scale(1.15); }
+}
+
+@keyframes gw-drift-b {
+  to { transform: translate3d(-12%, 12%, 0) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .gradient-wall::before, .morf-home .gradient-wall::after { animation: none; }
+}

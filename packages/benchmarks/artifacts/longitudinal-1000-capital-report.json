@@ -1,0 +1,4098 @@
+{
+  "schema": "islx.longitudinal-computational-capital-benchmark/v1",
+  "generatedAt": "2026-12-06T05:39:35.000Z",
+  "provider": "openai",
+  "model": "gpt-5.4",
+  "taskCountPerScale": 1000,
+  "maturityScalesEvaluated": [
+    10,
+    50,
+    100,
+    250,
+    500,
+    1000
+  ],
+  "workloadCategoryBreakdown": {
+    "recurring_unseen_inputs": 500,
+    "recurring_exact_repeat": 120,
+    "composed_pipeline": 120,
+    "clarification_ambiguous": 90,
+    "novel_one_off": 40,
+    "adversarial_or_invalid": 50,
+    "requirement_shift": 80
+  },
+  "wallDurationMs": 11781.96,
+  "fabricatedTokens": false,
+  "measurementSeparation": {
+    "offlineSimulation": {
+      "populated": true,
+      "executionMode": "CALIBRATED_SIMULATION_WITH_REAL_RESOLVER_AND_EXECUTION",
+      "description": "Real @islx/capability-resolver retrieval, real BM25 top-8 control index, real W3C WebAssembly 1.0 execution, real host CPU/wall pricing, and deterministic BPE prompt/output token counts; simulated model completions ($0.00 live API spend).",
+      "resultsByScale": [
+        {
+          "maturityScaleM": 10,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 634,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 10,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0.000001,
+                "totalAmortizedUsd": 0.403429,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039592,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9581,
+                "p95": 599.1108,
+                "mean": 598.2063
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019798,
+                  "amortizedUsdPerTask": 0.00039596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.039581,
+                  "amortizedUsdPerTask": 0.00039581,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079183,
+                  "amortizedUsdPerTask": 0.00039592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.239601,
+                  "amortizedUsdPerTask": 0.00039934,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279994,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321056,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362154,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403429,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 10,
+              "capabilitiesAtStart": 10,
+              "capabilitiesAtEnd": 10,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.83,
+              "incorrectExecutionCount": 170,
+              "incorrectExecutionRate": 0.17,
+              "staleExecutionCount": 20,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 515716,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 18241,
+                "totalTokens": 533957
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.247905,
+                "hostComputeUsd": 0.000014,
+                "totalAmortizedUsd": 1.247919,
+                "meanAmortizedUsdPerTask": 0.00124792,
+                "first200MarginalUsdPerTask": 0.00123094,
+                "last200MarginalUsdPerTask": 0.00127605,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9881,
+                "p95": 735.8368,
+                "mean": 612.0848
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.064223,
+                  "amortizedUsdPerTask": 0.00128446,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.126204,
+                  "amortizedUsdPerTask": 0.00126204,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.246187,
+                  "amortizedUsdPerTask": 0.00123093,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.367761,
+                  "amortizedUsdPerTask": 0.00122587,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.494235,
+                  "amortizedUsdPerTask": 0.00123559,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.618786,
+                  "amortizedUsdPerTask": 0.00123757,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.739627,
+                  "amortizedUsdPerTask": 0.00123271,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.862822,
+                  "amortizedUsdPerTask": 0.0012326,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.992709,
+                  "amortizedUsdPerTask": 0.00124089,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.120038,
+                  "amortizedUsdPerTask": 0.00124449,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.247919,
+                  "amortizedUsdPerTask": 0.00124792,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 10,
+              "capabilitiesAtStart": 10,
+              "capabilitiesAtEnd": 10,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.812,
+              "incorrectExecutionCount": 188,
+              "incorrectExecutionRate": 0.188,
+              "staleExecutionCount": 38,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 459062,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 16309,
+                "totalTokens": 475371
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.110995,
+                "hostComputeUsd": 0.000008,
+                "totalAmortizedUsd": 1.111003,
+                "meanAmortizedUsdPerTask": 0.001111,
+                "first200MarginalUsdPerTask": 0.00097331,
+                "last200MarginalUsdPerTask": 0.00127605,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.983,
+                "p95": 735.8283,
+                "mean": 546.7721
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.052913,
+                  "amortizedUsdPerTask": 0.00105826,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.099736,
+                  "amortizedUsdPerTask": 0.00099736,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.194662,
+                  "amortizedUsdPerTask": 0.00097331,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.286885,
+                  "amortizedUsdPerTask": 0.00095628,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.411448,
+                  "amortizedUsdPerTask": 0.00102862,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.535999,
+                  "amortizedUsdPerTask": 0.001072,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.624452,
+                  "amortizedUsdPerTask": 0.00104075,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.727256,
+                  "amortizedUsdPerTask": 0.00103894,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.855794,
+                  "amortizedUsdPerTask": 0.00106974,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.983123,
+                  "amortizedUsdPerTask": 0.00109236,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.111003,
+                  "amortizedUsdPerTask": 0.001111,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 10
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 10,
+              "capabilitiesAtStart": 10,
+              "capabilitiesAtEnd": 10,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.893,
+              "incorrectExecutionCount": 42,
+              "incorrectExecutionRate": 0.042,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 83,
+              "clarificationRate": 0.083,
+              "correctClarificationRateOnAmbiguous": 0.9222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 79,
+                "autonomousReuseRate": 0.0919,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 8,
+                "verifiedUnseenInputReuseCount": 71,
+                "verifiedUnseenInputReuseRate": 0.0826
+              },
+              "tokens": {
+                "promptTokens": 148113,
+                "cachedPromptTokens": 62160,
+                "completionTokens": 13596,
+                "totalTokens": 161709
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.434363,
+                "hostComputeUsd": 0.000019,
+                "totalAmortizedUsd": 0.434381,
+                "meanAmortizedUsdPerTask": 0.00043438,
+                "first200MarginalUsdPerTask": 0.00037349,
+                "last200MarginalUsdPerTask": 0.00044942,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 599.0205,
+                "p95": 599.3387,
+                "mean": 469.5544
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.010752,
+                  "amortizedUsdPerTask": 0.00021504,
+                  "cumulativeReuseRate": 0.3889,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.029786,
+                  "amortizedUsdPerTask": 0.00029786,
+                  "cumulativeReuseRate": 0.2639,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.074698,
+                  "amortizedUsdPerTask": 0.00037349,
+                  "cumulativeReuseRate": 0.1389,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.125552,
+                  "amortizedUsdPerTask": 0.00041851,
+                  "cumulativeReuseRate": 0.0913,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.167801,
+                  "amortizedUsdPerTask": 0.0004195,
+                  "cumulativeReuseRate": 0.1,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.214201,
+                  "amortizedUsdPerTask": 0.0004284,
+                  "cumulativeReuseRate": 0.1023,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.25693,
+                  "amortizedUsdPerTask": 0.00042822,
+                  "cumulativeReuseRate": 0.0916,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.299622,
+                  "amortizedUsdPerTask": 0.00042803,
+                  "cumulativeReuseRate": 0.0839,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.344498,
+                  "amortizedUsdPerTask": 0.00043062,
+                  "cumulativeReuseRate": 0.0818,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.389747,
+                  "amortizedUsdPerTask": 0.00043305,
+                  "cumulativeReuseRate": 0.0842,
+                  "registeredCapabilities": 10
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.434381,
+                  "amortizedUsdPerTask": 0.00043438,
+                  "cumulativeReuseRate": 0.0919,
+                  "registeredCapabilities": 10
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 10,
+              "capabilitiesAtStart": 10,
+              "capabilitiesAtEnd": 109,
+              "capabilitiesCrystallized": 107,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.985,
+              "incorrectExecutionCount": 9,
+              "incorrectExecutionRate": 0.009,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 91,
+              "clarificationRate": 0.091,
+              "correctClarificationRateOnAmbiguous": 0.9778,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 672,
+                "autonomousReuseRate": 0.7814,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 82,
+                "verifiedUnseenInputReuseCount": 590,
+                "verifiedUnseenInputReuseRate": 0.686
+              },
+              "tokens": {
+                "promptTokens": 39131,
+                "cachedPromptTokens": 16240,
+                "completionTokens": 12802,
+                "totalTokens": 51933
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.253317,
+                "hostComputeUsd": 0.000048,
+                "totalAmortizedUsd": 0.253365,
+                "meanAmortizedUsdPerTask": 0.00025337,
+                "first200MarginalUsdPerTask": 0.00053879,
+                "last200MarginalUsdPerTask": 3e-8,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 6805,
+                "verificationOverheadProviderUsd": 0.081945,
+                "verificationOverheadHostMs": 27.679,
+                "verificationOverheadHostUsd": 0.00000562,
+                "verificationOverheadTotalUsd": 0.081951
+              },
+              "latencyMs": {
+                "p50": 0.2499,
+                "p95": 1904.8356,
+                "mean": 220.2813
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.014519,
+                  "amortizedUsdPerTask": 0.00029038,
+                  "cumulativeReuseRate": 0.4444,
+                  "registeredCapabilities": 12
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.041349,
+                  "amortizedUsdPerTask": 0.00041349,
+                  "cumulativeReuseRate": 0.3472,
+                  "registeredCapabilities": 16
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.107759,
+                  "amortizedUsdPerTask": 0.0005388,
+                  "cumulativeReuseRate": 0.3333,
+                  "registeredCapabilities": 48
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.171053,
+                  "amortizedUsdPerTask": 0.00057018,
+                  "cumulativeReuseRate": 0.413,
+                  "registeredCapabilities": 89
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.220583,
+                  "amortizedUsdPerTask": 0.00055146,
+                  "cumulativeReuseRate": 0.5182,
+                  "registeredCapabilities": 108
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.223052,
+                  "amortizedUsdPerTask": 0.0004461,
+                  "cumulativeReuseRate": 0.6279,
+                  "registeredCapabilities": 109
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.250196,
+                  "amortizedUsdPerTask": 0.00041699,
+                  "cumulativeReuseRate": 0.6375,
+                  "registeredCapabilities": 109
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.253355,
+                  "amortizedUsdPerTask": 0.00036194,
+                  "cumulativeReuseRate": 0.6713,
+                  "registeredCapabilities": 109
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.253359,
+                  "amortizedUsdPerTask": 0.0003167,
+                  "cumulativeReuseRate": 0.7152,
+                  "registeredCapabilities": 109
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.253362,
+                  "amortizedUsdPerTask": 0.00028151,
+                  "cumulativeReuseRate": 0.7526,
+                  "registeredCapabilities": 109
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.253365,
+                  "amortizedUsdPerTask": 0.00025337,
+                  "cumulativeReuseRate": 0.7814,
+                  "registeredCapabilities": 109
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "maturityScaleM": 50,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 456,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 50,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0.000001,
+                "totalAmortizedUsd": 0.403428,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039591,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9563,
+                "p95": 598.9655,
+                "mean": 598.1998
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019798,
+                  "amortizedUsdPerTask": 0.00039596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.03958,
+                  "amortizedUsdPerTask": 0.0003958,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079183,
+                  "amortizedUsdPerTask": 0.00039592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.2396,
+                  "amortizedUsdPerTask": 0.00039933,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279993,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321056,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362153,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403428,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 50,
+              "capabilitiesAtStart": 50,
+              "capabilitiesAtEnd": 50,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.824,
+              "incorrectExecutionCount": 176,
+              "incorrectExecutionRate": 0.176,
+              "staleExecutionCount": 40,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 526040,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 20195,
+                "totalTokens": 546235
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.303025,
+                "hostComputeUsd": 0.000012,
+                "totalAmortizedUsd": 1.303037,
+                "meanAmortizedUsdPerTask": 0.00130304,
+                "first200MarginalUsdPerTask": 0.00131545,
+                "last200MarginalUsdPerTask": 0.00129814,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9915,
+                "p95": 735.9016,
+                "mean": 632.6279
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.066521,
+                  "amortizedUsdPerTask": 0.00133042,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.132596,
+                  "amortizedUsdPerTask": 0.00132596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.26309,
+                  "amortizedUsdPerTask": 0.00131545,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.390959,
+                  "amortizedUsdPerTask": 0.0013032,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.52124,
+                  "amortizedUsdPerTask": 0.0013031,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.649241,
+                  "amortizedUsdPerTask": 0.00129848,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.777725,
+                  "amortizedUsdPerTask": 0.00129621,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.908061,
+                  "amortizedUsdPerTask": 0.00129723,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 1.043409,
+                  "amortizedUsdPerTask": 0.00130426,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.172498,
+                  "amortizedUsdPerTask": 0.00130278,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.303037,
+                  "amortizedUsdPerTask": 0.00130304,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 50,
+              "capabilitiesAtStart": 50,
+              "capabilitiesAtEnd": 50,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.809,
+              "incorrectExecutionCount": 191,
+              "incorrectExecutionRate": 0.191,
+              "staleExecutionCount": 52,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 470739,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 17972,
+                "totalTokens": 488711
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.165133,
+                "hostComputeUsd": 0.000011,
+                "totalAmortizedUsd": 1.165144,
+                "meanAmortizedUsdPerTask": 0.00116514,
+                "first200MarginalUsdPerTask": 0.00104935,
+                "last200MarginalUsdPerTask": 0.00129814,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9909,
+                "p95": 735.8544,
+                "mean": 564.2828
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.056111,
+                  "amortizedUsdPerTask": 0.00112222,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.107456,
+                  "amortizedUsdPerTask": 0.00107456,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.20987,
+                  "amortizedUsdPerTask": 0.00104935,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.307688,
+                  "amortizedUsdPerTask": 0.00102563,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.435444,
+                  "amortizedUsdPerTask": 0.00108861,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.563446,
+                  "amortizedUsdPerTask": 0.00112689,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.661471,
+                  "amortizedUsdPerTask": 0.00110245,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.771495,
+                  "amortizedUsdPerTask": 0.00110214,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.905516,
+                  "amortizedUsdPerTask": 0.0011319,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.034605,
+                  "amortizedUsdPerTask": 0.00114956,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.165144,
+                  "amortizedUsdPerTask": 0.00116514,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 50
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 50,
+              "capabilitiesAtStart": 50,
+              "capabilitiesAtEnd": 50,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.939,
+              "incorrectExecutionCount": 38,
+              "incorrectExecutionRate": 0.038,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 85,
+              "clarificationRate": 0.085,
+              "correctClarificationRateOnAmbiguous": 0.9444,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 208,
+                "autonomousReuseRate": 0.2419,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 24,
+                "verifiedUnseenInputReuseCount": 184,
+                "verifiedUnseenInputReuseRate": 0.214
+              },
+              "tokens": {
+                "promptTokens": 127066,
+                "cachedPromptTokens": 54000,
+                "completionTokens": 11771,
+                "totalTokens": 138837
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.37273,
+                "hostComputeUsd": 0.000022,
+                "totalAmortizedUsd": 0.372752,
+                "meanAmortizedUsdPerTask": 0.00037275,
+                "first200MarginalUsdPerTask": 0.00027469,
+                "last200MarginalUsdPerTask": 0.00038411,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 588.5957,
+                "p95": 599.2148,
+                "mean": 407.5477
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.009639,
+                  "amortizedUsdPerTask": 0.00019278,
+                  "cumulativeReuseRate": 0.5,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.021847,
+                  "amortizedUsdPerTask": 0.00021847,
+                  "cumulativeReuseRate": 0.4583,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.054937,
+                  "amortizedUsdPerTask": 0.00027469,
+                  "cumulativeReuseRate": 0.3681,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.100702,
+                  "amortizedUsdPerTask": 0.00033567,
+                  "cumulativeReuseRate": 0.2652,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.136421,
+                  "amortizedUsdPerTask": 0.00034105,
+                  "cumulativeReuseRate": 0.2818,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.174686,
+                  "amortizedUsdPerTask": 0.00034937,
+                  "cumulativeReuseRate": 0.2767,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.214733,
+                  "amortizedUsdPerTask": 0.00035789,
+                  "cumulativeReuseRate": 0.257,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.252383,
+                  "amortizedUsdPerTask": 0.00036055,
+                  "cumulativeReuseRate": 0.2343,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.29593,
+                  "amortizedUsdPerTask": 0.00036991,
+                  "cumulativeReuseRate": 0.2318,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.336827,
+                  "amortizedUsdPerTask": 0.00037425,
+                  "cumulativeReuseRate": 0.2303,
+                  "registeredCapabilities": 50
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.372752,
+                  "amortizedUsdPerTask": 0.00037275,
+                  "cumulativeReuseRate": 0.2419,
+                  "registeredCapabilities": 50
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 50,
+              "capabilitiesAtStart": 50,
+              "capabilitiesAtEnd": 134,
+              "capabilitiesCrystallized": 92,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.987,
+              "incorrectExecutionCount": 7,
+              "incorrectExecutionRate": 0.007,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 89,
+              "clarificationRate": 0.089,
+              "correctClarificationRateOnAmbiguous": 0.9778,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 697,
+                "autonomousReuseRate": 0.8105,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 82,
+                "verifiedUnseenInputReuseCount": 615,
+                "verifiedUnseenInputReuseRate": 0.7151
+              },
+              "tokens": {
+                "promptTokens": 32822,
+                "cachedPromptTokens": 13680,
+                "completionTokens": 10710,
+                "totalTokens": 43532
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.211925,
+                "hostComputeUsd": 0.000045,
+                "totalAmortizedUsd": 0.21197,
+                "meanAmortizedUsdPerTask": 0.00021197,
+                "first200MarginalUsdPerTask": 0.00037405,
+                "last200MarginalUsdPerTask": 4e-8,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 5702,
+                "verificationOverheadProviderUsd": 0.068637,
+                "verificationOverheadHostMs": 17.995,
+                "verificationOverheadHostUsd": 0.00000335,
+                "verificationOverheadTotalUsd": 0.068641
+              },
+              "latencyMs": {
+                "p50": 0.2637,
+                "p95": 1904.7087,
+                "mean": 184.8269
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.012372,
+                  "amortizedUsdPerTask": 0.00024744,
+                  "cumulativeReuseRate": 0.5556,
+                  "registeredCapabilities": 52
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.029301,
+                  "amortizedUsdPerTask": 0.00029301,
+                  "cumulativeReuseRate": 0.5139,
+                  "registeredCapabilities": 55
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.07481,
+                  "amortizedUsdPerTask": 0.00037405,
+                  "cumulativeReuseRate": 0.4722,
+                  "registeredCapabilities": 77
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.132631,
+                  "amortizedUsdPerTask": 0.0004421,
+                  "cumulativeReuseRate": 0.513,
+                  "registeredCapabilities": 115
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.179176,
+                  "amortizedUsdPerTask": 0.00044794,
+                  "cumulativeReuseRate": 0.5939,
+                  "registeredCapabilities": 133
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.181653,
+                  "amortizedUsdPerTask": 0.00036331,
+                  "cumulativeReuseRate": 0.686,
+                  "registeredCapabilities": 134
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.208798,
+                  "amortizedUsdPerTask": 0.000348,
+                  "cumulativeReuseRate": 0.6873,
+                  "registeredCapabilities": 134
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.211957,
+                  "amortizedUsdPerTask": 0.0003028,
+                  "cumulativeReuseRate": 0.715,
+                  "registeredCapabilities": 134
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.211961,
+                  "amortizedUsdPerTask": 0.00026495,
+                  "cumulativeReuseRate": 0.753,
+                  "registeredCapabilities": 134
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.211965,
+                  "amortizedUsdPerTask": 0.00023552,
+                  "cumulativeReuseRate": 0.7855,
+                  "registeredCapabilities": 134
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.21197,
+                  "amortizedUsdPerTask": 0.00021197,
+                  "cumulativeReuseRate": 0.8105,
+                  "registeredCapabilities": 134
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "maturityScaleM": 100,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 1,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 100,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0,
+                "totalAmortizedUsd": 0.403428,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039591,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9559,
+                "p95": 598.9717,
+                "mean": 598.1997
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019798,
+                  "amortizedUsdPerTask": 0.00039596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.03958,
+                  "amortizedUsdPerTask": 0.0003958,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079183,
+                  "amortizedUsdPerTask": 0.00039592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.2396,
+                  "amortizedUsdPerTask": 0.00039933,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279993,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321055,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362153,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403428,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 100,
+              "capabilitiesAtStart": 100,
+              "capabilitiesAtEnd": 100,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.825,
+              "incorrectExecutionCount": 175,
+              "incorrectExecutionRate": 0.175,
+              "staleExecutionCount": 50,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 530174,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 21922,
+                "totalTokens": 552096
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.339265,
+                "hostComputeUsd": 0.00001,
+                "totalAmortizedUsd": 1.339275,
+                "meanAmortizedUsdPerTask": 0.00133928,
+                "first200MarginalUsdPerTask": 0.00134057,
+                "last200MarginalUsdPerTask": 0.00133409,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 599.0044,
+                "p95": 746.3678,
+                "mean": 650.8157
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.067488,
+                  "amortizedUsdPerTask": 0.00134976,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.134214,
+                  "amortizedUsdPerTask": 0.00134214,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.268115,
+                  "amortizedUsdPerTask": 0.00134058,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.403271,
+                  "amortizedUsdPerTask": 0.00134424,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.538329,
+                  "amortizedUsdPerTask": 0.00134582,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.667915,
+                  "amortizedUsdPerTask": 0.00133583,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.800549,
+                  "amortizedUsdPerTask": 0.00133425,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.933282,
+                  "amortizedUsdPerTask": 0.00133326,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 1.072458,
+                  "amortizedUsdPerTask": 0.00134057,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.205237,
+                  "amortizedUsdPerTask": 0.00133915,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.339275,
+                  "amortizedUsdPerTask": 0.00133928,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 100,
+              "capabilitiesAtStart": 100,
+              "capabilitiesAtEnd": 100,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.813,
+              "incorrectExecutionCount": 187,
+              "incorrectExecutionRate": 0.187,
+              "staleExecutionCount": 59,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 474982,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 19430,
+                "totalTokens": 494412
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.19761,
+                "hostComputeUsd": 0.000012,
+                "totalAmortizedUsd": 1.197622,
+                "meanAmortizedUsdPerTask": 0.00119762,
+                "first200MarginalUsdPerTask": 0.00107562,
+                "last200MarginalUsdPerTask": 0.00133409,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 599.0012,
+                "p95": 746.3698,
+                "mean": 579.6391
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.056833,
+                  "amortizedUsdPerTask": 0.00113666,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.108919,
+                  "amortizedUsdPerTask": 0.00108919,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.215125,
+                  "amortizedUsdPerTask": 0.00107563,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.317316,
+                  "amortizedUsdPerTask": 0.00105772,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.449509,
+                  "amortizedUsdPerTask": 0.00112377,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.579096,
+                  "amortizedUsdPerTask": 0.00115819,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.680952,
+                  "amortizedUsdPerTask": 0.00113492,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.79294,
+                  "amortizedUsdPerTask": 0.00113277,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.930804,
+                  "amortizedUsdPerTask": 0.00116351,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.063583,
+                  "amortizedUsdPerTask": 0.00118176,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.197622,
+                  "amortizedUsdPerTask": 0.00119762,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 100
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 100,
+              "capabilitiesAtStart": 100,
+              "capabilitiesAtEnd": 100,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.938,
+              "incorrectExecutionCount": 31,
+              "incorrectExecutionRate": 0.031,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 113,
+              "clarificationRate": 0.113,
+              "correctClarificationRateOnAmbiguous": 0.9444,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 333,
+                "autonomousReuseRate": 0.3872,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 42,
+                "verifiedUnseenInputReuseCount": 291,
+                "verifiedUnseenInputReuseRate": 0.3384
+              },
+              "tokens": {
+                "promptTokens": 99059,
+                "cachedPromptTokens": 41920,
+                "completionTokens": 9068,
+                "totalTokens": 108127
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.289347,
+                "hostComputeUsd": 0.000033,
+                "totalAmortizedUsd": 0.289381,
+                "meanAmortizedUsdPerTask": 0.00028938,
+                "first200MarginalUsdPerTask": 0.00020705,
+                "last200MarginalUsdPerTask": 0.00028226,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 588.6149,
+                "p95": 599.245,
+                "mean": 315.7463
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.007009,
+                  "amortizedUsdPerTask": 0.00014018,
+                  "cumulativeReuseRate": 0.6389,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.017706,
+                  "amortizedUsdPerTask": 0.00017706,
+                  "cumulativeReuseRate": 0.5278,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.041409,
+                  "amortizedUsdPerTask": 0.00020705,
+                  "cumulativeReuseRate": 0.4861,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.072203,
+                  "amortizedUsdPerTask": 0.00024068,
+                  "cumulativeReuseRate": 0.4391,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.095466,
+                  "amortizedUsdPerTask": 0.00023867,
+                  "cumulativeReuseRate": 0.4727,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.128294,
+                  "amortizedUsdPerTask": 0.00025659,
+                  "cumulativeReuseRate": 0.4465,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.161297,
+                  "amortizedUsdPerTask": 0.00026883,
+                  "cumulativeReuseRate": 0.4223,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.194435,
+                  "amortizedUsdPerTask": 0.00027776,
+                  "cumulativeReuseRate": 0.3846,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.232929,
+                  "amortizedUsdPerTask": 0.00029116,
+                  "cumulativeReuseRate": 0.3652,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.263492,
+                  "amortizedUsdPerTask": 0.00029277,
+                  "cumulativeReuseRate": 0.3711,
+                  "registeredCapabilities": 100
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.289381,
+                  "amortizedUsdPerTask": 0.00028938,
+                  "cumulativeReuseRate": 0.3872,
+                  "registeredCapabilities": 100
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 100,
+              "capabilitiesAtStart": 100,
+              "capabilitiesAtEnd": 166,
+              "capabilitiesCrystallized": 74,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.966,
+              "incorrectExecutionCount": 6,
+              "incorrectExecutionRate": 0.006,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 118,
+              "clarificationRate": 0.118,
+              "correctClarificationRateOnAmbiguous": 1,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 702,
+                "autonomousReuseRate": 0.8163,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 81,
+                "verifiedUnseenInputReuseCount": 621,
+                "verifiedUnseenInputReuseRate": 0.7221
+              },
+              "tokens": {
+                "promptTokens": 26151,
+                "cachedPromptTokens": 10880,
+                "completionTokens": 8456,
+                "totalTokens": 34607
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.167737,
+                "hostComputeUsd": 0.000054,
+                "totalAmortizedUsd": 0.167791,
+                "meanAmortizedUsdPerTask": 0.00016779,
+                "first200MarginalUsdPerTask": 0.0002927,
+                "last200MarginalUsdPerTask": 5e-8,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 4508,
+                "verificationOverheadProviderUsd": 0.054288,
+                "verificationOverheadHostMs": 16.415,
+                "verificationOverheadHostUsd": 0.00000284,
+                "verificationOverheadTotalUsd": 0.054291
+              },
+              "latencyMs": {
+                "p50": 0.3155,
+                "p95": 746.6854,
+                "mean": 146.4642
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.008347,
+                  "amortizedUsdPerTask": 0.00016694,
+                  "cumulativeReuseRate": 0.6667,
+                  "registeredCapabilities": 101
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.02374,
+                  "amortizedUsdPerTask": 0.0002374,
+                  "cumulativeReuseRate": 0.5694,
+                  "registeredCapabilities": 104
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.05854,
+                  "amortizedUsdPerTask": 0.0002927,
+                  "cumulativeReuseRate": 0.5833,
+                  "registeredCapabilities": 121
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.096408,
+                  "amortizedUsdPerTask": 0.00032136,
+                  "cumulativeReuseRate": 0.6,
+                  "registeredCapabilities": 150
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.137466,
+                  "amortizedUsdPerTask": 0.00034367,
+                  "cumulativeReuseRate": 0.6576,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.137471,
+                  "amortizedUsdPerTask": 0.00027494,
+                  "cumulativeReuseRate": 0.7279,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.164617,
+                  "amortizedUsdPerTask": 0.00027436,
+                  "cumulativeReuseRate": 0.7171,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.167776,
+                  "amortizedUsdPerTask": 0.00023968,
+                  "cumulativeReuseRate": 0.736,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.167782,
+                  "amortizedUsdPerTask": 0.00020973,
+                  "cumulativeReuseRate": 0.7697,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.167786,
+                  "amortizedUsdPerTask": 0.00018643,
+                  "cumulativeReuseRate": 0.7947,
+                  "registeredCapabilities": 166
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.167791,
+                  "amortizedUsdPerTask": 0.00016779,
+                  "cumulativeReuseRate": 0.8163,
+                  "registeredCapabilities": 166
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "maturityScaleM": 250,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 1,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 250,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0,
+                "totalAmortizedUsd": 0.403428,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039591,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9555,
+                "p95": 598.9677,
+                "mean": 598.1989
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019797,
+                  "amortizedUsdPerTask": 0.00039594,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.03958,
+                  "amortizedUsdPerTask": 0.0003958,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079182,
+                  "amortizedUsdPerTask": 0.00039591,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.2396,
+                  "amortizedUsdPerTask": 0.00039933,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279993,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321055,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362153,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403428,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 250,
+              "capabilitiesAtStart": 250,
+              "capabilitiesAtEnd": 250,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.829,
+              "incorrectExecutionCount": 171,
+              "incorrectExecutionRate": 0.171,
+              "staleExecutionCount": 60,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 531361,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 24123,
+                "totalTokens": 555484
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.375248,
+                "hostComputeUsd": 0.000012,
+                "totalAmortizedUsd": 1.375259,
+                "meanAmortizedUsdPerTask": 0.00137526,
+                "first200MarginalUsdPerTask": 0.00138959,
+                "last200MarginalUsdPerTask": 0.00137631,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 725.3332,
+                "p95": 746.398,
+                "mean": 674.0136
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.068963,
+                  "amortizedUsdPerTask": 0.00137926,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.137804,
+                  "amortizedUsdPerTask": 0.00137804,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.277918,
+                  "amortizedUsdPerTask": 0.00138959,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.415859,
+                  "amortizedUsdPerTask": 0.0013862,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.55484,
+                  "amortizedUsdPerTask": 0.0013871,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.689219,
+                  "amortizedUsdPerTask": 0.00137844,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.822962,
+                  "amortizedUsdPerTask": 0.0013716,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.959648,
+                  "amortizedUsdPerTask": 0.00137093,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 1.099997,
+                  "amortizedUsdPerTask": 0.001375,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.238331,
+                  "amortizedUsdPerTask": 0.00137592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.375259,
+                  "amortizedUsdPerTask": 0.00137526,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 250,
+              "capabilitiesAtStart": 250,
+              "capabilitiesAtEnd": 250,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.817,
+              "incorrectExecutionCount": 183,
+              "incorrectExecutionRate": 0.183,
+              "staleExecutionCount": 66,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 475879,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 21297,
+                "totalTokens": 497176
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.227858,
+                "hostComputeUsd": 0.000011,
+                "totalAmortizedUsd": 1.227868,
+                "meanAmortizedUsdPerTask": 0.00122787,
+                "first200MarginalUsdPerTask": 0.00110111,
+                "last200MarginalUsdPerTask": 0.00137631,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 662.1746,
+                "p95": 746.3988,
+                "mean": 599.3148
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.057723,
+                  "amortizedUsdPerTask": 0.00115446,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.110461,
+                  "amortizedUsdPerTask": 0.00110461,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.220222,
+                  "amortizedUsdPerTask": 0.00110111,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.324803,
+                  "amortizedUsdPerTask": 0.00108268,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.460919,
+                  "amortizedUsdPerTask": 0.0011523,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.595298,
+                  "amortizedUsdPerTask": 0.0011906,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.697689,
+                  "amortizedUsdPerTask": 0.00116282,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.81357,
+                  "amortizedUsdPerTask": 0.00116224,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.952606,
+                  "amortizedUsdPerTask": 0.00119076,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.090939,
+                  "amortizedUsdPerTask": 0.00121215,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.227868,
+                  "amortizedUsdPerTask": 0.00122787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 250
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 250,
+              "capabilitiesAtStart": 250,
+              "capabilitiesAtEnd": 250,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.939,
+              "incorrectExecutionCount": 17,
+              "incorrectExecutionRate": 0.017,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 133,
+              "clarificationRate": 0.133,
+              "correctClarificationRateOnAmbiguous": 0.9889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 488,
+                "autonomousReuseRate": 0.5674,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 64,
+                "verifiedUnseenInputReuseCount": 424,
+                "verifiedUnseenInputReuseRate": 0.493
+              },
+              "tokens": {
+                "promptTokens": 64984,
+                "cachedPromptTokens": 27600,
+                "completionTokens": 5994,
+                "totalTokens": 70978
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.19027,
+                "hostComputeUsd": 0.00008,
+                "totalAmortizedUsd": 0.19035,
+                "meanAmortizedUsdPerTask": 0.00019035,
+                "first200MarginalUsdPerTask": 0.0000822,
+                "last200MarginalUsdPerTask": 0.00017438,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 0.514,
+                "p95": 599.5748,
+                "mean": 208.5125
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.003684,
+                  "amortizedUsdPerTask": 0.00007368,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.009535,
+                  "amortizedUsdPerTask": 0.00009535,
+                  "cumulativeReuseRate": 0.75,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.01644,
+                  "amortizedUsdPerTask": 0.0000822,
+                  "cumulativeReuseRate": 0.7847,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.03503,
+                  "amortizedUsdPerTask": 0.00011677,
+                  "cumulativeReuseRate": 0.7,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.048518,
+                  "amortizedUsdPerTask": 0.0001213,
+                  "cumulativeReuseRate": 0.703,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.068181,
+                  "amortizedUsdPerTask": 0.00013636,
+                  "cumulativeReuseRate": 0.6698,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.098991,
+                  "amortizedUsdPerTask": 0.00016498,
+                  "cumulativeReuseRate": 0.6235,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.1233,
+                  "amortizedUsdPerTask": 0.00017614,
+                  "cumulativeReuseRate": 0.5892,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.155475,
+                  "amortizedUsdPerTask": 0.00019434,
+                  "cumulativeReuseRate": 0.55,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.172752,
+                  "amortizedUsdPerTask": 0.00019195,
+                  "cumulativeReuseRate": 0.5605,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.19035,
+                  "amortizedUsdPerTask": 0.00019035,
+                  "cumulativeReuseRate": 0.5674,
+                  "registeredCapabilities": 250
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 250,
+              "capabilitiesAtStart": 250,
+              "capabilitiesAtEnd": 296,
+              "capabilitiesCrystallized": 54,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.996,
+              "incorrectExecutionCount": 3,
+              "incorrectExecutionRate": 0.003,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 91,
+              "clarificationRate": 0.091,
+              "correctClarificationRateOnAmbiguous": 1,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 758,
+                "autonomousReuseRate": 0.8814,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 96,
+                "verifiedUnseenInputReuseCount": 662,
+                "verifiedUnseenInputReuseRate": 0.7698
+              },
+              "tokens": {
+                "promptTokens": 20020,
+                "cachedPromptTokens": 8400,
+                "completionTokens": 6043,
+                "totalTokens": 26063
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.121795,
+                "hostComputeUsd": 0.0001,
+                "totalAmortizedUsd": 0.121895,
+                "meanAmortizedUsdPerTask": 0.0001219,
+                "first200MarginalUsdPerTask": 0.0000918,
+                "last200MarginalUsdPerTask": 1e-7,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 3129,
+                "verificationOverheadProviderUsd": 0.037663,
+                "verificationOverheadHostMs": 20.641,
+                "verificationOverheadHostUsd": 0.0000031,
+                "verificationOverheadTotalUsd": 0.037666
+              },
+              "latencyMs": {
+                "p50": 0.5727,
+                "p95": 599.6777,
+                "mean": 108.3509
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.003684,
+                  "amortizedUsdPerTask": 0.00007368,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.009536,
+                  "amortizedUsdPerTask": 0.00009536,
+                  "cumulativeReuseRate": 0.75,
+                  "registeredCapabilities": 250
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.01836,
+                  "amortizedUsdPerTask": 0.0000918,
+                  "cumulativeReuseRate": 0.7847,
+                  "registeredCapabilities": 253
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.05294,
+                  "amortizedUsdPerTask": 0.00017647,
+                  "cumulativeReuseRate": 0.7565,
+                  "registeredCapabilities": 281
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.091538,
+                  "amortizedUsdPerTask": 0.00022884,
+                  "cumulativeReuseRate": 0.7758,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.09155,
+                  "amortizedUsdPerTask": 0.0001831,
+                  "cumulativeReuseRate": 0.8279,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.1187,
+                  "amortizedUsdPerTask": 0.00019783,
+                  "cumulativeReuseRate": 0.8088,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.121865,
+                  "amortizedUsdPerTask": 0.00017409,
+                  "cumulativeReuseRate": 0.8217,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.121876,
+                  "amortizedUsdPerTask": 0.00015235,
+                  "cumulativeReuseRate": 0.8455,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.121886,
+                  "amortizedUsdPerTask": 0.00013543,
+                  "cumulativeReuseRate": 0.8658,
+                  "registeredCapabilities": 296
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.121895,
+                  "amortizedUsdPerTask": 0.0001219,
+                  "cumulativeReuseRate": 0.8814,
+                  "registeredCapabilities": 296
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "maturityScaleM": 500,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 1,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 500,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0,
+                "totalAmortizedUsd": 0.403428,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039591,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9558,
+                "p95": 598.9688,
+                "mean": 598.1998
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019798,
+                  "amortizedUsdPerTask": 0.00039596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.03958,
+                  "amortizedUsdPerTask": 0.0003958,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079183,
+                  "amortizedUsdPerTask": 0.00039592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.2396,
+                  "amortizedUsdPerTask": 0.00039933,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279993,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321055,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362153,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403428,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 500,
+              "capabilitiesAtStart": 500,
+              "capabilitiesAtEnd": 500,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.832,
+              "incorrectExecutionCount": 168,
+              "incorrectExecutionRate": 0.168,
+              "staleExecutionCount": 70,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 529034,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 26064,
+                "totalTokens": 555098
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.398545,
+                "hostComputeUsd": 0.000019,
+                "totalAmortizedUsd": 1.398564,
+                "meanAmortizedUsdPerTask": 0.00139856,
+                "first200MarginalUsdPerTask": 0.00138564,
+                "last200MarginalUsdPerTask": 0.00140261,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 725.4313,
+                "p95": 746.4633,
+                "mean": 694.4932
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.069043,
+                  "amortizedUsdPerTask": 0.00138086,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.137654,
+                  "amortizedUsdPerTask": 0.00137654,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.277129,
+                  "amortizedUsdPerTask": 0.00138565,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.418676,
+                  "amortizedUsdPerTask": 0.00139559,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.55905,
+                  "amortizedUsdPerTask": 0.00139763,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.697767,
+                  "amortizedUsdPerTask": 0.00139553,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.836104,
+                  "amortizedUsdPerTask": 0.00139351,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.975763,
+                  "amortizedUsdPerTask": 0.00139395,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 1.118042,
+                  "amortizedUsdPerTask": 0.00139755,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.258519,
+                  "amortizedUsdPerTask": 0.00139835,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.398564,
+                  "amortizedUsdPerTask": 0.00139856,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 500,
+              "capabilitiesAtStart": 500,
+              "capabilitiesAtEnd": 500,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.826,
+              "incorrectExecutionCount": 174,
+              "incorrectExecutionRate": 0.174,
+              "staleExecutionCount": 73,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 473714,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 22988,
+                "totalTokens": 496702
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.24781,
+                "hostComputeUsd": 0.000017,
+                "totalAmortizedUsd": 1.247827,
+                "meanAmortizedUsdPerTask": 0.00124783,
+                "first200MarginalUsdPerTask": 0.00110091,
+                "last200MarginalUsdPerTask": 0.00140261,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 725.4152,
+                "p95": 746.4616,
+                "mean": 617.1588
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.057903,
+                  "amortizedUsdPerTask": 0.00115806,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.110866,
+                  "amortizedUsdPerTask": 0.00110866,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.220183,
+                  "amortizedUsdPerTask": 0.00110092,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.328174,
+                  "amortizedUsdPerTask": 0.00109391,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.465684,
+                  "amortizedUsdPerTask": 0.00116421,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.604401,
+                  "amortizedUsdPerTask": 0.0012088,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.7085,
+                  "amortizedUsdPerTask": 0.00118083,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.826339,
+                  "amortizedUsdPerTask": 0.00118048,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.967306,
+                  "amortizedUsdPerTask": 0.00120913,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.107783,
+                  "amortizedUsdPerTask": 0.00123087,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.247827,
+                  "amortizedUsdPerTask": 0.00124783,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 500
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 500,
+              "capabilitiesAtStart": 500,
+              "capabilitiesAtEnd": 500,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.986,
+              "incorrectExecutionCount": 14,
+              "incorrectExecutionRate": 0.014,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 89,
+              "clarificationRate": 0.089,
+              "correctClarificationRateOnAmbiguous": 0.9889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 626,
+                "autonomousReuseRate": 0.7279,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 80,
+                "verifiedUnseenInputReuseCount": 546,
+                "verifiedUnseenInputReuseRate": 0.6349
+              },
+              "tokens": {
+                "promptTokens": 45928,
+                "cachedPromptTokens": 19440,
+                "completionTokens": 4196,
+                "totalTokens": 50124
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.13402,
+                "hostComputeUsd": 0.000166,
+                "totalAmortizedUsd": 0.134186,
+                "meanAmortizedUsdPerTask": 0.00013419,
+                "first200MarginalUsdPerTask": 0.00006626,
+                "last200MarginalUsdPerTask": 0.00012522,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 1.0057,
+                "p95": 600.1393,
+                "mean": 147.3031
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.003688,
+                  "amortizedUsdPerTask": 0.00007376,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.007385,
+                  "amortizedUsdPerTask": 0.00007385,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.013253,
+                  "amortizedUsdPerTask": 0.00006626,
+                  "cumulativeReuseRate": 0.8264,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.020716,
+                  "amortizedUsdPerTask": 0.00006905,
+                  "cumulativeReuseRate": 0.8304,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.030471,
+                  "amortizedUsdPerTask": 0.00007618,
+                  "cumulativeReuseRate": 0.8273,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.042527,
+                  "amortizedUsdPerTask": 0.00008505,
+                  "cumulativeReuseRate": 0.8163,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.062816,
+                  "amortizedUsdPerTask": 0.00010469,
+                  "cumulativeReuseRate": 0.7869,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.080706,
+                  "amortizedUsdPerTask": 0.00011529,
+                  "cumulativeReuseRate": 0.7587,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.109142,
+                  "amortizedUsdPerTask": 0.00013643,
+                  "cumulativeReuseRate": 0.7136,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.12317,
+                  "amortizedUsdPerTask": 0.00013686,
+                  "cumulativeReuseRate": 0.7184,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.134186,
+                  "amortizedUsdPerTask": 0.00013419,
+                  "cumulativeReuseRate": 0.7279,
+                  "registeredCapabilities": 500
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 500,
+              "capabilitiesAtStart": 500,
+              "capabilitiesAtEnd": 523,
+              "capabilitiesCrystallized": 31,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.998,
+              "incorrectExecutionCount": 2,
+              "incorrectExecutionRate": 0.002,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 90,
+              "clarificationRate": 0.09,
+              "correctClarificationRateOnAmbiguous": 1,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 786,
+                "autonomousReuseRate": 0.914,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 96,
+                "verifiedUnseenInputReuseCount": 690,
+                "verifiedUnseenInputReuseRate": 0.8023
+              },
+              "tokens": {
+                "promptTokens": 14053,
+                "cachedPromptTokens": 5920,
+                "completionTokens": 3863,
+                "totalTokens": 17916
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.079758,
+                "hostComputeUsd": 0.000186,
+                "totalAmortizedUsd": 0.079944,
+                "meanAmortizedUsdPerTask": 0.00007994,
+                "first200MarginalUsdPerTask": 0.00006627,
+                "last200MarginalUsdPerTask": 1.8e-7,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 1932,
+                "verificationOverheadProviderUsd": 0.023279,
+                "verificationOverheadHostMs": 21.367,
+                "verificationOverheadHostUsd": 0.00000329,
+                "verificationOverheadTotalUsd": 0.023282
+              },
+              "latencyMs": {
+                "p50": 1.0542,
+                "p95": 599.971,
+                "mean": 72.9179
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.003689,
+                  "amortizedUsdPerTask": 0.00007378,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.007384,
+                  "amortizedUsdPerTask": 0.00007384,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.013253,
+                  "amortizedUsdPerTask": 0.00006626,
+                  "cumulativeReuseRate": 0.8264,
+                  "registeredCapabilities": 500
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.028131,
+                  "amortizedUsdPerTask": 0.00009377,
+                  "cumulativeReuseRate": 0.8478,
+                  "registeredCapabilities": 515
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.049539,
+                  "amortizedUsdPerTask": 0.00012385,
+                  "cumulativeReuseRate": 0.8606,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.049557,
+                  "amortizedUsdPerTask": 0.00009911,
+                  "cumulativeReuseRate": 0.893,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.076716,
+                  "amortizedUsdPerTask": 0.00012786,
+                  "cumulativeReuseRate": 0.8645,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.079889,
+                  "amortizedUsdPerTask": 0.00011413,
+                  "cumulativeReuseRate": 0.8706,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.079908,
+                  "amortizedUsdPerTask": 0.00009989,
+                  "cumulativeReuseRate": 0.8879,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.079926,
+                  "amortizedUsdPerTask": 0.00008881,
+                  "cumulativeReuseRate": 0.9026,
+                  "registeredCapabilities": 523
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.079944,
+                  "amortizedUsdPerTask": 0.00007994,
+                  "cumulativeReuseRate": 0.914,
+                  "registeredCapabilities": 523
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "maturityScaleM": 1000,
+          "taskCount": 1000,
+          "breakevenAnalysis": {
+            "arm5VsNativeLlmTask": 1,
+            "arm5VsIndexedRetrievalTask": 1,
+            "arm5VsIndexedCachedTask": 1
+          },
+          "arms": [
+            {
+              "armNumber": 1,
+              "armKey": "native_llm",
+              "label": "1. Native LLM Execution",
+              "maturityScaleM": 1000,
+              "capabilitiesAtStart": 0,
+              "capabilitiesAtEnd": 0,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.846,
+              "incorrectExecutionCount": 154,
+              "incorrectExecutionRate": 0.154,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 140803,
+                "cachedPromptTokens": 90000,
+                "completionTokens": 16928,
+                "totalTokens": 157731
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.403427,
+                "hostComputeUsd": 0.000001,
+                "totalAmortizedUsd": 0.403428,
+                "meanAmortizedUsdPerTask": 0.00040343,
+                "first200MarginalUsdPerTask": 0.00039591,
+                "last200MarginalUsdPerTask": 0.00041186,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 598.9565,
+                "p95": 599.0115,
+                "mean": 598.2004
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.019798,
+                  "amortizedUsdPerTask": 0.00039596,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.03958,
+                  "amortizedUsdPerTask": 0.0003958,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.079183,
+                  "amortizedUsdPerTask": 0.00039592,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.118873,
+                  "amortizedUsdPerTask": 0.00039624,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.159148,
+                  "amortizedUsdPerTask": 0.00039787,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.199873,
+                  "amortizedUsdPerTask": 0.00039975,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.2396,
+                  "amortizedUsdPerTask": 0.00039933,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.279993,
+                  "amortizedUsdPerTask": 0.00039999,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.321055,
+                  "amortizedUsdPerTask": 0.00040132,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.362153,
+                  "amortizedUsdPerTask": 0.00040239,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.403428,
+                  "amortizedUsdPerTask": 0.00040343,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                }
+              ]
+            },
+            {
+              "armNumber": 2,
+              "armKey": "indexed_retrieval",
+              "label": "2. LLM + Conventional Indexed Capability Retrieval (BM25 Top-8)",
+              "maturityScaleM": 1000,
+              "capabilitiesAtStart": 1000,
+              "capabilitiesAtEnd": 1000,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.834,
+              "incorrectExecutionCount": 166,
+              "incorrectExecutionRate": 0.166,
+              "staleExecutionCount": 80,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 47,
+              "clarificationRate": 0.047,
+              "correctClarificationRateOnAmbiguous": 0.5222,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 520741,
+                "cachedPromptTokens": 140000,
+                "completionTokens": 27645,
+                "totalTokens": 548386
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.401528,
+                "hostComputeUsd": 0.000037,
+                "totalAmortizedUsd": 1.401564,
+                "meanAmortizedUsdPerTask": 0.00140156,
+                "first200MarginalUsdPerTask": 0.0013746,
+                "last200MarginalUsdPerTask": 0.00142361,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 735.9275,
+                "p95": 746.5873,
+                "mean": 711.2515
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.068307,
+                  "amortizedUsdPerTask": 0.00136614,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.136884,
+                  "amortizedUsdPerTask": 0.00136884,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.274919,
+                  "amortizedUsdPerTask": 0.0013746,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.415483,
+                  "amortizedUsdPerTask": 0.00138494,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.557545,
+                  "amortizedUsdPerTask": 0.00139386,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.699149,
+                  "amortizedUsdPerTask": 0.0013983,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.834937,
+                  "amortizedUsdPerTask": 0.00139156,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.973311,
+                  "amortizedUsdPerTask": 0.00139044,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 1.116842,
+                  "amortizedUsdPerTask": 0.00139605,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.258626,
+                  "amortizedUsdPerTask": 0.00139847,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.401564,
+                  "amortizedUsdPerTask": 0.00140156,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                }
+              ]
+            },
+            {
+              "armNumber": 3,
+              "armKey": "indexed_retrieval_cached",
+              "label": "3. LLM + Indexed Retrieval + Conventional Result Caching",
+              "maturityScaleM": 1000,
+              "capabilitiesAtStart": 1000,
+              "capabilitiesAtEnd": 1000,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.831,
+              "incorrectExecutionCount": 169,
+              "incorrectExecutionRate": 0.169,
+              "staleExecutionCount": 80,
+              "unauthorizedExecutionCount": 10,
+              "clarificationCount": 44,
+              "clarificationRate": 0.044,
+              "correctClarificationRateOnAmbiguous": 0.4889,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 0,
+                "autonomousReuseRate": 0,
+                "exactInputCacheHits": 104,
+                "exactInputCacheRate": 0.1209,
+                "islxExactInputReuseCount": 0,
+                "verifiedUnseenInputReuseCount": 0,
+                "verifiedUnseenInputReuseRate": 0
+              },
+              "tokens": {
+                "promptTokens": 465983,
+                "cachedPromptTokens": 125020,
+                "completionTokens": 24534,
+                "totalTokens": 490517
+              },
+              "costsUsd": {
+                "providerCostUsd": 1.251673,
+                "hostComputeUsd": 0.000032,
+                "totalAmortizedUsd": 1.251705,
+                "meanAmortizedUsdPerTask": 0.00125171,
+                "first200MarginalUsdPerTask": 0.00109074,
+                "last200MarginalUsdPerTask": 0.00142361,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 725.7086,
+                "p95": 746.5982,
+                "mean": 633.5318
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.057166,
+                  "amortizedUsdPerTask": 0.00114332,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.110096,
+                  "amortizedUsdPerTask": 0.00110096,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.218148,
+                  "amortizedUsdPerTask": 0.00109074,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.325306,
+                  "amortizedUsdPerTask": 0.00108435,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.464502,
+                  "amortizedUsdPerTask": 0.00116126,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.606106,
+                  "amortizedUsdPerTask": 0.00121221,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.708456,
+                  "amortizedUsdPerTask": 0.00118076,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.824763,
+                  "amortizedUsdPerTask": 0.00117823,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.966982,
+                  "amortizedUsdPerTask": 0.00120873,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 1.108766,
+                  "amortizedUsdPerTask": 0.00123196,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 1.251705,
+                  "amortizedUsdPerTask": 0.00125171,
+                  "cumulativeReuseRate": 0,
+                  "registeredCapabilities": 1000
+                }
+              ]
+            },
+            {
+              "armNumber": 4,
+              "armKey": "islx_verified_static",
+              "label": "4. ISLX Verified Capability Resolution & Execution (Static Registry)",
+              "maturityScaleM": 1000,
+              "capabilitiesAtStart": 1000,
+              "capabilitiesAtEnd": 1000,
+              "capabilitiesCrystallized": 0,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.994,
+              "incorrectExecutionCount": 6,
+              "incorrectExecutionRate": 0.006,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 90,
+              "clarificationRate": 0.09,
+              "correctClarificationRateOnAmbiguous": 1,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 740,
+                "autonomousReuseRate": 0.8605,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 80,
+                "verifiedUnseenInputReuseCount": 660,
+                "verifiedUnseenInputReuseRate": 0.7674
+              },
+              "tokens": {
+                "promptTokens": 22990,
+                "cachedPromptTokens": 9600,
+                "completionTokens": 2031,
+                "totalTokens": 25021
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.06634,
+                "hostComputeUsd": 0.00039,
+                "totalAmortizedUsd": 0.06673,
+                "meanAmortizedUsdPerTask": 0.00006673,
+                "first200MarginalUsdPerTask": 0.00005309,
+                "last200MarginalUsdPerTask": 0.0000431,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 0,
+                "verificationOverheadProviderUsd": 0,
+                "verificationOverheadHostMs": 0,
+                "verificationOverheadHostUsd": 0,
+                "verificationOverheadTotalUsd": 0
+              },
+              "latencyMs": {
+                "p50": 2.49,
+                "p95": 601.5393,
+                "mean": 74.3494
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.003698,
+                  "amortizedUsdPerTask": 0.00007396,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.007404,
+                  "amortizedUsdPerTask": 0.00007404,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.010617,
+                  "amortizedUsdPerTask": 0.00005309,
+                  "cumulativeReuseRate": 0.8611,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.010661,
+                  "amortizedUsdPerTask": 0.00003554,
+                  "cumulativeReuseRate": 0.913,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.010697,
+                  "amortizedUsdPerTask": 0.00002674,
+                  "cumulativeReuseRate": 0.9394,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.010735,
+                  "amortizedUsdPerTask": 0.00002147,
+                  "cumulativeReuseRate": 0.9535,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.025903,
+                  "amortizedUsdPerTask": 0.00004317,
+                  "cumulativeReuseRate": 0.9044,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.040446,
+                  "amortizedUsdPerTask": 0.00005778,
+                  "cumulativeReuseRate": 0.8706,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.058111,
+                  "amortizedUsdPerTask": 0.00007264,
+                  "cumulativeReuseRate": 0.8409,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.066689,
+                  "amortizedUsdPerTask": 0.0000741,
+                  "cumulativeReuseRate": 0.8421,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.06673,
+                  "amortizedUsdPerTask": 0.00006673,
+                  "cumulativeReuseRate": 0.8605,
+                  "registeredCapabilities": 1000
+                }
+              ]
+            },
+            {
+              "armNumber": 5,
+              "armKey": "islx_accumulating",
+              "label": "5. ISLX with Capability Accumulation, Composition & Verified Reuse",
+              "maturityScaleM": 1000,
+              "capabilitiesAtStart": 1000,
+              "capabilitiesAtEnd": 1000,
+              "capabilitiesCrystallized": 8,
+              "tasksEvaluated": 1000,
+              "accuracy": 0.998,
+              "incorrectExecutionCount": 2,
+              "incorrectExecutionRate": 0.002,
+              "staleExecutionCount": 0,
+              "unauthorizedExecutionCount": 0,
+              "clarificationCount": 90,
+              "clarificationRate": 0.09,
+              "correctClarificationRateOnAmbiguous": 1,
+              "reuseBreakdown": {
+                "autonomousReuseCount": 812,
+                "autonomousReuseRate": 0.9442,
+                "exactInputCacheHits": 0,
+                "exactInputCacheRate": 0,
+                "islxExactInputReuseCount": 96,
+                "verifiedUnseenInputReuseCount": 716,
+                "verifiedUnseenInputReuseRate": 0.8326
+              },
+              "tokens": {
+                "promptTokens": 8931,
+                "cachedPromptTokens": 3840,
+                "completionTokens": 1810,
+                "totalTokens": 10741
+              },
+              "costsUsd": {
+                "providerCostUsd": 0.040838,
+                "hostComputeUsd": 0.000405,
+                "totalAmortizedUsd": 0.041243,
+                "meanAmortizedUsdPerTask": 0.00004124,
+                "first200MarginalUsdPerTask": 0.0000531,
+                "last200MarginalUsdPerTask": 4.1e-7,
+                "liveBilledUsd": 0
+              },
+              "verificationOverhead": {
+                "verificationOverheadTokens": 735,
+                "verificationOverheadProviderUsd": 0.008906,
+                "verificationOverheadHostMs": 18.199,
+                "verificationOverheadHostUsd": 0.00000267,
+                "verificationOverheadTotalUsd": 0.008908
+              },
+              "latencyMs": {
+                "p50": 2.5912,
+                "p95": 5.684,
+                "mean": 41.8692
+              },
+              "cumulativeTrajectory": [
+                {
+                  "taskIndex": 50,
+                  "cumulativeTotalUsd": 0.0037,
+                  "amortizedUsdPerTask": 0.000074,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 100,
+                  "cumulativeTotalUsd": 0.007407,
+                  "amortizedUsdPerTask": 0.00007407,
+                  "cumulativeReuseRate": 0.8056,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 200,
+                  "cumulativeTotalUsd": 0.010619,
+                  "amortizedUsdPerTask": 0.0000531,
+                  "cumulativeReuseRate": 0.8611,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 300,
+                  "cumulativeTotalUsd": 0.010661,
+                  "amortizedUsdPerTask": 0.00003554,
+                  "cumulativeReuseRate": 0.913,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 400,
+                  "cumulativeTotalUsd": 0.0107,
+                  "amortizedUsdPerTask": 0.00002675,
+                  "cumulativeReuseRate": 0.9394,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 500,
+                  "cumulativeTotalUsd": 0.010744,
+                  "amortizedUsdPerTask": 0.00002149,
+                  "cumulativeReuseRate": 0.9535,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 600,
+                  "cumulativeTotalUsd": 0.037928,
+                  "amortizedUsdPerTask": 0.00006321,
+                  "cumulativeReuseRate": 0.9163,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 700,
+                  "cumulativeTotalUsd": 0.041122,
+                  "amortizedUsdPerTask": 0.00005875,
+                  "cumulativeReuseRate": 0.9161,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 800,
+                  "cumulativeTotalUsd": 0.041161,
+                  "amortizedUsdPerTask": 0.00005145,
+                  "cumulativeReuseRate": 0.9273,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 900,
+                  "cumulativeTotalUsd": 0.0412,
+                  "amortizedUsdPerTask": 0.00004578,
+                  "cumulativeReuseRate": 0.9368,
+                  "registeredCapabilities": 1000
+                },
+                {
+                  "taskIndex": 1000,
+                  "cumulativeTotalUsd": 0.041243,
+                  "amortizedUsdPerTask": 0.00004124,
+                  "cumulativeReuseRate": 0.9442,
+                  "registeredCapabilities": 1000
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "liveProviderMeasurements": {
+      "populated": false,
+      "status": "UNAVAILABLE_NO_LIVE_CREDENTIALS_OR_SPEND_AUTHORIZATION",
+      "liveProviderVerified": false,
+      "actualBilledUsd": 0,
+      "resultsByScale": []
+    }
+  }
+}

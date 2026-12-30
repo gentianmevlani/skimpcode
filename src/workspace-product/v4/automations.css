@@ -1,0 +1,34 @@
+/* Schedules and Phone sit beside Night Shift and share its cards (night-shift.css). */
+.v4 .auto-list { display: flex; flex-direction: column; }
+.v4 .auto-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line2); font-size: 13px; }
+.v4 .auto-item .switch { flex: none; }
+.v4 .auto-what { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.v4 .auto-what b { font-weight: 550; }
+.v4 .auto-hook { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.v4 .auto-hook code { font-size: 12px; }
+.v4 .auto .v4-select { align-self: flex-start; }
+.v4 .auto-short { width: 170px; }
+.v4 .auto-words { flex: 1 1 220px; }
+.v4 .night-step.auto-add { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.v4 .auto-phone { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 20px; font-size: 13px; }
+/* A camera needs dark on white with a white edge, whatever the theme. */
+.v4 .auto-phone img { flex: none; padding: 10px; border-radius: var(--radius-sm); background: #fff; image-rendering: pixelated; }
+.v4 .auto-phone > div { flex: 1 1 280px; display: flex; flex-direction: column; gap: 10px; }
+.v4 .auto-phone :is(h2, p) { margin: 0; }
+.v4 .auto-phone h2 { font-size: 15px; font-weight: 550; }
+
+/* A recorded routine, opened (routine.tsx). */
+.v4 .routine {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 14px;
+  form { width: 100%; }
+  form .v4-input { flex: 1; min-width: 0; }
+  ol { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid color-mix(in oklab, var(--t-text) 9%, transparent); counter-increment: step; }
+  li::before { content: counter(step); color: var(--t-muted); font-variant-numeric: tabular-nums; }
+  li > span { overflow-wrap: anywhere; }
+  li small { color: var(--t-muted); }
+  li[aria-current] > span { color: var(--amber); }
+}
+.v4 .routine-value { display: grid; grid-template-columns: minmax(90px, .4fr) 1fr; align-items: center; gap: 10px; }

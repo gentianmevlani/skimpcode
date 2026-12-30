@@ -1,0 +1,15 @@
+.rt-shelf { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.rt-offer, .rt-report, .rt-ask { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--z-line, var(--line)); background: var(--z-fill, var(--fill-1)); }
+.rt-offer p, .rt-report p { margin: 0 0 6px; }
+.rt-steps, .rt-note { font-size: 12px; opacity: 0.75; margin: 0; }
+.rt-row, .rt-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.rt-name, .rt-ask input { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--z-line, var(--line-strong)); background: transparent; color: inherit; font: inherit; width: 100%; margin-bottom: 6px; }
+.rt-ask label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; flex: 1 1 180px; }
+.rt-ask input { margin: 0; }
+.rt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-list li { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--z-line, var(--line-strong)); }
+.rt-run { border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 5px 4px 5px 12px; cursor: pointer; }
+.rt-run:disabled { opacity: 0.5; cursor: default; }
+.rt-x { border: 0; background: transparent; color: inherit; opacity: 0.55; padding: 4px 10px 4px 4px; cursor: pointer; }
+.rt-report ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+.rt-report--stopped { border-color: color-mix(in srgb, #d33 40%, transparent); }

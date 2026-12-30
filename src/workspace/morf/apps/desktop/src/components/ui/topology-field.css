@@ -1,0 +1,30 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/* Topology Field (topology-field.tsx): a glow and a canvas filling their positioned parent, never taking the pointer. */
+.morf-home .topology-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A soft light behind the sphere, placed by the component to follow it. */
+.morf-home .topology-field__glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--r-pill);
+  background: var(--white);
+  opacity: 0.15;
+  filter: blur(120px);
+  transform: translate(-50%, -50%);
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 1s;
+}
+
+.morf-home .topology-field__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}

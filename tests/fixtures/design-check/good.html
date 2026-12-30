@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harbour desk</title>
+<style>
+  /* Sound, with the patterns a careless rule would call broken. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui; color: oklch(0.25 0.02 250); background: oklch(0.98 0.005 90); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  button, .go { min-height: 48px; padding: 0 20px; font: inherit; border: 0; border-radius: 8px; background: #123a5a; color: #fff; }
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #b04a00; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .short { width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ticker { overflow: hidden; white-space: nowrap; }
+  .ticker p { display: inline-block; animation: run 20s linear infinite; }
+  @keyframes run { to { transform: translateX(-50%); } }
+  .slides { display: flex; gap: 12px; overflow: hidden; }
+  .slides p { flex: 0 0 70%; padding: 12px; background: #fff; }
+  .reveal { opacity: 0; transition: opacity .4s; }
+  .reveal.in { opacity: 1; }
+  .tile span { opacity: 0; } .tile:hover span { opacity: 1; }
+  .off { background: #ddd; color: #aaa; }
+  dialog { border: 1px solid #888; padding: 24px; }
+  @media (prefers-reduced-motion: reduce) { .ticker p { animation: none; } .reveal { opacity: 1; transition: none; } }
+</style>
+</head>
+<body>
+<header><nav><a class="go" href="#berths" style="display: inline-flex; align-items: center">Berths</a></nav></header>
+<main>
+  <h1>Harbour desk</h1>
+  <p>Read the <a href="#berths">tide notes</a> before you call the pilot station for the night shift.</p>
+  <button type="button" aria-haspopup="dialog" id="open">Book a berth</button>
+  <button type="button" class="off" disabled>Closed today</button>
+  <span class="sr">Four berths are free, this sentence is only for screen readers and is cut to one pixel</span>
+  <p class="short">Long vessel name that ends in an ellipsis on purpose</p>
+  <div class="ticker"><p>Wind north-west 12 knots, gusting 20 after midnight. Wind north-west 12 knots, gusting 20 after midnight. Swell 1.2 metres.</p></div>
+  <div class="slides"><p>Pier one takes ferries</p><p>Pier two takes trawlers</p><p>Pier three takes yachts</p></div>
+  <div class="tile"><span>Shown when you point at it</span></div>
+  <div style="height: 900px"></div>
+  <section id="berths" class="reveal"><h2>Berths tonight</h2><p>Quay A is free from nine.</p></section>
+  <dialog id="book" aria-label="Book a berth"><p>Which quay?</p><button type="button" onclick="this.closest('dialog').close()">Close</button></dialog>
+</main>
+<script>
+  document.querySelector('#open').onclick = () => document.querySelector('#book').showModal();
+  const see = new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && e.target.classList.add('in')));
+  document.querySelectorAll('.reveal').forEach((el) => see.observe(el));
+</script>
+</body>
+</html>

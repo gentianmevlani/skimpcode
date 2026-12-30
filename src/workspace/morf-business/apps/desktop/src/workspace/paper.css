@@ -1,0 +1,87 @@
+/*
+ * Paper (owner, 2026-11-16): what Morf prints is white with ink on it in every look, day or night, so what the owner
+ * edits on the board is what the customer and the staff get. A fixed palette, not a themeable surface
+ * (scripts/tokenize-css.py SKIP): the sheets on the board, the printed Preview, and the style picker's little pages.
+ */
+/* The invoice on the board (invoice-maker.tsx): a Letter sheet, white in every look. */
+.wsinv {
+  color-scheme: light;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.08), 0 30px 70px -30px rgba(var(--shade-rgb, 0, 0, 0), 0.5);
+}
+
+/* The schedule's Preview (schedule-maker.tsx): the printed page, white in every look. */
+.wssch__page {
+  display: block;
+  width: 100%;
+  aspect-ratio: 11 / 8.5;
+  border: 0;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 60px -30px rgba(0, 0, 0, 0.5);
+}
+
+/* The style picker's little pages (maker-kit.tsx): each style drawn small, on paper. */
+.wsst__pick[aria-checked='true'] .wsst__paper { box-shadow: 0 0 0 2px var(--accent), 0 6px 14px -8px rgba(0, 0, 0, 0.5); }
+.wsst__paper {
+  --ink: #1d1d1f;
+  --tone: var(--wsst-accent, #1d1d1f);
+  --grey: #d2d2d7;
+  --tint: color-mix(in srgb, var(--tone) 12%, #ffffff);
+  position: relative;
+  display: block;
+  width: 56px;
+  aspect-ratio: 8.5 / 11;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 14px -10px rgba(0, 0, 0, 0.5);
+}
+.wsst__paper i { position: absolute; display: block; }
+
+/* Invoice pages: a header, the band, two lines, the total. */
+.wsst__paper[data-kind='invoice'] i:nth-child(1) { top: 9%; left: 10%; width: 32%; height: 5%; border-radius: 1px; background: var(--ink); }
+.wsst__paper[data-kind='invoice'] i:nth-child(2) { top: 9%; right: 10%; width: 22%; height: 8%; border-radius: 1px; background: var(--tone); }
+.wsst__paper[data-kind='invoice'] i:nth-child(3) { top: 28%; right: 10%; width: 34%; height: 14%; border-radius: 2px; background: var(--tint); }
+.wsst__paper[data-kind='invoice'] i:nth-child(4) { top: 52%; left: 10%; right: 10%; height: 14%; background: repeating-linear-gradient(180deg, var(--grey) 0 1px, transparent 1px 25%); }
+.wsst__paper[data-kind='invoice'] i:nth-child(5) { top: 74%; right: 10%; width: 34%; height: 4%; border-radius: 1px; background: var(--ink); }
+
+.wsst__paper[data-kind='invoice'][data-style='modern']::before { content: ''; position: absolute; inset: 0 0 auto; height: 4%; background: var(--tone); }
+.wsst__paper[data-kind='invoice'][data-style='classic'] i:nth-child(1) { left: 25%; width: 50%; }
+.wsst__paper[data-kind='invoice'][data-style='classic'] i:nth-child(2) { top: 19%; left: 10%; right: 10%; width: auto; height: 3%; border-block: 1px solid var(--ink); border-radius: 0; background: none; }
+.wsst__paper[data-kind='invoice'][data-style='classic'] i:nth-child(3) { border: 1px solid var(--ink); border-radius: 0; background: none; }
+.wsst__paper[data-kind='invoice'][data-style='bold'] i:nth-child(1) { top: 0; left: 0; width: 100%; height: 22%; border-radius: 0; background: var(--tone); }
+.wsst__paper[data-kind='invoice'][data-style='bold'] i:nth-child(2) { top: 8%; background: #ffffff; }
+.wsst__paper[data-kind='invoice'][data-style='bold'] i:nth-child(3) { background: var(--tone); }
+.wsst__paper[data-kind='invoice'][data-style='bold'] i:nth-child(5) { height: 7%; background: var(--tone); }
+.wsst__paper[data-kind='invoice'][data-style='minimal'] i:nth-child(1) { height: 3%; background: #86868b; }
+.wsst__paper[data-kind='invoice'][data-style='minimal'] i:nth-child(2) { width: 18%; height: 4%; background: #86868b; }
+.wsst__paper[data-kind='invoice'][data-style='minimal'] i:nth-child(3) { height: 6%; background: #b0b0b5; }
+.wsst__paper[data-kind='invoice'][data-style='minimal'] i:nth-child(5) { height: 2%; background: #86868b; }
+.wsst__paper[data-kind='invoice'][data-style='ledger'] i:nth-child(2) { background: var(--ink); }
+.wsst__paper[data-kind='invoice'][data-style='ledger'] i:nth-child(3) { top: 26%; left: 10%; right: 10%; width: auto; height: 12%; border: 1px solid var(--ink); border-radius: 0; background: linear-gradient(90deg, transparent 0 33%, var(--ink) 33% calc(33% + 1px), transparent 0 66%, var(--ink) 66% calc(66% + 1px), var(--tint) 0); }
+.wsst__paper[data-kind='invoice'][data-style='ledger'] i:nth-child(4) { top: 46%; height: 24%; border: 1px solid var(--ink); background: linear-gradient(180deg, var(--ink) 0 18%, transparent 18%), repeating-linear-gradient(180deg, transparent 0 20%, #ececf0 20% 40%); }
+
+/* Schedule pages: landscape but the roster. */
+.wsst__paper[data-kind='schedule'] { width: 72px; aspect-ratio: 11 / 8.5; }
+.wsst__paper[data-kind='schedule'][data-style='roster'] { width: 48px; aspect-ratio: 8.5 / 11; }
+.wsst__paper[data-kind='schedule'] i:nth-child(1) { top: 9%; left: 8%; width: 40%; height: 7%; border-radius: 1px; background: var(--ink); }
+.wsst__paper[data-kind='schedule']::before { content: ''; position: absolute; inset: 0 0 auto; height: 4%; background: var(--tone); }
+.wsst__paper[data-kind='schedule'][data-style='grid'] i:nth-child(2) {
+  top: 24%; left: 8%; right: 8%; bottom: 10%;
+  border: 1px solid var(--grey);
+  background: linear-gradient(180deg, var(--tint) 0 16%, transparent 16%), repeating-linear-gradient(90deg, var(--grey) 0 1px, transparent 1px 12.5%), repeating-linear-gradient(180deg, var(--grey) 0 1px, transparent 1px 16.6%);
+}
+.wsst__paper[data-kind='schedule'][data-style='timeline'] i:nth-child(2) { top: 26%; left: 8%; right: 8%; bottom: 10%; background: repeating-linear-gradient(180deg, transparent 0 calc(14.28% - 1px), var(--grey) calc(14.28% - 1px) 14.28%); }
+.wsst__paper[data-kind='schedule'][data-style='timeline'] i:nth-child(3) { top: 30%; left: 30%; width: 34%; height: 6%; border-radius: 2px; background: var(--tone); }
+.wsst__paper[data-kind='schedule'][data-style='timeline'] i:nth-child(4) { top: 44%; left: 46%; width: 38%; height: 6%; border-radius: 2px; background: var(--tone); }
+.wsst__paper[data-kind='schedule'][data-style='timeline'] i:nth-child(5) { top: 58%; left: 22%; width: 30%; height: 6%; border-radius: 2px; background: var(--tone); }
+.wsst__paper[data-kind='schedule'][data-style='roster'] i:nth-child(2) { top: 22%; left: 8%; width: 40%; bottom: 10%; background: repeating-linear-gradient(180deg, var(--tint) 0 7%, transparent 7% 11%, var(--grey) 11% 12%, transparent 12% 25%); border: 1px solid var(--grey); border-radius: 2px; }
+.wsst__paper[data-kind='schedule'][data-style='roster'] i:nth-child(3) { top: 22%; right: 8%; width: 40%; bottom: 10%; background: repeating-linear-gradient(180deg, var(--tint) 0 7%, transparent 7% 11%, var(--grey) 11% 12%, transparent 12% 25%); border: 1px solid var(--grey); border-radius: 2px; }
+.wsst__paper[data-kind='schedule'][data-style='poster'] i:nth-child(1) { height: 11%; width: 56%; }
+.wsst__paper[data-kind='schedule'][data-style='poster'] i:nth-child(2) {
+  top: 28%; left: 6%; right: 6%; bottom: 8%;
+  background: linear-gradient(180deg, var(--ink) 0 16%, transparent 16%), repeating-linear-gradient(90deg, transparent 0 1px, var(--tint) 1px calc(14.28% - 1px), #ffffff calc(14.28% - 1px) 14.28%);
+}

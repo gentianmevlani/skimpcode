@@ -1,0 +1,45 @@
+.extras { max-width: 1200px; display: grid; gap: 20px; padding-bottom: 20px; }
+.extras__header, .extras__itemtitle, .extras__actions, .extras__source { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.extras__header { align-items: flex-start; flex-wrap: wrap; }
+.extras__header h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.025em; }
+.extras p { margin: 8px 0; line-height: 1.5; }
+.extras__eyebrow, .extras__quiet, .extras__saved { color: var(--fg-2); font-size: 12px; }
+.extras__eyebrow { margin-top: 0 !important; }
+.extras__groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.extras__group, .extras__panel { padding: 16px; border: 1px solid var(--line-soft); border-radius: calc(14px * var(--radius-scale, 1)); background: rgba(var(--hi-rgb), .025); min-width: 0; }
+.extras h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
+.extras h2 > span { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.extras h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.extras__item { padding: 16px 0; border-top: 1px solid var(--line-soft); font-size: 13px; }
+.extras__itemtitle { align-items: flex-start; }
+.extras__itemtitle > strong { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.extras__item p, .extras__item h3, .extras li { overflow-wrap: anywhere; }
+.extras__evidence { color: var(--fg-2); }
+.extras details > summary { cursor: pointer; font-size: 13px; font-weight: 500; padding: 6px 0; }
+.extras details[open] > summary { margin-bottom: 10px; }
+.extras details > summary:focus-visible, .extras button:focus-visible, .extras input:focus-visible, .extras select:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 3px; }
+.extras label { display: grid; gap: 6px; margin: 10px 0; font-size: 12px; color: var(--fg-2); }
+.extras input:not([type=checkbox]), .extras select { min-width: 0; width: 100%; box-sizing: border-box; color: var(--fg); background: var(--plate-solid); border: 1px solid var(--line-soft); border-radius: 8px; padding: 9px 10px; font: inherit; }
+.extras .extras__check { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.extras__actions { flex-wrap: wrap; justify-content: flex-start; margin: 10px 0; }
+.extras .morf__btn { height: auto; min-height: 32px; padding: 8px 14px; white-space: normal; }
+.extras button:disabled { opacity: .5; cursor: default; }
+.extras__preview { border-left: 2px solid var(--accent); padding-left: 16px; margin-top: 18px; font-size: 13px; }
+.extras__panel ol { padding-left: 20px; font-size: 13px; line-height: 1.8; }
+.extras__panel li { padding: 6px 0; }
+.extras pre { overflow: auto; font-size: 12px; line-height: 1.5; }
+.extras__empty { color: var(--fg-2); padding: 20px; border: 1px dashed var(--line-soft); border-radius: 12px; }
+.extras__add { max-width: 480px; }
+.business-import__mapping { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
+.extras__proposal { border: 1px solid var(--accent); border-radius: 14px; padding: 18px; margin-bottom: 20px; max-width: 1160px; }
+.extras__proposal h2 { margin-top: 0; font-size: 17px; }
+.extras__proposal p { font-size: 13px; color: var(--fg-2); }
+.extras__proposal button { margin-right: 8px; }
+.morf__toolitem { padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--fg-2); text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.morf__toolitem.is-active, .morf__toolitem:hover { background: rgba(var(--hi-rgb), .1); color: var(--fg); }
+.morf__toolitem:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }
+.morf__tools { display: grid; gap: 3px; }
+.morf__tools > p { font-size: 11px; color: var(--fg-3); margin: 0 12px 4px; }
+.morf__extra-notice { margin: 0 26px 10px; font-size: 13px; color: var(--fg-2); }
+@media (max-width: 960px) { .extras__groups { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .morf__tools > p { display: none; } .morf__toolitem { white-space: nowrap; } .morf__extra-notice { margin-left: 14px; margin-right: 14px; } }

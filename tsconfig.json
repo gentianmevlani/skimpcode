@@ -1,0 +1,55 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@skimpcode/my-business": [
+        "./src/workspace/morf-business/mount.d.ts"
+      ],
+      "@skimpcode/my-business-bridges": [
+        "./src/workspace/morf-business/bridges.d.ts"
+      ],
+      "@skimpcode/my-business-host": [
+        "./src/workspace/morf-business/host.d.ts"
+      ],
+      "@wholestack/vibecheck": [
+        "./vendor/@wholestack/vibecheck/types/index.d.ts",
+        "./src/optional-engines/vibecheck.d.ts"
+      ],
+      "@wholestack/volition-core": [
+        "./vendor/@wholestack/volition-core/types/index.d.ts",
+        "./src/optional-engines/volition-core.d.ts"
+      ]
+    },
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "strictNullChecks": true
+  },
+  "files": [
+    "electron/vibecheck-worker.ts",
+    "islx-commercial/surfaces/desktop-main.ts",
+    "islx-commercial/surfaces/desktop-preload.ts",
+    "islx-commercial/ui/main.tsx",
+    "src/env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".claude"
+  ]
+}

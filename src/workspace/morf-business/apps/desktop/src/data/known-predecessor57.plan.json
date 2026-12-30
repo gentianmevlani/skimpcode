@@ -1,0 +1,1371 @@
+{
+  "schemaSql": "CREATE EXTENSION IF NOT EXISTS \"pgcrypto\";\n\nCREATE TABLE IF NOT EXISTS \"public\".\"clients\" (\n  \"id\" uuid PRIMARY KEY,\n  \"name\" text NOT NULL,\n  \"contact_name\" text,\n  \"email_address\" text,\n  \"phone_number\" text,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"bids\" (\n  \"id\" uuid PRIMARY KEY,\n  \"title\" text NOT NULL,\n  \"bid_amount\" numeric,\n  \"estimated_cost\" numeric,\n  \"due_date\" date,\n  \"scope_summary\" text,\n  \"client_id\" uuid,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'drafting',\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"bids_status_values\" CHECK (\"status\" IN ('drafting', 'submitted', 'won', 'lost'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"budget_lines\" (\n  \"id\" uuid PRIMARY KEY,\n  \"cost_code\" text NOT NULL,\n  \"description\" text,\n  \"budget_amount\" numeric,\n  \"committed_cost\" numeric,\n  \"actual_cost\" numeric,\n  \"project_id\" uuid,\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD'\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"payroll_entries\" (\n  \"id\" uuid PRIMARY KEY,\n  \"worker_name\" text NOT NULL,\n  \"period_end_date\" date,\n  \"hours\" numeric,\n  \"hourly_rate\" numeric,\n  \"gross_pay\" numeric,\n  \"status\" text DEFAULT 'pending',\n  \"project_id\" uuid,\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"payroll_entries_status_values\" CHECK (\"status\" IN ('pending', 'approved', 'paid'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"materials\" (\n  \"id\" uuid PRIMARY KEY,\n  \"name\" text NOT NULL,\n  \"sku\" text,\n  \"unit\" text,\n  \"quantity_on_hand\" numeric,\n  \"unit_cost\" numeric,\n  \"reorder_point\" numeric,\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD'\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"price_items\" (\n  \"id\" uuid PRIMARY KEY,\n  \"name\" text NOT NULL,\n  \"category\" text,\n  \"unit\" text,\n  \"unit_price\" numeric,\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD'\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"subcontractors\" (\n  \"id\" uuid PRIMARY KEY,\n  \"company_name\" text NOT NULL,\n  \"trade\" text,\n  \"email_address\" text,\n  \"phone_number\" text,\n  \"insurance_expiry_date\" date,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"subcontracts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"scope\" text NOT NULL,\n  \"amount\" numeric,\n  \"project_id\" uuid,\n  \"subcontractor_id\" uuid,\n  \"status\" text DEFAULT 'draft',\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"subcontracts_status_values\" CHECK (\"status\" IN ('draft', 'issued', 'executed'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"change_orders\" (\n  \"id\" uuid PRIMARY KEY,\n  \"title\" text NOT NULL,\n  \"reason\" text,\n  \"amount\" numeric,\n  \"schedule_days\" int4,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'draft',\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"change_orders_status_values\" CHECK (\"status\" IN ('draft', 'submitted', 'approved', 'rejected'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"extra_customer_acceptances\" (\n  \"id\" uuid PRIMARY KEY,\n  \"change_order_id\" uuid NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"accepted_amount\" numeric NOT NULL,\n  \"accepted\" boolean DEFAULT true,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"extra_job_terms\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"commercial\" boolean DEFAULT false,\n  \"purchase_order\" text,\n  \"evidence_reference\" text,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"living_tool_versions\" (\n  \"id\" uuid PRIMARY KEY,\n  \"source_hash\" text NOT NULL,\n  \"contract_source\" text NOT NULL,\n  \"summary\" text NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"living_tools\" (\n  \"id\" uuid PRIMARY KEY,\n  \"slug\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"active_version_id\" uuid NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"living_tool_events\" (\n  \"id\" uuid PRIMARY KEY,\n  \"tool_slug\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"subject_id\" text,\n  \"summary\" text NOT NULL,\n  \"source_hash\" text NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"extra_invoice_drafts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"change_order_id\" uuid NOT NULL,\n  \"title\" text NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"currency\" text NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"rule_version_id\" uuid NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"extra_draft_allocations\" (\n  \"id\" uuid PRIMARY KEY,\n  \"change_order_id\" uuid NOT NULL,\n  \"draft_id\" uuid NOT NULL,\n  \"acceptance_id\" uuid NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"extra_draft_requests\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"change_order_id\" uuid NOT NULL,\n  \"draft_id\" uuid NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_import_batches\" (\n  \"id\" uuid PRIMARY KEY,\n  \"import_key\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"file_name\" text NOT NULL,\n  \"file_hash\" text NOT NULL,\n  \"unbilled_review_reference\" text NOT NULL,\n  \"column_mapping\" text NOT NULL DEFAULT '{}',\n  \"record_count\" int4 NOT NULL,\n  \"amount_total\" numeric NOT NULL,\n  \"imported_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_source_records\" (\n  \"id\" uuid PRIMARY KEY,\n  \"identity_key\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"entity\" text NOT NULL,\n  \"source_id\" text NOT NULL,\n  \"target_id\" uuid NOT NULL,\n  \"content_hash\" text NOT NULL,\n  \"batch_id\" uuid NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_routines\" (\n  \"id\" uuid PRIMARY KEY,\n  \"slug\" text NOT NULL,\n  \"enabled\" boolean NOT NULL DEFAULT false,\n  \"project_id\" uuid,\n  \"rule_hash\" text NOT NULL,\n  \"eligibility_hash\" text NOT NULL,\n  \"authorization_reference\" text NOT NULL,\n  \"configuration_version\" int4 NOT NULL DEFAULT 1,\n  \"configured_at\" timestamptz NOT NULL,\n  \"last_checked_at\" timestamptz,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_routine_runs\" (\n  \"id\" uuid PRIMARY KEY,\n  \"run_key\" text NOT NULL,\n  \"routine_id\" uuid NOT NULL,\n  \"configuration_version\" int4 NOT NULL,\n  \"rule_hash\" text NOT NULL,\n  \"eligibility_hash\" text NOT NULL,\n  \"project_id\" uuid,\n  \"status\" text NOT NULL,\n  \"started_at\" timestamptz NOT NULL,\n  \"completed_at\" timestamptz,\n  \"error_message\" text,\n  \"organization_id\" uuid,\n  CONSTRAINT \"business_routine_runs_status_values\" CHECK (\"status\" IN ('running', 'completed', 'failed', 'held'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_routine_steps\" (\n  \"id\" uuid PRIMARY KEY,\n  \"step_key\" text NOT NULL,\n  \"run_id\" uuid NOT NULL,\n  \"change_order_id\" uuid NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"acceptance_id\" uuid NOT NULL,\n  \"status\" text NOT NULL,\n  \"draft_id\" uuid,\n  \"attempt_count\" int4 NOT NULL DEFAULT 0,\n  \"last_error\" text,\n  \"completed_at\" timestamptz,\n  \"organization_id\" uuid,\n  CONSTRAINT \"business_routine_steps_status_values\" CHECK (\"status\" IN ('pending', 'completed', 'failed', 'skipped'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"business_routine_requests\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"routine_id\" uuid NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_stock_basises\" (\n  \"id\" uuid PRIMARY KEY,\n  \"material_id\" uuid NOT NULL,\n  \"quantity_millis\" int4 NOT NULL,\n  \"unit_label\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"observed_quantity\" text,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_reservations\" (\n  \"id\" uuid PRIMARY KEY,\n  \"reference_key\" text NOT NULL,\n  \"content_hash\" text NOT NULL,\n  \"material_id\" uuid NOT NULL,\n  \"project_id\" uuid NOT NULL,\n  \"quantity_millis\" int4 NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_consumptions\" (\n  \"id\" uuid PRIMARY KEY,\n  \"reference_key\" text NOT NULL,\n  \"content_hash\" text NOT NULL,\n  \"reservation_id\" uuid NOT NULL,\n  \"quantity_millis\" int4 NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_movements\" (\n  \"id\" uuid PRIMARY KEY,\n  \"reference_key\" text NOT NULL,\n  \"content_hash\" text NOT NULL,\n  \"material_id\" uuid NOT NULL,\n  \"reservation_id\" uuid,\n  \"consumption_id\" uuid,\n  \"kind\" text NOT NULL,\n  \"quantity_millis\" int4 NOT NULL,\n  \"counted_quantity_millis\" int4,\n  \"evidence_reference\" text NOT NULL,\n  \"observed_quantity\" text,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_operation_receipts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"result_id\" uuid NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inventory_workspaces\" (\n  \"id\" uuid PRIMARY KEY,\n  \"slug\" text NOT NULL,\n  \"contract_hash\" text NOT NULL,\n  \"kept_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_responsible_persons\" (\n  \"id\" uuid PRIMARY KEY,\n  \"identity_reference\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"contact_reference\" text NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_handoffs\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"base_revision\" int4 NOT NULL,\n  \"from_person_id\" uuid NOT NULL,\n  \"from_responsibility\" text NOT NULL,\n  \"to_person_id\" uuid NOT NULL,\n  \"responsibility\" text NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"request_reference\" text NOT NULL,\n  \"requested_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_responsibility_events\" (\n  \"id\" uuid PRIMARY KEY,\n  \"event_key\" text NOT NULL,\n  \"project_id\" uuid NOT NULL,\n  \"revision\" int4 NOT NULL,\n  \"person_id\" uuid NOT NULL,\n  \"responsibility\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"source_handoff_id\" uuid,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_handoff_decisions\" (\n  \"id\" uuid PRIMARY KEY,\n  \"handoff_id\" uuid NOT NULL,\n  \"decision\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_handoff_operation_receipts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"result_id\" text NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"customer_updates\" (\n  \"id\" uuid PRIMARY KEY,\n  \"content_key\" text NOT NULL,\n  \"project_id\" uuid NOT NULL,\n  \"client_id\" uuid NOT NULL,\n  \"sender_address\" text NOT NULL,\n  \"recipient_address\" text NOT NULL,\n  \"subject\" text NOT NULL,\n  \"body_text\" text NOT NULL,\n  \"source_fingerprint\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"recovery_state\" text,\n  \"recovery_epoch\" text,\n  \"created_at\" timestamptz NOT NULL,\n  \"stopped_at\" timestamptz,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"customer_update_attempts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"update_id\" uuid NOT NULL,\n  \"request_key\" text NOT NULL,\n  \"request_hash\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"idempotency_key\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"provider_attempted\" boolean NOT NULL DEFAULT true,\n  \"provider_reference\" text,\n  \"connection_reference\" text,\n  \"detail\" text,\n  \"started_at\" timestamptz NOT NULL,\n  \"lease_until\" timestamptz NOT NULL,\n  \"finished_at\" timestamptz,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"customer_update_operation_receipts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"result_id\" text NOT NULL,\n  \"recovery_epoch\" text,\n  \"decision\" text,\n  \"evidence_reference\" text,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"rfis\" (\n  \"id\" uuid PRIMARY KEY,\n  \"subject\" text NOT NULL,\n  \"question\" text,\n  \"answer\" text,\n  \"due_date\" date,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'open',\n  \"organization_id\" uuid,\n  CONSTRAINT \"rfis_status_values\" CHECK (\"status\" IN ('open', 'answered', 'closed'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"submittals\" (\n  \"id\" uuid PRIMARY KEY,\n  \"title\" text NOT NULL,\n  \"spec_section\" text,\n  \"due_date\" date,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'pending',\n  \"organization_id\" uuid,\n  CONSTRAINT \"submittals_status_values\" CHECK (\"status\" IN ('pending', 'submitted', 'approved', 'revise'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"schedule_tasks\" (\n  \"id\" uuid PRIMARY KEY,\n  \"name\" text NOT NULL,\n  \"start_date\" date,\n  \"finish_date\" date,\n  \"percent_complete\" numeric,\n  \"project_id\" uuid,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"daily_logs\" (\n  \"id\" uuid PRIMARY KEY,\n  \"log_date\" date NOT NULL,\n  \"weather\" text,\n  \"crew_count\" int4,\n  \"summary_of_work\" text,\n  \"project_id\" uuid,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inspections\" (\n  \"id\" uuid PRIMARY KEY,\n  \"type\" text NOT NULL,\n  \"inspector_name\" text,\n  \"inspection_date\" date,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'scheduled',\n  \"organization_id\" uuid,\n  CONSTRAINT \"inspections_status_values\" CHECK (\"status\" IN ('scheduled', 'passed', 'failed'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"safety_incidents\" (\n  \"id\" uuid PRIMARY KEY,\n  \"title\" text NOT NULL,\n  \"severity\" text,\n  \"description\" text,\n  \"incident_date\" date,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'reported',\n  \"organization_id\" uuid,\n  CONSTRAINT \"safety_incidents_status_values\" CHECK (\"status\" IN ('reported', 'investigating', 'closed'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"pay_applications\" (\n  \"id\" uuid PRIMARY KEY,\n  \"period_end_date\" date NOT NULL,\n  \"application_number\" text,\n  \"work_completed_amount\" numeric,\n  \"stored_materials_amount\" numeric,\n  \"retainage_amount\" numeric,\n  \"amount_due\" numeric,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'draft',\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"pay_applications_status_values\" CHECK (\"status\" IN ('draft', 'submitted', 'approved', 'paid'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"punch_items\" (\n  \"id\" uuid PRIMARY KEY,\n  \"description\" text NOT NULL,\n  \"location\" text,\n  \"due_date\" date,\n  \"project_id\" uuid,\n  \"status\" text DEFAULT 'open',\n  \"organization_id\" uuid,\n  CONSTRAINT \"punch_items_status_values\" CHECK (\"status\" IN ('open', 'completed', 'verified'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"projects\" (\n  \"id\" uuid PRIMARY KEY,\n  \"name\" text NOT NULL,\n  \"job_number\" text NOT NULL,\n  \"site_address\" text,\n  \"contract_value\" numeric,\n  \"estimated_cost\" numeric,\n  \"start_date\" date,\n  \"finish_date\" date,\n  \"client_id\" uuid,\n  \"status\" text DEFAULT 'bidding',\n  \"organization_id\" uuid,\n  \"currency\" text DEFAULT 'USD',\n  CONSTRAINT \"projects_status_values\" CHECK (\"status\" IN ('bidding', 'awarded', 'active', 'closeout', 'complete'))\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_inquiries\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"trade\" text NOT NULL,\n  \"site\" text NOT NULL,\n  \"request_summary\" text NOT NULL,\n  \"contact_instructions\" text NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_followups\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"due_date\" date NOT NULL,\n  \"channel\" text NOT NULL,\n  \"purpose\" text NOT NULL,\n  \"draft_text\" text NOT NULL,\n  \"status\" text NOT NULL DEFAULT 'pending',\n  \"outcome_reference\" text,\n  \"created_at\" timestamptz NOT NULL,\n  \"resolved_at\" timestamptz,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_quote_versions\" (\n  \"id\" uuid PRIMARY KEY,\n  \"version_key\" text NOT NULL,\n  \"revision\" int4 NOT NULL,\n  \"bid_id\" uuid NOT NULL,\n  \"project_id\" uuid NOT NULL,\n  \"client_id\" uuid NOT NULL,\n  \"title\" text NOT NULL,\n  \"scope\" text NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"currency\" text NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_customer_acceptances\" (\n  \"id\" uuid PRIMARY KEY,\n  \"quote_version_id\" uuid NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"accepted\" boolean NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_bookings\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"quote_version_id\" uuid NOT NULL,\n  \"acceptance_id\" uuid NOT NULL,\n  \"schedule_task_id\" uuid NOT NULL,\n  \"resource\" text NOT NULL,\n  \"start_date\" date NOT NULL,\n  \"finish_date\" date NOT NULL,\n  \"rule_version_id\" uuid NOT NULL,\n  \"deposit_required\" numeric NOT NULL DEFAULT 0,\n  \"deposit_received\" numeric NOT NULL DEFAULT 0,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_completions\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"booking_id\" uuid NOT NULL,\n  \"quote_version_id\" uuid NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"completed_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_invoice_drafts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"project_id\" uuid NOT NULL,\n  \"quote_version_id\" uuid NOT NULL,\n  \"acceptance_id\" uuid NOT NULL,\n  \"completion_id\" uuid NOT NULL,\n  \"pay_application_id\" uuid NOT NULL,\n  \"title\" text NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"deposit_applied\" numeric NOT NULL DEFAULT 0,\n  \"currency\" text NOT NULL,\n  \"work_fingerprint\" text NOT NULL,\n  \"rule_version_id\" uuid NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_deposits\" (\n  \"id\" uuid PRIMARY KEY,\n  \"transaction_key\" text NOT NULL,\n  \"project_id\" uuid NOT NULL,\n  \"client_id\" uuid NOT NULL,\n  \"source\" text NOT NULL,\n  \"transaction_reference\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"currency\" text NOT NULL,\n  \"received_on\" date NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_deposit_refunds\" (\n  \"id\" uuid PRIMARY KEY,\n  \"transaction_key\" text NOT NULL,\n  \"deposit_id\" uuid NOT NULL,\n  \"source\" text NOT NULL,\n  \"transaction_reference\" text NOT NULL,\n  \"evidence_reference\" text NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"currency\" text NOT NULL,\n  \"returned_on\" date NOT NULL,\n  \"recorded_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_deposit_allocations\" (\n  \"id\" uuid PRIMARY KEY,\n  \"deposit_id\" uuid NOT NULL,\n  \"draft_id\" uuid NOT NULL,\n  \"amount\" numeric NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"job_operation_receipts\" (\n  \"id\" uuid PRIMARY KEY,\n  \"request_key\" text NOT NULL,\n  \"operation\" text NOT NULL,\n  \"payload_hash\" text NOT NULL,\n  \"result_id\" text NOT NULL,\n  \"created_at\" timestamptz NOT NULL,\n  \"organization_id\" uuid\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"bid_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"subcontract_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"change_order_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"rfi_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"submittal_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"inspection_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"safety_incident_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"pay_application_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"punch_item_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE TABLE IF NOT EXISTS \"public\".\"project_transition_receipt\" (\n  \"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  \"entity_id\" uuid NOT NULL,\n  \"from\" text NOT NULL,\n  \"to\" text NOT NULL,\n  \"actor_id\" text NOT NULL,\n  \"at\" timestamptz NOT NULL DEFAULT now(),\n  \"hash\" text NOT NULL,\n  \"previous_hash\" text,\n  \"command\" text\n);\n\nCREATE INDEX IF NOT EXISTS \"bids_status_idx\" ON \"public\".\"bids\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"payroll_entries_status_idx\" ON \"public\".\"payroll_entries\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"subcontracts_status_idx\" ON \"public\".\"subcontracts\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"change_orders_status_idx\" ON \"public\".\"change_orders\" USING BTREE (\"status\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"extra_job_terms_organization_id_project_id_key\" ON \"public\".\"extra_job_terms\" USING BTREE (\"organization_id\", \"project_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"living_tool_versions_organization_id_source_hash_key\" ON \"public\".\"living_tool_versions\" USING BTREE (\"organization_id\", \"source_hash\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"living_tools_organization_id_slug_key\" ON \"public\".\"living_tools\" USING BTREE (\"organization_id\", \"slug\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"extra_invoice_drafts_organization_id_request_key_key\" ON \"public\".\"extra_invoice_drafts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"extra_draft_allocations_organization_id_change_order_id_key\" ON \"public\".\"extra_draft_allocations\" USING BTREE (\"organization_id\", \"change_order_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"extra_draft_allocations_organization_id_draft_id_key\" ON \"public\".\"extra_draft_allocations\" USING BTREE (\"organization_id\", \"draft_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"extra_draft_requests_organization_id_request_key_key\" ON \"public\".\"extra_draft_requests\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_import_batches_organization_id_import_key_key\" ON \"public\".\"business_import_batches\" USING BTREE (\"organization_id\", \"import_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_source_records_organization_id_identity_key_key\" ON \"public\".\"business_source_records\" USING BTREE (\"organization_id\", \"identity_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_routines_organization_id_slug_key\" ON \"public\".\"business_routines\" USING BTREE (\"organization_id\", \"slug\");\n\nCREATE INDEX IF NOT EXISTS \"business_routine_runs_status_idx\" ON \"public\".\"business_routine_runs\" USING BTREE (\"status\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_routine_runs_organization_id_run_key_key\" ON \"public\".\"business_routine_runs\" USING BTREE (\"organization_id\", \"run_key\");\n\nCREATE INDEX IF NOT EXISTS \"business_routine_steps_status_idx\" ON \"public\".\"business_routine_steps\" USING BTREE (\"status\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_routine_steps_organization_id_step_key_key\" ON \"public\".\"business_routine_steps\" USING BTREE (\"organization_id\", \"step_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"business_routine_requests_organization_id_request_key_key\" ON \"public\".\"business_routine_requests\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_stock_basises_organization_id_material_id_key\" ON \"public\".\"inventory_stock_basises\" USING BTREE (\"organization_id\", \"material_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_reservations_organization_id_reference_key_key\" ON \"public\".\"inventory_reservations\" USING BTREE (\"organization_id\", \"reference_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_consumptions_organization_id_reference_key_key\" ON \"public\".\"inventory_consumptions\" USING BTREE (\"organization_id\", \"reference_key\");\n\nCREATE INDEX IF NOT EXISTS \"inventory_movements_kind_idx\" ON \"public\".\"inventory_movements\" USING BTREE (\"kind\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_movements_organization_id_reference_key_key\" ON \"public\".\"inventory_movements\" USING BTREE (\"organization_id\", \"reference_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_operation_receipts_organization_id_request_key_key\" ON \"public\".\"inventory_operation_receipts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"inventory_workspaces_organization_id_slug_key\" ON \"public\".\"inventory_workspaces\" USING BTREE (\"organization_id\", \"slug\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_responsible_persons_organization_id_identity_reference_key\" ON \"public\".\"job_responsible_persons\" USING BTREE (\"organization_id\", \"identity_reference\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_responsibility_events_organization_id_event_key_key\" ON \"public\".\"job_responsibility_events\" USING BTREE (\"organization_id\", \"event_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_handoff_decisions_organization_id_handoff_id_key\" ON \"public\".\"job_handoff_decisions\" USING BTREE (\"organization_id\", \"handoff_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_handoff_operation_receipts_organization_id_request_key_key\" ON \"public\".\"job_handoff_operation_receipts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"customer_updates_organization_id_content_key_key\" ON \"public\".\"customer_updates\" USING BTREE (\"organization_id\", \"content_key\");\n\nCREATE INDEX IF NOT EXISTS \"customer_update_attempts_status_idx\" ON \"public\".\"customer_update_attempts\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"customer_update_attempts_idempotency_key_idx\" ON \"public\".\"customer_update_attempts\" USING BTREE (\"idempotency_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"customer_update_attempts_organization_id_request_key_key\" ON \"public\".\"customer_update_attempts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"customer_update_operation_receipts_organization_id_request_key_key\" ON \"public\".\"customer_update_operation_receipts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE INDEX IF NOT EXISTS \"rfis_status_idx\" ON \"public\".\"rfis\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"submittals_status_idx\" ON \"public\".\"submittals\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"inspections_status_idx\" ON \"public\".\"inspections\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"safety_incidents_status_idx\" ON \"public\".\"safety_incidents\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"pay_applications_status_idx\" ON \"public\".\"pay_applications\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"punch_items_status_idx\" ON \"public\".\"punch_items\" USING BTREE (\"status\");\n\nCREATE INDEX IF NOT EXISTS \"projects_status_idx\" ON \"public\".\"projects\" USING BTREE (\"status\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_inquiries_organization_id_project_id_key\" ON \"public\".\"job_inquiries\" USING BTREE (\"organization_id\", \"project_id\");\n\nCREATE INDEX IF NOT EXISTS \"job_followups_status_idx\" ON \"public\".\"job_followups\" USING BTREE (\"status\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_quote_versions_organization_id_version_key_key\" ON \"public\".\"job_quote_versions\" USING BTREE (\"organization_id\", \"version_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_completions_organization_id_project_id_key\" ON \"public\".\"job_completions\" USING BTREE (\"organization_id\", \"project_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_invoice_drafts_organization_id_project_id_key\" ON \"public\".\"job_invoice_drafts\" USING BTREE (\"organization_id\", \"project_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_invoice_drafts_organization_id_pay_application_id_key\" ON \"public\".\"job_invoice_drafts\" USING BTREE (\"organization_id\", \"pay_application_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_deposits_organization_id_transaction_key_key\" ON \"public\".\"job_deposits\" USING BTREE (\"organization_id\", \"transaction_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_deposit_refunds_organization_id_transaction_key_key\" ON \"public\".\"job_deposit_refunds\" USING BTREE (\"organization_id\", \"transaction_key\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_deposit_allocations_organization_id_deposit_id_key\" ON \"public\".\"job_deposit_allocations\" USING BTREE (\"organization_id\", \"deposit_id\");\n\nCREATE UNIQUE INDEX IF NOT EXISTS \"job_operation_receipts_organization_id_request_key_key\" ON \"public\".\"job_operation_receipts\" USING BTREE (\"organization_id\", \"request_key\");\n\nCREATE INDEX IF NOT EXISTS \"bid_transition_receipt_entity_id_idx\" ON \"public\".\"bid_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"bid_transition_receipt_at_idx\" ON \"public\".\"bid_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"subcontract_transition_receipt_entity_id_idx\" ON \"public\".\"subcontract_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"subcontract_transition_receipt_at_idx\" ON \"public\".\"subcontract_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"change_order_transition_receipt_entity_id_idx\" ON \"public\".\"change_order_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"change_order_transition_receipt_at_idx\" ON \"public\".\"change_order_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"rfi_transition_receipt_entity_id_idx\" ON \"public\".\"rfi_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"rfi_transition_receipt_at_idx\" ON \"public\".\"rfi_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"submittal_transition_receipt_entity_id_idx\" ON \"public\".\"submittal_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"submittal_transition_receipt_at_idx\" ON \"public\".\"submittal_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"inspection_transition_receipt_entity_id_idx\" ON \"public\".\"inspection_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"inspection_transition_receipt_at_idx\" ON \"public\".\"inspection_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"safety_incident_transition_receipt_entity_id_idx\" ON \"public\".\"safety_incident_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"safety_incident_transition_receipt_at_idx\" ON \"public\".\"safety_incident_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"pay_application_transition_receipt_entity_id_idx\" ON \"public\".\"pay_application_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"pay_application_transition_receipt_at_idx\" ON \"public\".\"pay_application_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"punch_item_transition_receipt_entity_id_idx\" ON \"public\".\"punch_item_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"punch_item_transition_receipt_at_idx\" ON \"public\".\"punch_item_transition_receipt\" USING BTREE (\"at\");\n\nCREATE INDEX IF NOT EXISTS \"project_transition_receipt_entity_id_idx\" ON \"public\".\"project_transition_receipt\" USING BTREE (\"entity_id\");\n\nCREATE INDEX IF NOT EXISTS \"project_transition_receipt_at_idx\" ON \"public\".\"project_transition_receipt\" USING BTREE (\"at\");\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'bids_client_id_fkey'\n      AND c.conrelid = '\"public\".\"bids\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"bids\" ADD CONSTRAINT \"bids_client_id_fkey\" FOREIGN KEY (\"client_id\") REFERENCES \"public\".\"clients\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'bids_project_id_fkey'\n      AND c.conrelid = '\"public\".\"bids\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"bids\" ADD CONSTRAINT \"bids_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'budget_lines_project_id_fkey'\n      AND c.conrelid = '\"public\".\"budget_lines\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"budget_lines\" ADD CONSTRAINT \"budget_lines_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'payroll_entries_project_id_fkey'\n      AND c.conrelid = '\"public\".\"payroll_entries\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"payroll_entries\" ADD CONSTRAINT \"payroll_entries_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'subcontracts_project_id_fkey'\n      AND c.conrelid = '\"public\".\"subcontracts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"subcontracts\" ADD CONSTRAINT \"subcontracts_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'subcontracts_subcontractor_id_fkey'\n      AND c.conrelid = '\"public\".\"subcontracts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"subcontracts\" ADD CONSTRAINT \"subcontracts_subcontractor_id_fkey\" FOREIGN KEY (\"subcontractor_id\") REFERENCES \"public\".\"subcontractors\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'change_orders_project_id_fkey'\n      AND c.conrelid = '\"public\".\"change_orders\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"change_orders\" ADD CONSTRAINT \"change_orders_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_customer_acceptances_change_order_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_customer_acceptances\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_customer_acceptances\" ADD CONSTRAINT \"extra_customer_acceptances_change_order_id_fkey\" FOREIGN KEY (\"change_order_id\") REFERENCES \"public\".\"change_orders\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_job_terms_project_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_job_terms\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_job_terms\" ADD CONSTRAINT \"extra_job_terms_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'living_tools_active_version_id_fkey'\n      AND c.conrelid = '\"public\".\"living_tools\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"living_tools\" ADD CONSTRAINT \"living_tools_active_version_id_fkey\" FOREIGN KEY (\"active_version_id\") REFERENCES \"public\".\"living_tool_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_invoice_drafts_change_order_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_invoice_drafts\" ADD CONSTRAINT \"extra_invoice_drafts_change_order_id_fkey\" FOREIGN KEY (\"change_order_id\") REFERENCES \"public\".\"change_orders\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_invoice_drafts_rule_version_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_invoice_drafts\" ADD CONSTRAINT \"extra_invoice_drafts_rule_version_id_fkey\" FOREIGN KEY (\"rule_version_id\") REFERENCES \"public\".\"living_tool_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_draft_allocations_change_order_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_draft_allocations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_draft_allocations\" ADD CONSTRAINT \"extra_draft_allocations_change_order_id_fkey\" FOREIGN KEY (\"change_order_id\") REFERENCES \"public\".\"change_orders\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_draft_allocations_draft_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_draft_allocations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_draft_allocations\" ADD CONSTRAINT \"extra_draft_allocations_draft_id_fkey\" FOREIGN KEY (\"draft_id\") REFERENCES \"public\".\"extra_invoice_drafts\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_draft_allocations_acceptance_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_draft_allocations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_draft_allocations\" ADD CONSTRAINT \"extra_draft_allocations_acceptance_id_fkey\" FOREIGN KEY (\"acceptance_id\") REFERENCES \"public\".\"extra_customer_acceptances\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_draft_requests_change_order_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_draft_requests\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_draft_requests\" ADD CONSTRAINT \"extra_draft_requests_change_order_id_fkey\" FOREIGN KEY (\"change_order_id\") REFERENCES \"public\".\"change_orders\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'extra_draft_requests_draft_id_fkey'\n      AND c.conrelid = '\"public\".\"extra_draft_requests\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"extra_draft_requests\" ADD CONSTRAINT \"extra_draft_requests_draft_id_fkey\" FOREIGN KEY (\"draft_id\") REFERENCES \"public\".\"extra_invoice_drafts\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_source_records_batch_id_fkey'\n      AND c.conrelid = '\"public\".\"business_source_records\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_source_records\" ADD CONSTRAINT \"business_source_records_batch_id_fkey\" FOREIGN KEY (\"batch_id\") REFERENCES \"public\".\"business_import_batches\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routines_project_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routines\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routines\" ADD CONSTRAINT \"business_routines_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_runs_routine_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_runs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_runs\" ADD CONSTRAINT \"business_routine_runs_routine_id_fkey\" FOREIGN KEY (\"routine_id\") REFERENCES \"public\".\"business_routines\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_runs_project_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_runs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_runs\" ADD CONSTRAINT \"business_routine_runs_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_steps_run_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_steps\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_steps\" ADD CONSTRAINT \"business_routine_steps_run_id_fkey\" FOREIGN KEY (\"run_id\") REFERENCES \"public\".\"business_routine_runs\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_steps_change_order_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_steps\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_steps\" ADD CONSTRAINT \"business_routine_steps_change_order_id_fkey\" FOREIGN KEY (\"change_order_id\") REFERENCES \"public\".\"change_orders\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_steps_acceptance_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_steps\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_steps\" ADD CONSTRAINT \"business_routine_steps_acceptance_id_fkey\" FOREIGN KEY (\"acceptance_id\") REFERENCES \"public\".\"extra_customer_acceptances\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_steps_draft_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_steps\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_steps\" ADD CONSTRAINT \"business_routine_steps_draft_id_fkey\" FOREIGN KEY (\"draft_id\") REFERENCES \"public\".\"extra_invoice_drafts\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'business_routine_requests_routine_id_fkey'\n      AND c.conrelid = '\"public\".\"business_routine_requests\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"business_routine_requests\" ADD CONSTRAINT \"business_routine_requests_routine_id_fkey\" FOREIGN KEY (\"routine_id\") REFERENCES \"public\".\"business_routines\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_stock_basises_material_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_stock_basises\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_stock_basises\" ADD CONSTRAINT \"inventory_stock_basises_material_id_fkey\" FOREIGN KEY (\"material_id\") REFERENCES \"public\".\"materials\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_reservations_material_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_reservations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_reservations\" ADD CONSTRAINT \"inventory_reservations_material_id_fkey\" FOREIGN KEY (\"material_id\") REFERENCES \"public\".\"materials\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_reservations_project_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_reservations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_reservations\" ADD CONSTRAINT \"inventory_reservations_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_consumptions_reservation_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_consumptions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_consumptions\" ADD CONSTRAINT \"inventory_consumptions_reservation_id_fkey\" FOREIGN KEY (\"reservation_id\") REFERENCES \"public\".\"inventory_reservations\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_movements_material_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_movements\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_movements\" ADD CONSTRAINT \"inventory_movements_material_id_fkey\" FOREIGN KEY (\"material_id\") REFERENCES \"public\".\"materials\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_movements_reservation_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_movements\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_movements\" ADD CONSTRAINT \"inventory_movements_reservation_id_fkey\" FOREIGN KEY (\"reservation_id\") REFERENCES \"public\".\"inventory_reservations\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inventory_movements_consumption_id_fkey'\n      AND c.conrelid = '\"public\".\"inventory_movements\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inventory_movements\" ADD CONSTRAINT \"inventory_movements_consumption_id_fkey\" FOREIGN KEY (\"consumption_id\") REFERENCES \"public\".\"inventory_consumptions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_handoffs_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_handoffs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_handoffs\" ADD CONSTRAINT \"job_handoffs_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_handoffs_from_person_id_fkey'\n      AND c.conrelid = '\"public\".\"job_handoffs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_handoffs\" ADD CONSTRAINT \"job_handoffs_from_person_id_fkey\" FOREIGN KEY (\"from_person_id\") REFERENCES \"public\".\"job_responsible_persons\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_handoffs_to_person_id_fkey'\n      AND c.conrelid = '\"public\".\"job_handoffs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_handoffs\" ADD CONSTRAINT \"job_handoffs_to_person_id_fkey\" FOREIGN KEY (\"to_person_id\") REFERENCES \"public\".\"job_responsible_persons\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_responsibility_events_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_responsibility_events\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_responsibility_events\" ADD CONSTRAINT \"job_responsibility_events_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_responsibility_events_person_id_fkey'\n      AND c.conrelid = '\"public\".\"job_responsibility_events\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_responsibility_events\" ADD CONSTRAINT \"job_responsibility_events_person_id_fkey\" FOREIGN KEY (\"person_id\") REFERENCES \"public\".\"job_responsible_persons\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_responsibility_events_source_handoff_id_fkey'\n      AND c.conrelid = '\"public\".\"job_responsibility_events\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_responsibility_events\" ADD CONSTRAINT \"job_responsibility_events_source_handoff_id_fkey\" FOREIGN KEY (\"source_handoff_id\") REFERENCES \"public\".\"job_handoffs\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_handoff_decisions_handoff_id_fkey'\n      AND c.conrelid = '\"public\".\"job_handoff_decisions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_handoff_decisions\" ADD CONSTRAINT \"job_handoff_decisions_handoff_id_fkey\" FOREIGN KEY (\"handoff_id\") REFERENCES \"public\".\"job_handoffs\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'customer_updates_project_id_fkey'\n      AND c.conrelid = '\"public\".\"customer_updates\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"customer_updates\" ADD CONSTRAINT \"customer_updates_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'customer_updates_client_id_fkey'\n      AND c.conrelid = '\"public\".\"customer_updates\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"customer_updates\" ADD CONSTRAINT \"customer_updates_client_id_fkey\" FOREIGN KEY (\"client_id\") REFERENCES \"public\".\"clients\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'customer_update_attempts_update_id_fkey'\n      AND c.conrelid = '\"public\".\"customer_update_attempts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"customer_update_attempts\" ADD CONSTRAINT \"customer_update_attempts_update_id_fkey\" FOREIGN KEY (\"update_id\") REFERENCES \"public\".\"customer_updates\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'rfis_project_id_fkey'\n      AND c.conrelid = '\"public\".\"rfis\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"rfis\" ADD CONSTRAINT \"rfis_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'submittals_project_id_fkey'\n      AND c.conrelid = '\"public\".\"submittals\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"submittals\" ADD CONSTRAINT \"submittals_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'schedule_tasks_project_id_fkey'\n      AND c.conrelid = '\"public\".\"schedule_tasks\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"schedule_tasks\" ADD CONSTRAINT \"schedule_tasks_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'daily_logs_project_id_fkey'\n      AND c.conrelid = '\"public\".\"daily_logs\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"daily_logs\" ADD CONSTRAINT \"daily_logs_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'inspections_project_id_fkey'\n      AND c.conrelid = '\"public\".\"inspections\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"inspections\" ADD CONSTRAINT \"inspections_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'safety_incidents_project_id_fkey'\n      AND c.conrelid = '\"public\".\"safety_incidents\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"safety_incidents\" ADD CONSTRAINT \"safety_incidents_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'pay_applications_project_id_fkey'\n      AND c.conrelid = '\"public\".\"pay_applications\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"pay_applications\" ADD CONSTRAINT \"pay_applications_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'punch_items_project_id_fkey'\n      AND c.conrelid = '\"public\".\"punch_items\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"punch_items\" ADD CONSTRAINT \"punch_items_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'projects_client_id_fkey'\n      AND c.conrelid = '\"public\".\"projects\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"projects\" ADD CONSTRAINT \"projects_client_id_fkey\" FOREIGN KEY (\"client_id\") REFERENCES \"public\".\"clients\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_inquiries_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_inquiries\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_inquiries\" ADD CONSTRAINT \"job_inquiries_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_followups_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_followups\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_followups\" ADD CONSTRAINT \"job_followups_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_quote_versions_bid_id_fkey'\n      AND c.conrelid = '\"public\".\"job_quote_versions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_quote_versions\" ADD CONSTRAINT \"job_quote_versions_bid_id_fkey\" FOREIGN KEY (\"bid_id\") REFERENCES \"public\".\"bids\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_quote_versions_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_quote_versions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_quote_versions\" ADD CONSTRAINT \"job_quote_versions_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_quote_versions_client_id_fkey'\n      AND c.conrelid = '\"public\".\"job_quote_versions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_quote_versions\" ADD CONSTRAINT \"job_quote_versions_client_id_fkey\" FOREIGN KEY (\"client_id\") REFERENCES \"public\".\"clients\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_customer_acceptances_quote_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_customer_acceptances\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_customer_acceptances\" ADD CONSTRAINT \"job_customer_acceptances_quote_version_id_fkey\" FOREIGN KEY (\"quote_version_id\") REFERENCES \"public\".\"job_quote_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_bookings_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_bookings\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_bookings\" ADD CONSTRAINT \"job_bookings_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_bookings_quote_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_bookings\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_bookings\" ADD CONSTRAINT \"job_bookings_quote_version_id_fkey\" FOREIGN KEY (\"quote_version_id\") REFERENCES \"public\".\"job_quote_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_bookings_acceptance_id_fkey'\n      AND c.conrelid = '\"public\".\"job_bookings\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_bookings\" ADD CONSTRAINT \"job_bookings_acceptance_id_fkey\" FOREIGN KEY (\"acceptance_id\") REFERENCES \"public\".\"job_customer_acceptances\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_bookings_schedule_task_id_fkey'\n      AND c.conrelid = '\"public\".\"job_bookings\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_bookings\" ADD CONSTRAINT \"job_bookings_schedule_task_id_fkey\" FOREIGN KEY (\"schedule_task_id\") REFERENCES \"public\".\"schedule_tasks\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_bookings_rule_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_bookings\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_bookings\" ADD CONSTRAINT \"job_bookings_rule_version_id_fkey\" FOREIGN KEY (\"rule_version_id\") REFERENCES \"public\".\"living_tool_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_completions_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_completions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_completions\" ADD CONSTRAINT \"job_completions_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_completions_booking_id_fkey'\n      AND c.conrelid = '\"public\".\"job_completions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_completions\" ADD CONSTRAINT \"job_completions_booking_id_fkey\" FOREIGN KEY (\"booking_id\") REFERENCES \"public\".\"job_bookings\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_completions_quote_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_completions\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_completions\" ADD CONSTRAINT \"job_completions_quote_version_id_fkey\" FOREIGN KEY (\"quote_version_id\") REFERENCES \"public\".\"job_quote_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_quote_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_quote_version_id_fkey\" FOREIGN KEY (\"quote_version_id\") REFERENCES \"public\".\"job_quote_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_acceptance_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_acceptance_id_fkey\" FOREIGN KEY (\"acceptance_id\") REFERENCES \"public\".\"job_customer_acceptances\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_completion_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_completion_id_fkey\" FOREIGN KEY (\"completion_id\") REFERENCES \"public\".\"job_completions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_pay_application_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_pay_application_id_fkey\" FOREIGN KEY (\"pay_application_id\") REFERENCES \"public\".\"pay_applications\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_invoice_drafts_rule_version_id_fkey'\n      AND c.conrelid = '\"public\".\"job_invoice_drafts\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_invoice_drafts\" ADD CONSTRAINT \"job_invoice_drafts_rule_version_id_fkey\" FOREIGN KEY (\"rule_version_id\") REFERENCES \"public\".\"living_tool_versions\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_deposits_project_id_fkey'\n      AND c.conrelid = '\"public\".\"job_deposits\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_deposits\" ADD CONSTRAINT \"job_deposits_project_id_fkey\" FOREIGN KEY (\"project_id\") REFERENCES \"public\".\"projects\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_deposits_client_id_fkey'\n      AND c.conrelid = '\"public\".\"job_deposits\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_deposits\" ADD CONSTRAINT \"job_deposits_client_id_fkey\" FOREIGN KEY (\"client_id\") REFERENCES \"public\".\"clients\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_deposit_refunds_deposit_id_fkey'\n      AND c.conrelid = '\"public\".\"job_deposit_refunds\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_deposit_refunds\" ADD CONSTRAINT \"job_deposit_refunds_deposit_id_fkey\" FOREIGN KEY (\"deposit_id\") REFERENCES \"public\".\"job_deposits\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_deposit_allocations_deposit_id_fkey'\n      AND c.conrelid = '\"public\".\"job_deposit_allocations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_deposit_allocations\" ADD CONSTRAINT \"job_deposit_allocations_deposit_id_fkey\" FOREIGN KEY (\"deposit_id\") REFERENCES \"public\".\"job_deposits\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_constraint c\n    WHERE c.conname = 'job_deposit_allocations_draft_id_fkey'\n      AND c.conrelid = '\"public\".\"job_deposit_allocations\"'::regclass\n  ) THEN ALTER TABLE \"public\".\"job_deposit_allocations\" ADD CONSTRAINT \"job_deposit_allocations_draft_id_fkey\" FOREIGN KEY (\"draft_id\") REFERENCES \"public\".\"job_invoice_drafts\" (\"id\") ON DELETE NO ACTION ON UPDATE NO ACTION; END IF; END $$;\n\nALTER TABLE \"public\".\"clients\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"clients\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"clients_organization_id_isolation\" ON \"public\".\"clients\";\n\nCREATE POLICY \"clients_organization_id_isolation\"\n  ON \"public\".\"clients\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"bids\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"bids\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"bids_organization_id_isolation\" ON \"public\".\"bids\";\n\nCREATE POLICY \"bids_organization_id_isolation\"\n  ON \"public\".\"bids\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"budget_lines\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"budget_lines\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"budget_lines_organization_id_isolation\" ON \"public\".\"budget_lines\";\n\nCREATE POLICY \"budget_lines_organization_id_isolation\"\n  ON \"public\".\"budget_lines\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"payroll_entries\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"payroll_entries\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"payroll_entries_organization_id_isolation\" ON \"public\".\"payroll_entries\";\n\nCREATE POLICY \"payroll_entries_organization_id_isolation\"\n  ON \"public\".\"payroll_entries\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"materials\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"materials\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"materials_organization_id_isolation\" ON \"public\".\"materials\";\n\nCREATE POLICY \"materials_organization_id_isolation\"\n  ON \"public\".\"materials\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"price_items\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"price_items\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"price_items_organization_id_isolation\" ON \"public\".\"price_items\";\n\nCREATE POLICY \"price_items_organization_id_isolation\"\n  ON \"public\".\"price_items\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"subcontractors\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"subcontractors\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"subcontractors_organization_id_isolation\" ON \"public\".\"subcontractors\";\n\nCREATE POLICY \"subcontractors_organization_id_isolation\"\n  ON \"public\".\"subcontractors\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"subcontracts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"subcontracts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"subcontracts_organization_id_isolation\" ON \"public\".\"subcontracts\";\n\nCREATE POLICY \"subcontracts_organization_id_isolation\"\n  ON \"public\".\"subcontracts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"change_orders\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"change_orders\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"change_orders_organization_id_isolation\" ON \"public\".\"change_orders\";\n\nCREATE POLICY \"change_orders_organization_id_isolation\"\n  ON \"public\".\"change_orders\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"extra_customer_acceptances\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"extra_customer_acceptances\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"extra_customer_acceptances_organization_id_isolation\" ON \"public\".\"extra_customer_acceptances\";\n\nCREATE POLICY \"extra_customer_acceptances_organization_id_isolation\"\n  ON \"public\".\"extra_customer_acceptances\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"extra_job_terms\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"extra_job_terms\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"extra_job_terms_organization_id_isolation\" ON \"public\".\"extra_job_terms\";\n\nCREATE POLICY \"extra_job_terms_organization_id_isolation\"\n  ON \"public\".\"extra_job_terms\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"living_tool_versions\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"living_tool_versions\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"living_tool_versions_organization_id_isolation\" ON \"public\".\"living_tool_versions\";\n\nCREATE POLICY \"living_tool_versions_organization_id_isolation\"\n  ON \"public\".\"living_tool_versions\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"living_tools\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"living_tools\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"living_tools_organization_id_isolation\" ON \"public\".\"living_tools\";\n\nCREATE POLICY \"living_tools_organization_id_isolation\"\n  ON \"public\".\"living_tools\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"living_tool_events\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"living_tool_events\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"living_tool_events_organization_id_isolation\" ON \"public\".\"living_tool_events\";\n\nCREATE POLICY \"living_tool_events_organization_id_isolation\"\n  ON \"public\".\"living_tool_events\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"extra_invoice_drafts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"extra_invoice_drafts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"extra_invoice_drafts_organization_id_isolation\" ON \"public\".\"extra_invoice_drafts\";\n\nCREATE POLICY \"extra_invoice_drafts_organization_id_isolation\"\n  ON \"public\".\"extra_invoice_drafts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"extra_draft_allocations\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"extra_draft_allocations\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"extra_draft_allocations_organization_id_isolation\" ON \"public\".\"extra_draft_allocations\";\n\nCREATE POLICY \"extra_draft_allocations_organization_id_isolation\"\n  ON \"public\".\"extra_draft_allocations\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"extra_draft_requests\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"extra_draft_requests\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"extra_draft_requests_organization_id_isolation\" ON \"public\".\"extra_draft_requests\";\n\nCREATE POLICY \"extra_draft_requests_organization_id_isolation\"\n  ON \"public\".\"extra_draft_requests\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_import_batches\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_import_batches\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_import_batches_organization_id_isolation\" ON \"public\".\"business_import_batches\";\n\nCREATE POLICY \"business_import_batches_organization_id_isolation\"\n  ON \"public\".\"business_import_batches\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_source_records\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_source_records\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_source_records_organization_id_isolation\" ON \"public\".\"business_source_records\";\n\nCREATE POLICY \"business_source_records_organization_id_isolation\"\n  ON \"public\".\"business_source_records\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_routines\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_routines\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_routines_organization_id_isolation\" ON \"public\".\"business_routines\";\n\nCREATE POLICY \"business_routines_organization_id_isolation\"\n  ON \"public\".\"business_routines\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_routine_runs\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_routine_runs\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_routine_runs_organization_id_isolation\" ON \"public\".\"business_routine_runs\";\n\nCREATE POLICY \"business_routine_runs_organization_id_isolation\"\n  ON \"public\".\"business_routine_runs\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_routine_steps\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_routine_steps\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_routine_steps_organization_id_isolation\" ON \"public\".\"business_routine_steps\";\n\nCREATE POLICY \"business_routine_steps_organization_id_isolation\"\n  ON \"public\".\"business_routine_steps\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"business_routine_requests\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"business_routine_requests\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"business_routine_requests_organization_id_isolation\" ON \"public\".\"business_routine_requests\";\n\nCREATE POLICY \"business_routine_requests_organization_id_isolation\"\n  ON \"public\".\"business_routine_requests\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_stock_basises\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_stock_basises\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_stock_basises_organization_id_isolation_select\" ON \"public\".\"inventory_stock_basises\";\n\nCREATE POLICY \"inventory_stock_basises_organization_id_isolation_select\"\n  ON \"public\".\"inventory_stock_basises\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_stock_basises_organization_id_isolation_insert\" ON \"public\".\"inventory_stock_basises\";\n\nCREATE POLICY \"inventory_stock_basises_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_stock_basises\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_reservations\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_reservations\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_reservations_organization_id_isolation_select\" ON \"public\".\"inventory_reservations\";\n\nCREATE POLICY \"inventory_reservations_organization_id_isolation_select\"\n  ON \"public\".\"inventory_reservations\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_reservations_organization_id_isolation_insert\" ON \"public\".\"inventory_reservations\";\n\nCREATE POLICY \"inventory_reservations_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_reservations\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_consumptions\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_consumptions\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_consumptions_organization_id_isolation_select\" ON \"public\".\"inventory_consumptions\";\n\nCREATE POLICY \"inventory_consumptions_organization_id_isolation_select\"\n  ON \"public\".\"inventory_consumptions\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_consumptions_organization_id_isolation_insert\" ON \"public\".\"inventory_consumptions\";\n\nCREATE POLICY \"inventory_consumptions_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_consumptions\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_movements\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_movements\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_movements_organization_id_isolation_select\" ON \"public\".\"inventory_movements\";\n\nCREATE POLICY \"inventory_movements_organization_id_isolation_select\"\n  ON \"public\".\"inventory_movements\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_movements_organization_id_isolation_insert\" ON \"public\".\"inventory_movements\";\n\nCREATE POLICY \"inventory_movements_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_movements\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_operation_receipts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_operation_receipts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_operation_receipts_organization_id_isolation_select\" ON \"public\".\"inventory_operation_receipts\";\n\nCREATE POLICY \"inventory_operation_receipts_organization_id_isolation_select\"\n  ON \"public\".\"inventory_operation_receipts\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_operation_receipts_organization_id_isolation_insert\" ON \"public\".\"inventory_operation_receipts\";\n\nCREATE POLICY \"inventory_operation_receipts_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_operation_receipts\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inventory_workspaces\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inventory_workspaces\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inventory_workspaces_organization_id_isolation_select\" ON \"public\".\"inventory_workspaces\";\n\nCREATE POLICY \"inventory_workspaces_organization_id_isolation_select\"\n  ON \"public\".\"inventory_workspaces\"\n  AS PERMISSIVE\n  FOR SELECT\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nDROP POLICY IF EXISTS \"inventory_workspaces_organization_id_isolation_insert\" ON \"public\".\"inventory_workspaces\";\n\nCREATE POLICY \"inventory_workspaces_organization_id_isolation_insert\"\n  ON \"public\".\"inventory_workspaces\"\n  AS PERMISSIVE\n  FOR INSERT\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_responsible_persons\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_responsible_persons\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_responsible_persons_organization_id_isolation\" ON \"public\".\"job_responsible_persons\";\n\nCREATE POLICY \"job_responsible_persons_organization_id_isolation\"\n  ON \"public\".\"job_responsible_persons\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_handoffs\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_handoffs\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_handoffs_organization_id_isolation\" ON \"public\".\"job_handoffs\";\n\nCREATE POLICY \"job_handoffs_organization_id_isolation\"\n  ON \"public\".\"job_handoffs\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_responsibility_events\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_responsibility_events\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_responsibility_events_organization_id_isolation\" ON \"public\".\"job_responsibility_events\";\n\nCREATE POLICY \"job_responsibility_events_organization_id_isolation\"\n  ON \"public\".\"job_responsibility_events\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_handoff_decisions\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_handoff_decisions\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_handoff_decisions_organization_id_isolation\" ON \"public\".\"job_handoff_decisions\";\n\nCREATE POLICY \"job_handoff_decisions_organization_id_isolation\"\n  ON \"public\".\"job_handoff_decisions\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_handoff_operation_receipts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_handoff_operation_receipts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_handoff_operation_receipts_organization_id_isolation\" ON \"public\".\"job_handoff_operation_receipts\";\n\nCREATE POLICY \"job_handoff_operation_receipts_organization_id_isolation\"\n  ON \"public\".\"job_handoff_operation_receipts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"customer_updates\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"customer_updates\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"customer_updates_organization_id_isolation\" ON \"public\".\"customer_updates\";\n\nCREATE POLICY \"customer_updates_organization_id_isolation\"\n  ON \"public\".\"customer_updates\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"customer_update_attempts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"customer_update_attempts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"customer_update_attempts_organization_id_isolation\" ON \"public\".\"customer_update_attempts\";\n\nCREATE POLICY \"customer_update_attempts_organization_id_isolation\"\n  ON \"public\".\"customer_update_attempts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"customer_update_operation_receipts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"customer_update_operation_receipts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"customer_update_operation_receipts_organization_id_isolation\" ON \"public\".\"customer_update_operation_receipts\";\n\nCREATE POLICY \"customer_update_operation_receipts_organization_id_isolation\"\n  ON \"public\".\"customer_update_operation_receipts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"rfis\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"rfis\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"rfis_organization_id_isolation\" ON \"public\".\"rfis\";\n\nCREATE POLICY \"rfis_organization_id_isolation\"\n  ON \"public\".\"rfis\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"submittals\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"submittals\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"submittals_organization_id_isolation\" ON \"public\".\"submittals\";\n\nCREATE POLICY \"submittals_organization_id_isolation\"\n  ON \"public\".\"submittals\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"schedule_tasks\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"schedule_tasks\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"schedule_tasks_organization_id_isolation\" ON \"public\".\"schedule_tasks\";\n\nCREATE POLICY \"schedule_tasks_organization_id_isolation\"\n  ON \"public\".\"schedule_tasks\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"daily_logs\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"daily_logs\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"daily_logs_organization_id_isolation\" ON \"public\".\"daily_logs\";\n\nCREATE POLICY \"daily_logs_organization_id_isolation\"\n  ON \"public\".\"daily_logs\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"inspections\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inspections\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inspections_organization_id_isolation\" ON \"public\".\"inspections\";\n\nCREATE POLICY \"inspections_organization_id_isolation\"\n  ON \"public\".\"inspections\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"safety_incidents\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"safety_incidents\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"safety_incidents_organization_id_isolation\" ON \"public\".\"safety_incidents\";\n\nCREATE POLICY \"safety_incidents_organization_id_isolation\"\n  ON \"public\".\"safety_incidents\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"pay_applications\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"pay_applications\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"pay_applications_organization_id_isolation\" ON \"public\".\"pay_applications\";\n\nCREATE POLICY \"pay_applications_organization_id_isolation\"\n  ON \"public\".\"pay_applications\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"punch_items\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"punch_items\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"punch_items_organization_id_isolation\" ON \"public\".\"punch_items\";\n\nCREATE POLICY \"punch_items_organization_id_isolation\"\n  ON \"public\".\"punch_items\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"projects\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"projects\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"projects_organization_id_isolation\" ON \"public\".\"projects\";\n\nCREATE POLICY \"projects_organization_id_isolation\"\n  ON \"public\".\"projects\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_inquiries\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_inquiries\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_inquiries_organization_id_isolation\" ON \"public\".\"job_inquiries\";\n\nCREATE POLICY \"job_inquiries_organization_id_isolation\"\n  ON \"public\".\"job_inquiries\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_followups\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_followups\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_followups_organization_id_isolation\" ON \"public\".\"job_followups\";\n\nCREATE POLICY \"job_followups_organization_id_isolation\"\n  ON \"public\".\"job_followups\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_quote_versions\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_quote_versions\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_quote_versions_organization_id_isolation\" ON \"public\".\"job_quote_versions\";\n\nCREATE POLICY \"job_quote_versions_organization_id_isolation\"\n  ON \"public\".\"job_quote_versions\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_customer_acceptances\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_customer_acceptances\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_customer_acceptances_organization_id_isolation\" ON \"public\".\"job_customer_acceptances\";\n\nCREATE POLICY \"job_customer_acceptances_organization_id_isolation\"\n  ON \"public\".\"job_customer_acceptances\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_bookings\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_bookings\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_bookings_organization_id_isolation\" ON \"public\".\"job_bookings\";\n\nCREATE POLICY \"job_bookings_organization_id_isolation\"\n  ON \"public\".\"job_bookings\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_completions\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_completions\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_completions_organization_id_isolation\" ON \"public\".\"job_completions\";\n\nCREATE POLICY \"job_completions_organization_id_isolation\"\n  ON \"public\".\"job_completions\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_invoice_drafts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_invoice_drafts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_invoice_drafts_organization_id_isolation\" ON \"public\".\"job_invoice_drafts\";\n\nCREATE POLICY \"job_invoice_drafts_organization_id_isolation\"\n  ON \"public\".\"job_invoice_drafts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_deposits\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_deposits\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_deposits_organization_id_isolation\" ON \"public\".\"job_deposits\";\n\nCREATE POLICY \"job_deposits_organization_id_isolation\"\n  ON \"public\".\"job_deposits\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_deposit_refunds\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_deposit_refunds\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_deposit_refunds_organization_id_isolation\" ON \"public\".\"job_deposit_refunds\";\n\nCREATE POLICY \"job_deposit_refunds_organization_id_isolation\"\n  ON \"public\".\"job_deposit_refunds\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_deposit_allocations\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_deposit_allocations\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_deposit_allocations_organization_id_isolation\" ON \"public\".\"job_deposit_allocations\";\n\nCREATE POLICY \"job_deposit_allocations_organization_id_isolation\"\n  ON \"public\".\"job_deposit_allocations\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"job_operation_receipts\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"job_operation_receipts\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"job_operation_receipts_organization_id_isolation\" ON \"public\".\"job_operation_receipts\";\n\nCREATE POLICY \"job_operation_receipts_organization_id_isolation\"\n  ON \"public\".\"job_operation_receipts\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid)\n  WITH CHECK (\"organization_id\" = NULLIF(current_setting('app.tenant_id', TRUE), '')::uuid);\n\nALTER TABLE \"public\".\"bid_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"bid_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"bid_transition_receipt_actor_write\" ON \"public\".\"bid_transition_receipt\";\n\nCREATE POLICY \"bid_transition_receipt_actor_write\"\n  ON \"public\".\"bid_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"subcontract_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"subcontract_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"subcontract_transition_receipt_actor_write\" ON \"public\".\"subcontract_transition_receipt\";\n\nCREATE POLICY \"subcontract_transition_receipt_actor_write\"\n  ON \"public\".\"subcontract_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"change_order_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"change_order_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"change_order_transition_receipt_actor_write\" ON \"public\".\"change_order_transition_receipt\";\n\nCREATE POLICY \"change_order_transition_receipt_actor_write\"\n  ON \"public\".\"change_order_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"rfi_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"rfi_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"rfi_transition_receipt_actor_write\" ON \"public\".\"rfi_transition_receipt\";\n\nCREATE POLICY \"rfi_transition_receipt_actor_write\"\n  ON \"public\".\"rfi_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"submittal_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"submittal_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"submittal_transition_receipt_actor_write\" ON \"public\".\"submittal_transition_receipt\";\n\nCREATE POLICY \"submittal_transition_receipt_actor_write\"\n  ON \"public\".\"submittal_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"inspection_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"inspection_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"inspection_transition_receipt_actor_write\" ON \"public\".\"inspection_transition_receipt\";\n\nCREATE POLICY \"inspection_transition_receipt_actor_write\"\n  ON \"public\".\"inspection_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"safety_incident_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"safety_incident_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"safety_incident_transition_receipt_actor_write\" ON \"public\".\"safety_incident_transition_receipt\";\n\nCREATE POLICY \"safety_incident_transition_receipt_actor_write\"\n  ON \"public\".\"safety_incident_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"pay_application_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"pay_application_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"pay_application_transition_receipt_actor_write\" ON \"public\".\"pay_application_transition_receipt\";\n\nCREATE POLICY \"pay_application_transition_receipt_actor_write\"\n  ON \"public\".\"pay_application_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"punch_item_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"punch_item_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"punch_item_transition_receipt_actor_write\" ON \"public\".\"punch_item_transition_receipt\";\n\nCREATE POLICY \"punch_item_transition_receipt_actor_write\"\n  ON \"public\".\"punch_item_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nALTER TABLE \"public\".\"project_transition_receipt\" ENABLE ROW LEVEL SECURITY;\n\nALTER TABLE \"public\".\"project_transition_receipt\" FORCE ROW LEVEL SECURITY;\n\nDROP POLICY IF EXISTS \"project_transition_receipt_actor_write\" ON \"public\".\"project_transition_receipt\";\n\nCREATE POLICY \"project_transition_receipt_actor_write\"\n  ON \"public\".\"project_transition_receipt\"\n  AS PERMISSIVE\n  FOR ALL\n  USING (\"actor_id\" = current_setting('app.user_id', TRUE))\n  WITH CHECK (\"actor_id\" = current_setting('app.user_id', TRUE));\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_stock_basises\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_stock_basises_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_stock_basises';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_stock_basises_append_only\" ON \"public\".\"inventory_stock_basises\";\n\nCREATE TRIGGER \"inventory_stock_basises_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_stock_basises\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_stock_basises_reject_mutation\"();\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_reservations\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_reservations_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_reservations';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_reservations_append_only\" ON \"public\".\"inventory_reservations\";\n\nCREATE TRIGGER \"inventory_reservations_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_reservations\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_reservations_reject_mutation\"();\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_consumptions\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_consumptions_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_consumptions';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_consumptions_append_only\" ON \"public\".\"inventory_consumptions\";\n\nCREATE TRIGGER \"inventory_consumptions_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_consumptions\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_consumptions_reject_mutation\"();\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_movements\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_movements_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_movements';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_movements_append_only\" ON \"public\".\"inventory_movements\";\n\nCREATE TRIGGER \"inventory_movements_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_movements\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_movements_reject_mutation\"();\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_operation_receipts\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_operation_receipts_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_operation_receipts';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_operation_receipts_append_only\" ON \"public\".\"inventory_operation_receipts\";\n\nCREATE TRIGGER \"inventory_operation_receipts_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_operation_receipts\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_operation_receipts_reject_mutation\"();\n\nREVOKE UPDATE, DELETE ON TABLE \"public\".\"inventory_workspaces\" FROM PUBLIC;\n\nCREATE OR REPLACE FUNCTION \"public\".\"inventory_workspaces_reject_mutation\"()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  RAISE EXCEPTION 'append_only: UPDATE and DELETE are forbidden on inventory_workspaces';\nEND;\n$$;\n\nDROP TRIGGER IF EXISTS \"inventory_workspaces_append_only\" ON \"public\".\"inventory_workspaces\";\n\nCREATE TRIGGER \"inventory_workspaces_append_only\"\n  BEFORE UPDATE OR DELETE ON \"public\".\"inventory_workspaces\"\n  FOR EACH STATEMENT\n  EXECUTE FUNCTION \"public\".\"inventory_workspaces_reject_mutation\"();",
+  "viewsSql": "-- ── Contract views: one tenant-scoped SECURITY INVOKER function per view (served by /api/views/:id) ──\n-- view BidsDueInRange (Bid) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: bids.organization_id [TenantTenantIsolation1], clients.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_bids_due_in_range\"(p_tenant_id uuid, p_range_from date, p_range_to date)\nRETURNS TABLE (\"id\" uuid, \"title\" text, \"due_date\" date, \"bid_amount\" bigint, \"status\" text, \"client_name\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"title\")::text AS \"title\",\n       (t.\"due_date\")::date AS \"due_date\",\n       round((t.\"bid_amount\") * 100)::bigint AS \"bid_amount\",\n       (t.\"status\")::text AS \"status\",\n       (\"l_client\".\"name\")::text AS \"client_name\"\nFROM \"public\".\"bids\" AS t\nLEFT JOIN \"public\".\"clients\" AS \"l_client\" ON \"l_client\".\"id\" = t.\"client_id\" AND \"l_client\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND (t.\"due_date\" >= p_range_from AND t.\"due_date\" < p_range_to)\nORDER BY \"due_date\" ASC, \"title\" ASC, t.\"id\" ASC\n$view$;\n\n-- view BilledByMonth (PayApplication) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: pay_applications.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_billed_by_month\"(p_tenant_id uuid, p_range_from date, p_range_to date)\nRETURNS TABLE (\"month\" date, \"billed\" bigint)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (date_trunc('month', t.\"period_end_date\")::date)::date AS \"month\",\n       round((COALESCE(sum(t.\"work_completed_amount\"), 0)) * 100)::bigint AS \"billed\"\nFROM \"public\".\"pay_applications\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\n  AND (t.\"period_end_date\" >= p_range_from AND t.\"period_end_date\" < p_range_to)\nGROUP BY 1\nORDER BY \"month\" ASC\n$view$;\n\n-- view ChangeOrdersByStatus (ChangeOrder) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: change_orders.organization_id [TenantTenantIsolation1], projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_change_orders_by_status\"(p_tenant_id uuid, p_status text)\nRETURNS TABLE (\"id\" uuid, \"title\" text, \"project_id\" uuid, \"project_name\" text, \"amount\" bigint, \"schedule_days\" int4, \"status\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"title\")::text AS \"title\",\n       (t.\"project_id\")::uuid AS \"project_id\",\n       (\"l_project\".\"name\")::text AS \"project_name\",\n       round((t.\"amount\") * 100)::bigint AS \"amount\",\n       (t.\"schedule_days\")::int4 AS \"schedule_days\",\n       (t.\"status\")::text AS \"status\"\nFROM \"public\".\"change_orders\" AS t\nLEFT JOIN \"public\".\"projects\" AS \"l_project\" ON \"l_project\".\"id\" = t.\"project_id\" AND \"l_project\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\")::text = p_status)\nORDER BY \"amount\" DESC, \"title\" ASC, t.\"id\" ASC\n$view$;\n\n-- view CollectedByMonth (PayApplication) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: pay_applications.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_collected_by_month\"(p_tenant_id uuid, p_range_from date, p_range_to date)\nRETURNS TABLE (\"month\" date, \"collected\" bigint)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (date_trunc('month', t.\"period_end_date\")::date)::date AS \"month\",\n       round((COALESCE(sum(t.\"amount_due\"), 0)) * 100)::bigint AS \"collected\"\nFROM \"public\".\"pay_applications\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\" = 'paid') AND (t.\"period_end_date\" >= p_range_from AND t.\"period_end_date\" < p_range_to))\nGROUP BY 1\nORDER BY \"month\" ASC\n$view$;\n\n-- view CustomersDirectory (Client) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: clients.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_customers_directory\"(p_tenant_id uuid, p_limit int4 DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"name\" text, \"contact_name\" text, \"email_address\" text, \"phone_number\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"name\")::text AS \"name\",\n       (t.\"contact_name\")::text AS \"contact_name\",\n       (t.\"email_address\")::text AS \"email_address\",\n       (t.\"phone_number\")::text AS \"phone_number\"\nFROM \"public\".\"clients\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\nORDER BY \"name\" ASC, t.\"id\" ASC\nLIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 0), 500)\n$view$;\n\n-- view DailyLogsRecent (DailyLog) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: daily_logs.organization_id [TenantTenantIsolation1], projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_daily_logs_recent\"(p_tenant_id uuid, p_limit int4 DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"log_date\" date, \"weather\" text, \"crew_count\" int4, \"summary_of_work\" text, \"project_id\" uuid, \"project_name\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"log_date\")::date AS \"log_date\",\n       (t.\"weather\")::text AS \"weather\",\n       (t.\"crew_count\")::int4 AS \"crew_count\",\n       (t.\"summary_of_work\")::text AS \"summary_of_work\",\n       (t.\"project_id\")::uuid AS \"project_id\",\n       (\"l_project\".\"name\")::text AS \"project_name\"\nFROM \"public\".\"daily_logs\" AS t\nLEFT JOIN \"public\".\"projects\" AS \"l_project\" ON \"l_project\".\"id\" = t.\"project_id\" AND \"l_project\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\nORDER BY \"log_date\" DESC, t.\"id\" ASC\nLIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 0), 500)\n$view$;\n\n-- view EstimatesByStatus (Bid) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: bids.organization_id [TenantTenantIsolation1], clients.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_estimates_by_status\"(p_tenant_id uuid, p_status text)\nRETURNS TABLE (\"id\" uuid, \"title\" text, \"client_name\" text, \"bid_amount\" bigint, \"estimated_cost\" bigint, \"due_date\" date, \"status\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"title\")::text AS \"title\",\n       (\"l_client\".\"name\")::text AS \"client_name\",\n       round((t.\"bid_amount\") * 100)::bigint AS \"bid_amount\",\n       round((t.\"estimated_cost\") * 100)::bigint AS \"estimated_cost\",\n       (t.\"due_date\")::date AS \"due_date\",\n       (t.\"status\")::text AS \"status\"\nFROM \"public\".\"bids\" AS t\nLEFT JOIN \"public\".\"clients\" AS \"l_client\" ON \"l_client\".\"id\" = t.\"client_id\" AND \"l_client\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\")::text = p_status)\nORDER BY \"bid_amount\" DESC, \"title\" ASC, t.\"id\" ASC\n$view$;\n\n-- view MaterialsOnHand (Material) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: materials.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_materials_on_hand\"(p_tenant_id uuid, p_limit int4 DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"name\" text, \"sku\" text, \"unit\" text, \"quantity_on_hand\" numeric, \"unit_cost\" bigint)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"name\")::text AS \"name\",\n       (t.\"sku\")::text AS \"sku\",\n       (t.\"unit\")::text AS \"unit\",\n       (t.\"quantity_on_hand\")::numeric AS \"quantity_on_hand\",\n       round((t.\"unit_cost\") * 100)::bigint AS \"unit_cost\"\nFROM \"public\".\"materials\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\nORDER BY \"quantity_on_hand\" ASC, \"name\" ASC, t.\"id\" ASC\nLIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 0), 500)\n$view$;\n\n-- view PayAppsOutstanding (PayApplication) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: pay_applications.organization_id [TenantTenantIsolation1], projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_pay_apps_outstanding\"(p_tenant_id uuid)\nRETURNS TABLE (\"id\" uuid, \"application_number\" text, \"project_id\" uuid, \"project_name\" text, \"period_end_date\" date, \"amount_due\" bigint, \"status\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"application_number\")::text AS \"application_number\",\n       (t.\"project_id\")::uuid AS \"project_id\",\n       (\"l_project\".\"name\")::text AS \"project_name\",\n       (t.\"period_end_date\")::date AS \"period_end_date\",\n       round((t.\"amount_due\") * 100)::bigint AS \"amount_due\",\n       (t.\"status\")::text AS \"status\"\nFROM \"public\".\"pay_applications\" AS t\nLEFT JOIN \"public\".\"projects\" AS \"l_project\" ON \"l_project\".\"id\" = t.\"project_id\" AND \"l_project\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\" = 'submitted') OR (t.\"status\" = 'approved'))\nORDER BY \"period_end_date\" ASC, t.\"id\" ASC\n$view$;\n\n-- view PayrollByPeriod (PayrollEntry) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: payroll_entries.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_payroll_by_period\"(p_tenant_id uuid, p_limit int4 DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"worker_name\" text, \"period_end_date\" date, \"hours\" numeric, \"gross_pay\" bigint, \"status\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"worker_name\")::text AS \"worker_name\",\n       (t.\"period_end_date\")::date AS \"period_end_date\",\n       (t.\"hours\")::numeric AS \"hours\",\n       round((t.\"gross_pay\") * 100)::bigint AS \"gross_pay\",\n       (t.\"status\")::text AS \"status\"\nFROM \"public\".\"payroll_entries\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\nORDER BY \"period_end_date\" DESC, \"gross_pay\" DESC, t.\"id\" ASC\nLIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 0), 500)\n$view$;\n\n-- view PriceBook (PriceItem) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: price_items.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_price_book\"(p_tenant_id uuid, p_limit int4 DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"name\" text, \"category\" text, \"unit\" text, \"unit_price\" bigint)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"name\")::text AS \"name\",\n       (t.\"category\")::text AS \"category\",\n       (t.\"unit\")::text AS \"unit\",\n       round((t.\"unit_price\") * 100)::bigint AS \"unit_price\"\nFROM \"public\".\"price_items\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\nORDER BY \"name\" ASC, t.\"id\" ASC\nLIMIT LEAST(GREATEST(COALESCE(p_limit, 500), 0), 500)\n$view$;\n\n-- view ProjectFigures (Project) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: projects.organization_id [TenantTenantIsolation1], budget_lines.organization_id [TenantTenantIsolation1], change_orders.organization_id [TenantTenantIsolation1], pay_applications.organization_id [TenantTenantIsolation1], punch_items.organization_id [TenantTenantIsolation1], rfis.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_project_figures\"(p_tenant_id uuid, p_project uuid DEFAULT NULL)\nRETURNS TABLE (\"id\" uuid, \"name\" text, \"contract_value\" bigint, \"approved_changes\" bigint, \"revised_contract\" bigint, \"budget\" bigint, \"committed_cost\" bigint, \"cost_to_date\" bigint, \"margin_at_budget\" bigint, \"billed_to_date\" bigint, \"percent_billed\" numeric, \"backlog\" bigint, \"retainage_held\" bigint, \"collected\" bigint, \"open_rfis\" int4, \"open_punch_items\" int4)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"name\")::text AS \"name\",\n       round((\"f_contract_value\".v) * 100)::bigint AS \"contract_value\",\n       round((\"f_approved_changes\".v) * 100)::bigint AS \"approved_changes\",\n       round((\"f_revised_contract\".v) * 100)::bigint AS \"revised_contract\",\n       round((\"f_budget\".v) * 100)::bigint AS \"budget\",\n       round((\"f_committed_cost\".v) * 100)::bigint AS \"committed_cost\",\n       round((\"f_cost_to_date\".v) * 100)::bigint AS \"cost_to_date\",\n       round((\"f_margin_at_budget\".v) * 100)::bigint AS \"margin_at_budget\",\n       round((\"f_billed_to_date\".v) * 100)::bigint AS \"billed_to_date\",\n       (\"f_percent_billed\".v)::numeric AS \"percent_billed\",\n       round((\"f_backlog\".v) * 100)::bigint AS \"backlog\",\n       round((\"f_retainage_held\".v) * 100)::bigint AS \"retainage_held\",\n       round((\"f_collected\".v) * 100)::bigint AS \"collected\",\n       (\"f_open_rfis\".v)::int4 AS \"open_rfis\",\n       (\"f_open_punch_items\".v)::int4 AS \"open_punch_items\"\nFROM \"public\".\"projects\" AS t\nLEFT JOIN LATERAL (SELECT COALESCE(sum(r.\"amount\") FILTER (WHERE (r.\"status\" = 'approved')), 0) AS a0 FROM \"public\".\"change_orders\" AS r WHERE r.\"organization_id\" = p_tenant_id AND r.\"project_id\" = t.\"id\") AS \"g_change_orders\" ON TRUE\nLEFT JOIN LATERAL (SELECT COALESCE(sum(r.\"budget_amount\"), 0) AS a0, COALESCE(sum(r.\"committed_cost\"), 0) AS a1, COALESCE(sum(r.\"actual_cost\"), 0) AS a2 FROM \"public\".\"budget_lines\" AS r WHERE r.\"organization_id\" = p_tenant_id AND r.\"project_id\" = t.\"id\") AS \"g_budget_lines\" ON TRUE\nLEFT JOIN LATERAL (SELECT COALESCE(sum(r.\"work_completed_amount\"), 0) AS a0, COALESCE(sum(r.\"retainage_amount\"), 0) AS a1, COALESCE(sum(r.\"amount_due\") FILTER (WHERE (r.\"status\" = 'paid')), 0) AS a2 FROM \"public\".\"pay_applications\" AS r WHERE r.\"organization_id\" = p_tenant_id AND r.\"project_id\" = t.\"id\") AS \"g_pay_applications\" ON TRUE\nLEFT JOIN LATERAL (SELECT count(*) FILTER (WHERE (r.\"status\" = 'open')) AS a0 FROM \"public\".\"rfis\" AS r WHERE r.\"organization_id\" = p_tenant_id AND r.\"project_id\" = t.\"id\") AS \"g_rfis\" ON TRUE\nLEFT JOIN LATERAL (SELECT count(*) FILTER (WHERE (r.\"status\" = 'open')) AS a0 FROM \"public\".\"punch_items\" AS r WHERE r.\"organization_id\" = p_tenant_id AND r.\"project_id\" = t.\"id\") AS \"g_punch_items\" ON TRUE\nCROSS JOIN LATERAL (SELECT t.\"contract_value\" AS v) AS \"f_contract_value\"\nCROSS JOIN LATERAL (SELECT \"g_change_orders\".a0 AS v) AS \"f_approved_changes\"\nCROSS JOIN LATERAL (SELECT (\"f_contract_value\".v + \"f_approved_changes\".v) AS v) AS \"f_revised_contract\"\nCROSS JOIN LATERAL (SELECT \"g_budget_lines\".a0 AS v) AS \"f_budget\"\nCROSS JOIN LATERAL (SELECT \"g_budget_lines\".a1 AS v) AS \"f_committed_cost\"\nCROSS JOIN LATERAL (SELECT \"g_budget_lines\".a2 AS v) AS \"f_cost_to_date\"\nCROSS JOIN LATERAL (SELECT (\"f_revised_contract\".v - \"f_budget\".v) AS v) AS \"f_margin_at_budget\"\nCROSS JOIN LATERAL (SELECT \"g_pay_applications\".a0 AS v) AS \"f_billed_to_date\"\nCROSS JOIN LATERAL (SELECT ((\"f_billed_to_date\".v / NULLIF(\"f_revised_contract\".v, 0)) * 100) AS v) AS \"f_percent_billed\"\nCROSS JOIN LATERAL (SELECT (\"f_revised_contract\".v - \"f_billed_to_date\".v) AS v) AS \"f_backlog\"\nCROSS JOIN LATERAL (SELECT \"g_pay_applications\".a1 AS v) AS \"f_retainage_held\"\nCROSS JOIN LATERAL (SELECT \"g_pay_applications\".a2 AS v) AS \"f_collected\"\nCROSS JOIN LATERAL (SELECT \"g_rfis\".a0 AS v) AS \"f_open_rfis\"\nCROSS JOIN LATERAL (SELECT \"g_punch_items\".a0 AS v) AS \"f_open_punch_items\"\nWHERE t.\"organization_id\" = p_tenant_id\n  AND (p_project IS NULL OR t.\"id\" = p_project)\nORDER BY t.\"name\" ASC, t.\"id\" ASC\n$view$;\n\n-- view ProjectStatusCounts (Project) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_project_status_counts\"(p_tenant_id uuid)\nRETURNS TABLE (\"status\" text, \"project_count\" int4)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"status\")::text AS \"status\",\n       (count(*))::int4 AS \"project_count\"\nFROM \"public\".\"projects\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\nGROUP BY 1\nORDER BY \"status\" ASC\n$view$;\n\n-- view PunchItemsOpenCount (PunchItem) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: punch_items.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_punch_items_open_count\"(p_tenant_id uuid, p_project uuid DEFAULT NULL)\nRETURNS TABLE (\"open_count\" int4)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (count(*))::int4 AS \"open_count\"\nFROM \"public\".\"punch_items\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\" = 'open') AND (p_project IS NULL OR t.\"project_id\" = p_project))\n$view$;\n\n-- view RfisByStatus (Rfi) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: rfis.organization_id [TenantTenantIsolation1], projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_rfis_by_status\"(p_tenant_id uuid, p_status text)\nRETURNS TABLE (\"id\" uuid, \"subject\" text, \"project_id\" uuid, \"project_name\" text, \"due_date\" date, \"status\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"subject\")::text AS \"subject\",\n       (t.\"project_id\")::uuid AS \"project_id\",\n       (\"l_project\".\"name\")::text AS \"project_name\",\n       (t.\"due_date\")::date AS \"due_date\",\n       (t.\"status\")::text AS \"status\"\nFROM \"public\".\"rfis\" AS t\nLEFT JOIN \"public\".\"projects\" AS \"l_project\" ON \"l_project\".\"id\" = t.\"project_id\" AND \"l_project\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND ((t.\"status\")::text = p_status)\nORDER BY \"due_date\" ASC, \"subject\" ASC, t.\"id\" ASC\n$view$;\n\n-- view ScheduleTasksInRange (ScheduleTask) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: schedule_tasks.organization_id [TenantTenantIsolation1], projects.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_schedule_tasks_in_range\"(p_tenant_id uuid, p_range_from date, p_range_to date)\nRETURNS TABLE (\"id\" uuid, \"name\" text, \"start_date\" date, \"finish_date\" date, \"percent_complete\" numeric, \"project_id\" uuid, \"project_name\" text)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"name\")::text AS \"name\",\n       (t.\"start_date\")::date AS \"start_date\",\n       (t.\"finish_date\")::date AS \"finish_date\",\n       (t.\"percent_complete\")::numeric AS \"percent_complete\",\n       (t.\"project_id\")::uuid AS \"project_id\",\n       (\"l_project\".\"name\")::text AS \"project_name\"\nFROM \"public\".\"schedule_tasks\" AS t\nLEFT JOIN \"public\".\"projects\" AS \"l_project\" ON \"l_project\".\"id\" = t.\"project_id\" AND \"l_project\".\"organization_id\" = p_tenant_id\nWHERE t.\"organization_id\" = p_tenant_id\n  AND (t.\"start_date\" < p_range_to AND t.\"finish_date\" >= p_range_from)\nORDER BY \"start_date\" ASC, \"name\" ASC, t.\"id\" ASC\n$view$;\n\n-- view SubcontractorInsuranceExpiring (Subcontractor) · contract sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7\n-- tenant: subcontractors.organization_id [TenantTenantIsolation1]\nCREATE OR REPLACE FUNCTION \"public\".\"view_subcontractor_insurance_expiring\"(p_tenant_id uuid, p_range_from date, p_range_to date)\nRETURNS TABLE (\"id\" uuid, \"company_name\" text, \"trade\" text, \"insurance_expiry_date\" date)\nLANGUAGE sql STABLE SECURITY INVOKER PARALLEL SAFE\nAS $view$\nSELECT (t.\"id\")::uuid AS \"id\",\n       (t.\"company_name\")::text AS \"company_name\",\n       (t.\"trade\")::text AS \"trade\",\n       (t.\"insurance_expiry_date\")::date AS \"insurance_expiry_date\"\nFROM \"public\".\"subcontractors\" AS t\nWHERE t.\"organization_id\" = p_tenant_id\n  AND (t.\"insurance_expiry_date\" >= p_range_from AND t.\"insurance_expiry_date\" < p_range_to)\nORDER BY \"insurance_expiry_date\" ASC, \"company_name\" ASC, t.\"id\" ASC\n$view$;\n\n-- ── Indexes the view functions read through ──\n-- views: bids_due_in_range\nCREATE INDEX IF NOT EXISTS \"bids_organization_id_due_date_view_idx\" ON \"public\".\"bids\" (\"organization_id\", \"due_date\");\n-- views: estimates_by_status\nCREATE INDEX IF NOT EXISTS \"bids_organization_id_status_view_idx\" ON \"public\".\"bids\" (\"organization_id\", \"status\");\n-- views: project_figures\nCREATE INDEX IF NOT EXISTS \"budget_lines_organization_id_project_id_view_idx\" ON \"public\".\"budget_lines\" (\"organization_id\", \"project_id\");\n-- views: project_figures\nCREATE INDEX IF NOT EXISTS \"change_orders_organization_id_project_id_status_view_idx\" ON \"public\".\"change_orders\" (\"organization_id\", \"project_id\", \"status\");\n-- views: change_orders_by_status\nCREATE INDEX IF NOT EXISTS \"change_orders_organization_id_status_view_idx\" ON \"public\".\"change_orders\" (\"organization_id\", \"status\");\n-- views: customers_directory\nCREATE INDEX IF NOT EXISTS \"clients_organization_id_name_view_idx\" ON \"public\".\"clients\" (\"organization_id\", \"name\");\n-- views: daily_logs_recent\nCREATE INDEX IF NOT EXISTS \"daily_logs_organization_id_log_date_view_idx\" ON \"public\".\"daily_logs\" (\"organization_id\", \"log_date\" DESC);\n-- views: materials_on_hand\nCREATE INDEX IF NOT EXISTS \"materials_organization_id_quantity_on_hand_view_idx\" ON \"public\".\"materials\" (\"organization_id\", \"quantity_on_hand\");\n-- views: billed_by_month\nCREATE INDEX IF NOT EXISTS \"pay_applications_organization_id_period_end_date_view_idx\" ON \"public\".\"pay_applications\" (\"organization_id\", \"period_end_date\");\n-- views: project_figures\nCREATE INDEX IF NOT EXISTS \"pay_applications_organization_id_project_id_status_view_idx\" ON \"public\".\"pay_applications\" (\"organization_id\", \"project_id\", \"status\");\n-- views: collected_by_month, pay_apps_outstanding\nCREATE INDEX IF NOT EXISTS \"pay_applications_organization_id_status_period_end_dat_1519a8f8\" ON \"public\".\"pay_applications\" (\"organization_id\", \"status\", \"period_end_date\");\n-- views: payroll_by_period\nCREATE INDEX IF NOT EXISTS \"payroll_entries_organization_id_period_end_date_view_idx\" ON \"public\".\"payroll_entries\" (\"organization_id\", \"period_end_date\" DESC);\n-- views: price_book\nCREATE INDEX IF NOT EXISTS \"price_items_organization_id_name_view_idx\" ON \"public\".\"price_items\" (\"organization_id\", \"name\");\n-- views: project_status_counts\nCREATE INDEX IF NOT EXISTS \"projects_organization_id_status_view_idx\" ON \"public\".\"projects\" (\"organization_id\", \"status\");\n-- views: project_figures\nCREATE INDEX IF NOT EXISTS \"punch_items_organization_id_project_id_status_view_idx\" ON \"public\".\"punch_items\" (\"organization_id\", \"project_id\", \"status\");\n-- views: punch_items_open_count\nCREATE INDEX IF NOT EXISTS \"punch_items_organization_id_status_project_id_view_idx\" ON \"public\".\"punch_items\" (\"organization_id\", \"status\", \"project_id\");\n-- views: project_figures\nCREATE INDEX IF NOT EXISTS \"rfis_organization_id_project_id_status_view_idx\" ON \"public\".\"rfis\" (\"organization_id\", \"project_id\", \"status\");\n-- views: rfis_by_status\nCREATE INDEX IF NOT EXISTS \"rfis_organization_id_status_view_idx\" ON \"public\".\"rfis\" (\"organization_id\", \"status\");\n-- views: schedule_tasks_in_range\nCREATE INDEX IF NOT EXISTS \"schedule_tasks_organization_id_start_date_view_idx\" ON \"public\".\"schedule_tasks\" (\"organization_id\", \"start_date\");\n-- views: subcontractor_insurance_expiring\nCREATE INDEX IF NOT EXISTS \"subcontractors_organization_id_insurance_expiry_date_view_idx\" ON \"public\".\"subcontractors\" (\"organization_id\", \"insurance_expiry_date\");\n",
+  "manifest": {
+    "views": [
+      {
+        "id": "bids_due_in_range",
+        "params": [
+          {
+            "name": "range",
+            "type": "DateRange",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "billed_by_month",
+        "params": [
+          {
+            "name": "range",
+            "type": "DateRange",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "change_orders_by_status",
+        "params": [
+          {
+            "name": "status",
+            "type": "Status",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "collected_by_month",
+        "params": [
+          {
+            "name": "range",
+            "type": "DateRange",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "customers_directory",
+        "params": [
+          {
+            "name": "limit",
+            "type": "Int",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "daily_logs_recent",
+        "params": [
+          {
+            "name": "limit",
+            "type": "Int",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "estimates_by_status",
+        "params": [
+          {
+            "name": "status",
+            "type": "Status",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "materials_on_hand",
+        "params": [
+          {
+            "name": "limit",
+            "type": "Int",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "pay_apps_outstanding",
+        "params": []
+      },
+      {
+        "id": "payroll_by_period",
+        "params": [
+          {
+            "name": "limit",
+            "type": "Int",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "price_book",
+        "params": [
+          {
+            "name": "limit",
+            "type": "Int",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "project_figures",
+        "params": [
+          {
+            "name": "project",
+            "type": "ProjectId",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "project_status_counts",
+        "params": []
+      },
+      {
+        "id": "punch_items_open_count",
+        "params": [
+          {
+            "name": "project",
+            "type": "ProjectId",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "rfis_by_status",
+        "params": [
+          {
+            "name": "status",
+            "type": "Status",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "schedule_tasks_in_range",
+        "params": [
+          {
+            "name": "range",
+            "type": "DateRange",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "subcontractor_insurance_expiring",
+        "params": [
+          {
+            "name": "range",
+            "type": "DateRange",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "sqlHashes": {
+    "bids_due_in_range": "31a43bf9df61e290ee102d85d0359ce9c7f6f8a501788ddb270d161813ac5151",
+    "billed_by_month": "6b74b8861918cb12874cfe3a784224649ff6a0e78bc25fff869d295fd0916c40",
+    "change_orders_by_status": "3452ccb64279a71613ef9a114c576a0f1a69d4f8916d01ed0c56489978a5b028",
+    "collected_by_month": "4121510d0a2257862721475851dcdd2bdc668c6d46ff398a0c459f4400f0f4f9",
+    "customers_directory": "9ad426984ef05d5a131273485e119097cdef93ecf019b2ce85c6a0e8c0fe48fe",
+    "daily_logs_recent": "974738a6f75cdf69c000d045e6692347b9e62e097290aa6d68b5bffaeb83d917",
+    "estimates_by_status": "8559f1bfdb411be4301e48ae097b1dd3c22f8b50e31b17f582d00389594764bd",
+    "materials_on_hand": "21da0c3e15fc643c0b07da9fa55b2223da3d90056d24e04cdfeda29f567a4620",
+    "pay_apps_outstanding": "78e5a5e153882a871fcece714224060be4f915cb7f324a4e4010429c5e5ecffb",
+    "payroll_by_period": "4741a16f0fe20a973f3be6ce6748bf44550245d0f258741e74c8b6d307e5502f",
+    "price_book": "2dca12c2f470426668d9df77ddaad41999b9f4e08a64d8087b39cc469863efcc",
+    "project_figures": "b0d461cc688a563c337342addeb3f4ebbea4179541de88055a51bdb911c53c5a",
+    "project_status_counts": "4100cba14986235992988033e5ac6c0050ddfc3c58bf8e0fe0510e95fd642570",
+    "punch_items_open_count": "8cae88c479427b8d9e7d425727991efc0b597a66e5b67153f17cab09f0cf7f14",
+    "rfis_by_status": "e8e714a34afaaebb0f314ce2603280bc7c2a485a4f2936fcd9cd345599a5c80f",
+    "schedule_tasks_in_range": "b2ab6b40b9a6ff9304b54400bfd2acffb7d4811802b37309dd48a3ad32ec3fb7",
+    "subcontractor_insurance_expiring": "77b1d474f858b0364f7343da836658585d10f3fa5a74418d138780aebbddf80e"
+  },
+  "contractHash": "sha256:7f0b8ada0d1ccf7154b829b64333d624a267ad9209f97d957c23f7f6730c4bb7",
+  "entities": {
+    "Client": {
+      "table": "clients",
+      "columns": [
+        "name",
+        "contact_name",
+        "email_address",
+        "phone_number"
+      ],
+      "required": [
+        "name"
+      ],
+      "moneyColumns": []
+    },
+    "Bid": {
+      "table": "bids",
+      "columns": [
+        "title",
+        "bid_amount",
+        "estimated_cost",
+        "due_date",
+        "scope_summary",
+        "client_id",
+        "project_id",
+        "status",
+        "currency"
+      ],
+      "required": [
+        "title"
+      ],
+      "moneyColumns": [
+        "bid_amount",
+        "estimated_cost"
+      ]
+    },
+    "BudgetLine": {
+      "table": "budget_lines",
+      "columns": [
+        "cost_code",
+        "description",
+        "budget_amount",
+        "committed_cost",
+        "actual_cost",
+        "project_id",
+        "currency"
+      ],
+      "required": [
+        "cost_code"
+      ],
+      "moneyColumns": [
+        "budget_amount",
+        "committed_cost",
+        "actual_cost"
+      ]
+    },
+    "PayrollEntry": {
+      "table": "payroll_entries",
+      "columns": [
+        "worker_name",
+        "period_end_date",
+        "hours",
+        "hourly_rate",
+        "gross_pay",
+        "status",
+        "project_id",
+        "currency"
+      ],
+      "required": [
+        "worker_name"
+      ],
+      "moneyColumns": [
+        "hourly_rate",
+        "gross_pay"
+      ]
+    },
+    "Material": {
+      "table": "materials",
+      "columns": [
+        "name",
+        "sku",
+        "unit",
+        "quantity_on_hand",
+        "unit_cost",
+        "reorder_point",
+        "currency"
+      ],
+      "required": [
+        "name"
+      ],
+      "moneyColumns": [
+        "unit_cost"
+      ]
+    },
+    "PriceItem": {
+      "table": "price_items",
+      "columns": [
+        "name",
+        "category",
+        "unit",
+        "unit_price",
+        "currency"
+      ],
+      "required": [
+        "name"
+      ],
+      "moneyColumns": [
+        "unit_price"
+      ]
+    },
+    "Subcontractor": {
+      "table": "subcontractors",
+      "columns": [
+        "company_name",
+        "trade",
+        "email_address",
+        "phone_number",
+        "insurance_expiry_date"
+      ],
+      "required": [
+        "company_name"
+      ],
+      "moneyColumns": []
+    },
+    "Subcontract": {
+      "table": "subcontracts",
+      "columns": [
+        "scope",
+        "amount",
+        "project_id",
+        "subcontractor_id",
+        "status",
+        "currency"
+      ],
+      "required": [
+        "scope"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "ChangeOrder": {
+      "table": "change_orders",
+      "columns": [
+        "title",
+        "reason",
+        "amount",
+        "schedule_days",
+        "project_id",
+        "status",
+        "currency"
+      ],
+      "required": [
+        "title"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "ExtraCustomerAcceptance": {
+      "table": "extra_customer_acceptances",
+      "columns": [
+        "change_order_id",
+        "work_fingerprint",
+        "evidence_reference",
+        "accepted_amount",
+        "accepted",
+        "recorded_at"
+      ],
+      "required": [
+        "change_order_id",
+        "work_fingerprint",
+        "evidence_reference",
+        "accepted_amount",
+        "recorded_at"
+      ],
+      "moneyColumns": [
+        "accepted_amount"
+      ]
+    },
+    "ExtraJobTerms": {
+      "table": "extra_job_terms",
+      "columns": [
+        "project_id",
+        "commercial",
+        "purchase_order",
+        "evidence_reference"
+      ],
+      "required": [
+        "project_id"
+      ],
+      "moneyColumns": []
+    },
+    "LivingToolVersion": {
+      "table": "living_tool_versions",
+      "columns": [
+        "source_hash",
+        "contract_source",
+        "summary",
+        "created_at"
+      ],
+      "required": [
+        "source_hash",
+        "contract_source",
+        "summary",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "LivingTool": {
+      "table": "living_tools",
+      "columns": [
+        "slug",
+        "name",
+        "active_version_id"
+      ],
+      "required": [
+        "slug",
+        "name",
+        "active_version_id"
+      ],
+      "moneyColumns": []
+    },
+    "LivingToolEvent": {
+      "table": "living_tool_events",
+      "columns": [
+        "tool_slug",
+        "operation",
+        "subject_id",
+        "summary",
+        "source_hash",
+        "created_at"
+      ],
+      "required": [
+        "tool_slug",
+        "operation",
+        "summary",
+        "source_hash",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "ExtraInvoiceDraft": {
+      "table": "extra_invoice_drafts",
+      "columns": [
+        "request_key",
+        "change_order_id",
+        "title",
+        "amount",
+        "currency",
+        "work_fingerprint",
+        "rule_version_id",
+        "created_at"
+      ],
+      "required": [
+        "request_key",
+        "change_order_id",
+        "title",
+        "amount",
+        "currency",
+        "work_fingerprint",
+        "rule_version_id",
+        "created_at"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "ExtraDraftAllocation": {
+      "table": "extra_draft_allocations",
+      "columns": [
+        "change_order_id",
+        "draft_id",
+        "acceptance_id"
+      ],
+      "required": [
+        "change_order_id",
+        "draft_id",
+        "acceptance_id"
+      ],
+      "moneyColumns": []
+    },
+    "ExtraDraftRequest": {
+      "table": "extra_draft_requests",
+      "columns": [
+        "request_key",
+        "change_order_id",
+        "draft_id"
+      ],
+      "required": [
+        "request_key",
+        "change_order_id",
+        "draft_id"
+      ],
+      "moneyColumns": []
+    },
+    "BusinessImportBatch": {
+      "table": "business_import_batches",
+      "columns": [
+        "import_key",
+        "source",
+        "file_name",
+        "file_hash",
+        "unbilled_review_reference",
+        "column_mapping",
+        "record_count",
+        "amount_total",
+        "imported_at"
+      ],
+      "required": [
+        "import_key",
+        "source",
+        "file_name",
+        "file_hash",
+        "unbilled_review_reference",
+        "record_count",
+        "amount_total",
+        "imported_at"
+      ],
+      "moneyColumns": [
+        "amount_total"
+      ]
+    },
+    "BusinessSourceRecord": {
+      "table": "business_source_records",
+      "columns": [
+        "identity_key",
+        "source",
+        "entity",
+        "source_id",
+        "target_id",
+        "content_hash",
+        "batch_id"
+      ],
+      "required": [
+        "identity_key",
+        "source",
+        "entity",
+        "source_id",
+        "target_id",
+        "content_hash",
+        "batch_id"
+      ],
+      "moneyColumns": []
+    },
+    "BusinessRoutine": {
+      "table": "business_routines",
+      "columns": [
+        "slug",
+        "enabled",
+        "project_id",
+        "rule_hash",
+        "eligibility_hash",
+        "authorization_reference",
+        "configuration_version",
+        "configured_at",
+        "last_checked_at"
+      ],
+      "required": [
+        "slug",
+        "rule_hash",
+        "eligibility_hash",
+        "authorization_reference",
+        "configured_at"
+      ],
+      "moneyColumns": []
+    },
+    "BusinessRoutineRun": {
+      "table": "business_routine_runs",
+      "columns": [
+        "run_key",
+        "routine_id",
+        "configuration_version",
+        "rule_hash",
+        "eligibility_hash",
+        "project_id",
+        "status",
+        "started_at",
+        "completed_at",
+        "error_message"
+      ],
+      "required": [
+        "run_key",
+        "routine_id",
+        "configuration_version",
+        "rule_hash",
+        "eligibility_hash",
+        "status",
+        "started_at"
+      ],
+      "moneyColumns": []
+    },
+    "BusinessRoutineStep": {
+      "table": "business_routine_steps",
+      "columns": [
+        "step_key",
+        "run_id",
+        "change_order_id",
+        "work_fingerprint",
+        "acceptance_id",
+        "status",
+        "draft_id",
+        "attempt_count",
+        "last_error",
+        "completed_at"
+      ],
+      "required": [
+        "step_key",
+        "run_id",
+        "change_order_id",
+        "work_fingerprint",
+        "acceptance_id",
+        "status"
+      ],
+      "moneyColumns": []
+    },
+    "BusinessRoutineRequest": {
+      "table": "business_routine_requests",
+      "columns": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "routine_id",
+        "created_at"
+      ],
+      "required": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "routine_id",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryStockBasis": {
+      "table": "inventory_stock_basises",
+      "columns": [
+        "material_id",
+        "quantity_millis",
+        "unit_label",
+        "evidence_reference",
+        "observed_quantity",
+        "recorded_at"
+      ],
+      "required": [
+        "material_id",
+        "quantity_millis",
+        "unit_label",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryReservation": {
+      "table": "inventory_reservations",
+      "columns": [
+        "reference_key",
+        "content_hash",
+        "material_id",
+        "project_id",
+        "quantity_millis",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "required": [
+        "reference_key",
+        "content_hash",
+        "material_id",
+        "project_id",
+        "quantity_millis",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryConsumption": {
+      "table": "inventory_consumptions",
+      "columns": [
+        "reference_key",
+        "content_hash",
+        "reservation_id",
+        "quantity_millis",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "required": [
+        "reference_key",
+        "content_hash",
+        "reservation_id",
+        "quantity_millis",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryMovement": {
+      "table": "inventory_movements",
+      "columns": [
+        "reference_key",
+        "content_hash",
+        "material_id",
+        "reservation_id",
+        "consumption_id",
+        "kind",
+        "quantity_millis",
+        "counted_quantity_millis",
+        "evidence_reference",
+        "observed_quantity",
+        "recorded_at"
+      ],
+      "required": [
+        "reference_key",
+        "content_hash",
+        "material_id",
+        "kind",
+        "quantity_millis",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryOperationReceipt": {
+      "table": "inventory_operation_receipts",
+      "columns": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "recorded_at"
+      ],
+      "required": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "InventoryWorkspace": {
+      "table": "inventory_workspaces",
+      "columns": [
+        "slug",
+        "contract_hash",
+        "kept_at"
+      ],
+      "required": [
+        "slug",
+        "contract_hash",
+        "kept_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobResponsiblePerson": {
+      "table": "job_responsible_persons",
+      "columns": [
+        "identity_reference",
+        "name",
+        "contact_reference"
+      ],
+      "required": [
+        "identity_reference",
+        "name",
+        "contact_reference"
+      ],
+      "moneyColumns": []
+    },
+    "JobHandoff": {
+      "table": "job_handoffs",
+      "columns": [
+        "project_id",
+        "base_revision",
+        "from_person_id",
+        "from_responsibility",
+        "to_person_id",
+        "responsibility",
+        "work_fingerprint",
+        "request_reference",
+        "requested_at"
+      ],
+      "required": [
+        "project_id",
+        "base_revision",
+        "from_person_id",
+        "from_responsibility",
+        "to_person_id",
+        "responsibility",
+        "work_fingerprint",
+        "request_reference",
+        "requested_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobResponsibilityEvent": {
+      "table": "job_responsibility_events",
+      "columns": [
+        "event_key",
+        "project_id",
+        "revision",
+        "person_id",
+        "responsibility",
+        "evidence_reference",
+        "work_fingerprint",
+        "source_handoff_id",
+        "recorded_at"
+      ],
+      "required": [
+        "event_key",
+        "project_id",
+        "revision",
+        "person_id",
+        "responsibility",
+        "evidence_reference",
+        "work_fingerprint",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobHandoffDecision": {
+      "table": "job_handoff_decisions",
+      "columns": [
+        "handoff_id",
+        "decision",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "required": [
+        "handoff_id",
+        "decision",
+        "evidence_reference",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobHandoffOperationReceipt": {
+      "table": "job_handoff_operation_receipts",
+      "columns": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "created_at"
+      ],
+      "required": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "CustomerUpdate": {
+      "table": "customer_updates",
+      "columns": [
+        "content_key",
+        "project_id",
+        "client_id",
+        "sender_address",
+        "recipient_address",
+        "subject",
+        "body_text",
+        "source_fingerprint",
+        "payload_hash",
+        "recovery_state",
+        "recovery_epoch",
+        "created_at",
+        "stopped_at"
+      ],
+      "required": [
+        "content_key",
+        "project_id",
+        "client_id",
+        "sender_address",
+        "recipient_address",
+        "subject",
+        "body_text",
+        "source_fingerprint",
+        "payload_hash",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "CustomerUpdateAttempt": {
+      "table": "customer_update_attempts",
+      "columns": [
+        "update_id",
+        "request_key",
+        "request_hash",
+        "payload_hash",
+        "idempotency_key",
+        "status",
+        "provider_attempted",
+        "provider_reference",
+        "connection_reference",
+        "detail",
+        "started_at",
+        "lease_until",
+        "finished_at"
+      ],
+      "required": [
+        "update_id",
+        "request_key",
+        "request_hash",
+        "payload_hash",
+        "idempotency_key",
+        "status",
+        "started_at",
+        "lease_until"
+      ],
+      "moneyColumns": []
+    },
+    "CustomerUpdateOperationReceipt": {
+      "table": "customer_update_operation_receipts",
+      "columns": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "recovery_epoch",
+        "decision",
+        "evidence_reference",
+        "created_at"
+      ],
+      "required": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "Rfi": {
+      "table": "rfis",
+      "columns": [
+        "subject",
+        "question",
+        "answer",
+        "due_date",
+        "project_id",
+        "status"
+      ],
+      "required": [
+        "subject"
+      ],
+      "moneyColumns": []
+    },
+    "Submittal": {
+      "table": "submittals",
+      "columns": [
+        "title",
+        "spec_section",
+        "due_date",
+        "project_id",
+        "status"
+      ],
+      "required": [
+        "title"
+      ],
+      "moneyColumns": []
+    },
+    "ScheduleTask": {
+      "table": "schedule_tasks",
+      "columns": [
+        "name",
+        "start_date",
+        "finish_date",
+        "percent_complete",
+        "project_id"
+      ],
+      "required": [
+        "name"
+      ],
+      "moneyColumns": []
+    },
+    "DailyLog": {
+      "table": "daily_logs",
+      "columns": [
+        "log_date",
+        "weather",
+        "crew_count",
+        "summary_of_work",
+        "project_id"
+      ],
+      "required": [
+        "log_date"
+      ],
+      "moneyColumns": []
+    },
+    "Inspection": {
+      "table": "inspections",
+      "columns": [
+        "type",
+        "inspector_name",
+        "inspection_date",
+        "project_id",
+        "status"
+      ],
+      "required": [
+        "type"
+      ],
+      "moneyColumns": []
+    },
+    "SafetyIncident": {
+      "table": "safety_incidents",
+      "columns": [
+        "title",
+        "severity",
+        "description",
+        "incident_date",
+        "project_id",
+        "status"
+      ],
+      "required": [
+        "title"
+      ],
+      "moneyColumns": []
+    },
+    "PayApplication": {
+      "table": "pay_applications",
+      "columns": [
+        "period_end_date",
+        "application_number",
+        "work_completed_amount",
+        "stored_materials_amount",
+        "retainage_amount",
+        "amount_due",
+        "project_id",
+        "status",
+        "currency"
+      ],
+      "required": [
+        "period_end_date"
+      ],
+      "moneyColumns": [
+        "work_completed_amount",
+        "stored_materials_amount",
+        "retainage_amount",
+        "amount_due"
+      ]
+    },
+    "PunchItem": {
+      "table": "punch_items",
+      "columns": [
+        "description",
+        "location",
+        "due_date",
+        "project_id",
+        "status"
+      ],
+      "required": [
+        "description"
+      ],
+      "moneyColumns": []
+    },
+    "Project": {
+      "table": "projects",
+      "columns": [
+        "name",
+        "job_number",
+        "site_address",
+        "contract_value",
+        "estimated_cost",
+        "start_date",
+        "finish_date",
+        "client_id",
+        "status",
+        "currency"
+      ],
+      "required": [
+        "name",
+        "job_number"
+      ],
+      "moneyColumns": [
+        "contract_value",
+        "estimated_cost"
+      ]
+    },
+    "JobInquiry": {
+      "table": "job_inquiries",
+      "columns": [
+        "project_id",
+        "trade",
+        "site",
+        "request_summary",
+        "contact_instructions"
+      ],
+      "required": [
+        "project_id",
+        "trade",
+        "site",
+        "request_summary",
+        "contact_instructions"
+      ],
+      "moneyColumns": []
+    },
+    "JobFollowup": {
+      "table": "job_followups",
+      "columns": [
+        "project_id",
+        "due_date",
+        "channel",
+        "purpose",
+        "draft_text",
+        "status",
+        "outcome_reference",
+        "created_at",
+        "resolved_at"
+      ],
+      "required": [
+        "project_id",
+        "due_date",
+        "channel",
+        "purpose",
+        "draft_text",
+        "created_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobQuoteVersion": {
+      "table": "job_quote_versions",
+      "columns": [
+        "version_key",
+        "revision",
+        "bid_id",
+        "project_id",
+        "client_id",
+        "title",
+        "scope",
+        "amount",
+        "currency",
+        "work_fingerprint",
+        "created_at"
+      ],
+      "required": [
+        "version_key",
+        "revision",
+        "bid_id",
+        "project_id",
+        "client_id",
+        "title",
+        "scope",
+        "amount",
+        "currency",
+        "work_fingerprint",
+        "created_at"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "JobCustomerAcceptance": {
+      "table": "job_customer_acceptances",
+      "columns": [
+        "quote_version_id",
+        "evidence_reference",
+        "accepted",
+        "recorded_at"
+      ],
+      "required": [
+        "quote_version_id",
+        "evidence_reference",
+        "accepted",
+        "recorded_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobBooking": {
+      "table": "job_bookings",
+      "columns": [
+        "project_id",
+        "quote_version_id",
+        "acceptance_id",
+        "schedule_task_id",
+        "resource",
+        "start_date",
+        "finish_date",
+        "rule_version_id",
+        "deposit_required",
+        "deposit_received",
+        "created_at"
+      ],
+      "required": [
+        "project_id",
+        "quote_version_id",
+        "acceptance_id",
+        "schedule_task_id",
+        "resource",
+        "start_date",
+        "finish_date",
+        "rule_version_id",
+        "created_at"
+      ],
+      "moneyColumns": [
+        "deposit_required",
+        "deposit_received"
+      ]
+    },
+    "JobCompletion": {
+      "table": "job_completions",
+      "columns": [
+        "project_id",
+        "booking_id",
+        "quote_version_id",
+        "evidence_reference",
+        "completed_at"
+      ],
+      "required": [
+        "project_id",
+        "booking_id",
+        "quote_version_id",
+        "evidence_reference",
+        "completed_at"
+      ],
+      "moneyColumns": []
+    },
+    "JobInvoiceDraft": {
+      "table": "job_invoice_drafts",
+      "columns": [
+        "project_id",
+        "quote_version_id",
+        "acceptance_id",
+        "completion_id",
+        "pay_application_id",
+        "title",
+        "amount",
+        "deposit_applied",
+        "currency",
+        "work_fingerprint",
+        "rule_version_id",
+        "created_at"
+      ],
+      "required": [
+        "project_id",
+        "quote_version_id",
+        "acceptance_id",
+        "completion_id",
+        "pay_application_id",
+        "title",
+        "amount",
+        "currency",
+        "work_fingerprint",
+        "rule_version_id",
+        "created_at"
+      ],
+      "moneyColumns": [
+        "amount",
+        "deposit_applied"
+      ]
+    },
+    "JobDeposit": {
+      "table": "job_deposits",
+      "columns": [
+        "transaction_key",
+        "project_id",
+        "client_id",
+        "source",
+        "transaction_reference",
+        "evidence_reference",
+        "amount",
+        "currency",
+        "received_on",
+        "recorded_at"
+      ],
+      "required": [
+        "transaction_key",
+        "project_id",
+        "client_id",
+        "source",
+        "transaction_reference",
+        "evidence_reference",
+        "amount",
+        "currency",
+        "received_on",
+        "recorded_at"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "JobDepositRefund": {
+      "table": "job_deposit_refunds",
+      "columns": [
+        "transaction_key",
+        "deposit_id",
+        "source",
+        "transaction_reference",
+        "evidence_reference",
+        "amount",
+        "currency",
+        "returned_on",
+        "recorded_at"
+      ],
+      "required": [
+        "transaction_key",
+        "deposit_id",
+        "source",
+        "transaction_reference",
+        "evidence_reference",
+        "amount",
+        "currency",
+        "returned_on",
+        "recorded_at"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "JobDepositAllocation": {
+      "table": "job_deposit_allocations",
+      "columns": [
+        "deposit_id",
+        "draft_id",
+        "amount"
+      ],
+      "required": [
+        "deposit_id",
+        "draft_id",
+        "amount"
+      ],
+      "moneyColumns": [
+        "amount"
+      ]
+    },
+    "JobOperationReceipt": {
+      "table": "job_operation_receipts",
+      "columns": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "created_at"
+      ],
+      "required": [
+        "request_key",
+        "operation",
+        "payload_hash",
+        "result_id",
+        "created_at"
+      ],
+      "moneyColumns": []
+    }
+  },
+  "historyTables": {
+    "bid_transition_receipt": {
+      "parentTable": "bids",
+      "column": "entity_id"
+    },
+    "subcontract_transition_receipt": {
+      "parentTable": "subcontracts",
+      "column": "entity_id"
+    },
+    "change_order_transition_receipt": {
+      "parentTable": "change_orders",
+      "column": "entity_id"
+    },
+    "rfi_transition_receipt": {
+      "parentTable": "rfis",
+      "column": "entity_id"
+    },
+    "submittal_transition_receipt": {
+      "parentTable": "submittals",
+      "column": "entity_id"
+    },
+    "inspection_transition_receipt": {
+      "parentTable": "inspections",
+      "column": "entity_id"
+    },
+    "safety_incident_transition_receipt": {
+      "parentTable": "safety_incidents",
+      "column": "entity_id"
+    },
+    "pay_application_transition_receipt": {
+      "parentTable": "pay_applications",
+      "column": "entity_id"
+    },
+    "punch_item_transition_receipt": {
+      "parentTable": "punch_items",
+      "column": "entity_id"
+    },
+    "project_transition_receipt": {
+      "parentTable": "projects",
+      "column": "entity_id"
+    }
+  }
+}

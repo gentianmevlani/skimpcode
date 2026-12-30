@@ -1,0 +1,169 @@
+/*
+ * Who's waiting on you: the import panel's glass (import.css), with classes of its own. Two lists, each line a person,
+ * what they are waiting on, how long, and the start of the text. Theme tokens only.
+ */
+.morf-msgs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: start center;
+  padding: 96px 24px 24px;
+  pointer-events: auto;
+  background: rgba(var(--void-rgb), 0.18);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.morf-msgs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(880px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 26px 30px 24px;
+  border-radius: calc(30px * var(--radius-scale, 1));
+  background: var(--macd-glass-strong);
+  -webkit-backdrop-filter: var(--macd-blur);
+  backdrop-filter: var(--macd-blur);
+  box-shadow: var(--macd-edge), var(--macd-shadow);
+  color: var(--fg);
+}
+.morf-msgs__panel:focus { outline: none; }
+.morf-msgs__panel > * { flex: none; }
+
+.morf-msgs__head { display: flex; align-items: center; justify-content: space-between; }
+.morf-msgs__head h2 { margin: 0; font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; letter-spacing: 0.01em; color: var(--fg-3); }
+
+/* Morf, large, saying the one line that matters right now. Tap the line to hear it again. */
+.morf-msgs__morf { display: flex; align-items: center; gap: 22px; padding: 4px 0 6px; }
+.morf-msgs__char { width: 116px; height: 116px; flex: none; }
+.morf-msgs__line {
+  position: relative;
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: calc(20px * var(--radius-scale, 1));
+  background: var(--fill-2);
+  font-size: calc(24px * var(--text-scale, 1));
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.morf-msgs__line::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 3px;
+}
+.morf-msgs__line:hover { background: var(--fill-3); }
+.morf-msgs__line:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.morf-msgs__morf[data-talking] .morf-msgs__line { background: color-mix(in srgb, var(--accent) 14%, var(--fill-2)); }
+.morf-msgs__foot { margin-right: auto; font-size: calc(11.5px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-msgs__big { font-size: calc(15px * var(--text-scale, 1)); padding: 11px 26px; border-radius: 999px; }
+
+.morf-msgs__lead { margin: 0; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.45; color: var(--fg); }
+.morf-msgs__hint { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-3); }
+.morf-msgs__note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); line-height: 1.4; color: var(--signal-red); }
+
+/* What turning it on means, and how to give access: plain lines, one per point. */
+.morf-msgs__terms, .morf-msgs__steps { margin: 0; display: flex; flex-direction: column; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.4; color: var(--fg-2); }
+.morf-msgs__terms { list-style: none; padding: 0; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.morf-msgs__terms li { padding: 7px 12px; border-radius: 999px; background: var(--fill-2); }
+.morf-msgs__steps { gap: 6px; padding-left: 1.4em; }
+
+.morf-msgs__list { display: flex; flex-direction: column; gap: 6px; }
+.morf-msgs__list h3 { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; }
+.morf-msgs__count { min-width: 1.6em; padding: 1px 6px; border-radius: 999px; background: var(--fill-3); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.morf-msgs__list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.morf-msgs__item { display: flex; flex-direction: column; gap: 2px; padding: 8px 2px; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.35; }
+.morf-msgs__item + .morf-msgs__item { border-top: 1px solid var(--line); }
+.morf-msgs__top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.morf-msgs__top b { font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.morf-msgs__top span { flex: none; color: var(--fg-3); font-size: calc(11.5px * var(--text-scale, 1)); }
+.morf-msgs__what { color: var(--fg-2); }
+.morf-msgs__said { color: var(--fg-3); overflow-wrap: anywhere; }
+/* Done, not billed: the one button under the texts it came from. */
+.morf-msgs__make { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+/* Billed from your texts: the pay line, and the words Morf proposes, both the owner's to change. */
+.morf-msgs__pay { display: flex; gap: 6px; align-items: center; }
+.morf-msgs__field { flex: 1; min-width: 0; font: inherit; font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.4; padding: 6px 8px; border: 0; border-radius: calc(9px * var(--radius-scale, 1)); background: var(--fill-3); color: var(--fg); resize: vertical; }
+.morf-msgs__field::placeholder { color: var(--fg-3); }
+.morf-msgs__field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.morf-msgs__btn:disabled { opacity: 0.5; cursor: default; }
+/* A draft a model pointed at (and code checked). */
+.morf-msgs__tag { margin-left: 8px; font-style: normal; font-size: calc(11px * var(--text-scale, 1)); color: var(--fg-3); }
+
+.morf-msgs__btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: calc(12px * var(--text-scale, 1)); padding: 7px 10px; border-radius: calc(9px * var(--radius-scale, 1)); border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent); }
+.morf-msgs__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-msgs__quiet { background: var(--fill-3); color: var(--fg); }
+.morf-msgs__quiet:hover { background: var(--fill-4); }
+.morf-msgs__close { background: none; color: var(--fg-2); font-size: calc(20px * var(--text-scale, 1)); line-height: 1; padding: 2px 6px; }
+
+.morf-msgs__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+
+.morf-pay { display: grid; gap: 12px; }
+.morf-pay__lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.morf-pay__lane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: calc(14px * var(--radius-scale, 1));
+  background: var(--fill-1);
+  color: var(--fg-2);
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.morf-pay__lane-top { display: flex; align-items: center; gap: 6px; }
+.morf-pay__lane b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.morf-pay__lane strong { font-size: calc(20px * var(--text-scale, 1)); font-weight: 650; letter-spacing: -0.02em; color: var(--fg); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.morf-pay__lane svg { flex: none; }
+.morf-pay__lane:hover, .morf-pay__lane[aria-pressed='true'] { background: var(--fill-3); color: var(--fg); }
+.morf-pay__lane[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 63%, var(--line)); }
+.morf-pay__lane:focus-visible, .morf-pay__request-head:focus-visible, .morf-pay__details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.morf-pay__evidence { display: grid; gap: 5px; margin: 6px 0; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+.morf-pay__evidence > div { display: grid; grid-template-columns: minmax(108px, 1fr) minmax(0, 3fr); gap: 8px; }
+.morf-pay__evidence dt { color: var(--fg-3); }
+.morf-pay__evidence dd { margin: 0; overflow-wrap: anywhere; }
+.morf-pay__form { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: calc(10px * var(--radius-scale, 1)); background: var(--fill-1); }
+.morf-pay__form label { display: grid; gap: 4px; }
+.morf-pay__fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+.morf-pay__details > summary { cursor: pointer; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); padding: 4px 0; }
+.morf-pay__details > .morf-msgs__pay { margin-top: 4px; }
+.morf-pay__form button { justify-self: start; }
+.morf-pay__form .morf-pay__check, .morf-pay__check { display: flex; align-items: start; gap: 5px; color: var(--fg-2); }
+.morf-pay__request-head { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; padding: 4px 0; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.morf-pay__request-head > :last-child { text-align: right; }
+.morf-pay__request-head strong, .morf-pay__request-head small { display: block; overflow-wrap: anywhere; }
+.morf-pay__request-head small { margin-top: 2px; color: var(--fg-2); font-size: calc(11.5px * var(--text-scale, 1)); }
+.morf-pay__report { display: grid; gap: 3px; padding: 8px 10px; border-left: 2px solid var(--signal-amber); }
+.morf-pay__report p { margin: 0; color: var(--fg-2); }
+.morf-pay__report q { overflow-wrap: anywhere; }
+
+@media (max-width: 500px) {
+  .morf-msgs { padding: 48px 10px 10px; }
+  .morf-msgs__panel { padding: 14px; }
+  .morf-pay__lanes { grid-template-columns: 1fr; }
+  .morf-pay__evidence > div, .morf-pay__fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .morf-msgs__panel { padding: 20px 18px; }
+  .morf-msgs__morf { gap: 14px; }
+  .morf-msgs__char { width: 72px; height: 72px; }
+  .morf-msgs__line { font-size: calc(18px * var(--text-scale, 1)); padding: 12px 14px; }
+  .morf-pay__lanes { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@islx/authority",
+  "version": "1.0.0",
+  "description": "SkimpCode Consolidated Authority Boundaries — durable fsynced hash-chained security ledger, Ed25519 single-use approval grants & revocations, Node permission + macOS Seatbelt process sandbox, TOCTOU-free pinned-IP egress, and 6-axis Sentinel & Volition path containment.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./durable-ledger": "./src/durable-ledger.mjs",
+    "./sandbox-runner": "./src/sandbox-runner.mjs",
+    "./pinned-egress": "./src/pinned-egress.mjs",
+    "./sentinel-volition": "./src/sentinel-volition.mjs"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

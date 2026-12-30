@@ -1,0 +1,30 @@
+{
+  "name": "@islx/capability-resolver",
+  "version": "1.0.0",
+  "description": "SkimpCode Capability Resolution Engine — structured semantic signatures, typed I/O & contract compatibility, dependency/adapter DAG planning, contrastive matching, calibrated abstention, and SemVer invalidation.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./signature": "./src/signature.mjs",
+    "./versioning": "./src/versioning.mjs",
+    "./contrastive-matcher": "./src/contrastive-matcher.mjs",
+    "./dependency-planner": "./src/dependency-planner.mjs"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

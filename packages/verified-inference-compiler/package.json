@@ -1,0 +1,25 @@
+{
+  "name": "@ship-gate/verified-inference-compiler",
+  "version": "1.0.0",
+  "description": "Verified Inference Compiler — Unifies Forge, SkimpCode, Jargonaut, Exo, and Sentinel to compile recurring agent reasoning into independently verified 0-token executable capabilities.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "islx-vic": "./bin/islx-vic.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./mcp": "./mcp/server.mjs",
+    "./sentinel": "./src/slice-sentinel.mjs",
+    "./economics": "./src/unified-economics.mjs",
+    "./exo": "./src/exo-compiler.mjs",
+    "./staged-forge": "./src/staged-forge-bridge.mjs",
+    "./router": "./src/autonomous-router.mjs",
+    "./ratchet": "./src/neural-formal-ratchet.mjs",
+    "./stats": "./src/statistical-proof-engine.mjs",
+    "./ablation": "./src/head-to-head-ablation.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

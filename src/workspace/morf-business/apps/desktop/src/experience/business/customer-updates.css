@@ -1,0 +1,10 @@
+.customer-updates { min-width: 0; overflow-wrap: anywhere; }
+.customer-updates form { max-width: 560px; }
+.customer-updates__list { display: grid; gap: 12px; margin-top: 16px; }
+.customer-updates__item { border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.customer-updates__body { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; padding: 16px 0; border-block: 1px solid var(--line-soft); }
+.customer-updates .extras__check input { accent-color: var(--accent); }
+.customer-updates [role=alert] { border: 1px solid var(--accent); border-radius: 10px; padding: 12px; }
+.customer-updates input, .customer-updates select { border-radius: var(--r-control, 999px); }
+.customer-updates button { margin-block: 8px; }
+.customer-updates__recovery { margin-block: 16px; padding: 16px; border: 1px solid var(--line-soft); border-radius: 14px; }

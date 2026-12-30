@@ -1,0 +1,39 @@
+{
+  "name": "@islx/compounding-engine",
+  "version": "1.0.0",
+  "description": "SkimpCode Autonomous JS Lowering & Safe Compounding Reuse Engine — captures pure deterministic JS functions (including point-free predicates and BigInt arithmetic), proves and compiles them to Wasm/ESM/Python, registers 6-axis bound semantic signatures in @islx/capability-resolver, gates promotion economically, and executes subsequent natural-language and structured requests at 0 LLM tokens.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "SkimpCode",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    "./frontend/timeline": "./src/frontend/timeline.mjs",
+    "./frontend/sequence": {
+      "types": "./src/frontend/sequence.d.ts",
+      "import": "./src/frontend/sequence.mjs"
+    },
+    "./frontend/transaction": {
+      "types": "./src/frontend/transaction.d.ts",
+      "import": "./src/frontend/transaction.mjs"
+    },
+    "./frontend": {
+      "types": "./src/frontend/api.d.ts",
+      "import": "./src/frontend/api.mjs"
+    },
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

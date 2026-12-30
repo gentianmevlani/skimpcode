@@ -1,0 +1,10 @@
+.job-handoffs form { max-width: 560px; }
+.job-handoffs textarea { box-sizing: border-box; width: 100%; min-height: 84px; padding: 10px; color: var(--fg); background: var(--plate-solid); border: 1px solid var(--line-soft); border-radius: 10px; font: inherit; resize: vertical; }
+.job-handoffs textarea:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 3px; }
+.job-handoffs input:not([type=checkbox]), .job-handoffs select { border-radius: var(--r-control, 999px); }
+.job-handoffs input[type=checkbox] { accent-color: var(--accent); }
+.job-handoffs p, .job-handoffs li { overflow-wrap: anywhere; white-space: pre-wrap; }
+.job-handoffs__pending { padding: 16px 0; border-top: 1px solid var(--line-soft); }
+.job-handoffs__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.job-handoffs__actions button + button { margin-left: 0; }
+.job-handoffs [role=alert] { padding: 12px; border: 1px solid var(--line-soft); border-radius: 10px; }

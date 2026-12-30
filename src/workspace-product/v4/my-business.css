@@ -1,0 +1,300 @@
+/* My Business in SkimpCode's look. Morf's workspace styles read Morf's own colour names; here they are pointed at
+   SkimpCode's (v4.css), and the few shapes that differ are reshaped to SkimpCode's panels, nav and composer. */
+.my-business-page {
+  /* Morf's names → SkimpCode's */
+  --fg: var(--text);
+  --fg-2: var(--muted);
+  --fg-3: var(--dim);
+  --line-soft: var(--line2);
+  --line-strong: var(--line);
+  --line-bright: var(--g72);
+  --hi-rgb: 255, 255, 255;
+  --void-rgb: 0, 0, 0;
+  --ink: var(--text);
+  --grey: var(--muted);
+  --signal-red: var(--red);
+  --accent-ink: var(--text);
+  --hand-ink-blue: var(--text);
+  --hand-ink-red: var(--red);
+  --macd-glass-strong: transparent;
+  --macd-blur: none;
+  --macd-edge: 0 0 #0000;
+  --macd-shadow: 0 0 #0000;
+  /* Time Warp's drawing (Morf's answer tokens) */
+  --ma-well: var(--fill-1);
+  --ma-line: var(--line);
+  --ma-s1: light-dark(#2a78d6, #3987e5);
+  --ma-s2: light-dark(#eb6834, #d95926);
+  --ma-s3: light-dark(#1baf7a, #199e70);
+  --ma-up: var(--green);
+  --ma-down: var(--red);
+  --ma-warn: var(--amber);
+  --ma-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shade-rgb: 0, 0, 0;
+  --plate-solid: var(--panel);
+  --ring: var(--accent);
+  --on-accent: var(--g24);
+  --danger: var(--red);
+  --bad: var(--red);
+  --signal-green: var(--green);
+  --signal-amber: var(--amber);
+  --font-sans: var(--sans);
+  --text-scale: 0.93;
+  --radius-scale: 0.7;
+  --r-pill: var(--radius-sm);
+  --r-control: var(--radius-sm);
+  --fast: 0.14s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fill-1: color-mix(in oklab, var(--t-text) 3%, transparent);
+  --fill-2: color-mix(in oklab, var(--t-text) 5%, transparent);
+  --fill-3: color-mix(in oklab, var(--t-text) 8%, transparent);
+  --fill-4: color-mix(in oklab, var(--t-text) 11%, transparent);
+  /* The widget kit's names */
+  --w-card: var(--panel);
+  --w-paper: var(--panel);
+  --w-line: var(--line);
+  --w-ink: var(--text);
+  --w-text: var(--text);
+  --w-muted: var(--muted);
+  --w-accent: var(--accent);
+  --w-radius: var(--radius-lg);
+  --w-radius-sm: var(--radius-sm);
+  --w-font-body: var(--sans);
+  --w-font-display: var(--sans);
+  --w-gap: 12px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 18px;
+}
+.my-business-page .page-head { margin-bottom: 16px; }
+
+/* The workspace sits in one SkimpCode panel. */
+.my-business-page .morf {
+  flex: 1;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  grid-template-columns: 196px minmax(0, 1fr);
+}
+.my-business-page .morf__rail { background: var(--side); border-right-color: var(--line2); padding: 16px 10px; gap: 14px; }
+/* The page head already names it. */
+.my-business-page .morf__brand { display: none; }
+.my-business-page .morf__tools > p {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.45px;
+  color: var(--g116);
+  font-weight: 600;
+  padding: 0 11px;
+  margin: 10px 0 6px;
+}
+/* Rail items look like SkimpCode's sidebar: accent bar on the open one. */
+.my-business-page .morf__navitem,
+.my-business-page .morf__toolitem {
+  position: relative;
+  height: auto;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  color: var(--g173);
+  font-size: 12.5px;
+}
+.my-business-page .morf__navitem.is-active,
+.my-business-page .morf__toolitem.is-active {
+  background: color-mix(in oklab, var(--g39) 92%, var(--accent));
+  color: var(--g241);
+  font-weight: 600;
+}
+.my-business-page .morf__navitem.is-active::before,
+.my-business-page .morf__toolitem.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.my-business-page .morf__railfoot { font-size: 10px; padding: 0 11px; }
+.my-business-page .morf__scroll { padding: 18px 20px 10px; background: var(--bg); }
+
+/* Widgets are SkimpCode panels. */
+.my-business-page [data-widget],
+.my-business-page [data-cell] > * { border-color: var(--line) !important; border-radius: var(--radius-lg) !important; }
+.my-business-page [data-widget] h2,
+.my-business-page [data-widget] h3 { font-size: 13px; font-weight: 600; }
+.my-business-page .morf__title { font-size: 17px; letter-spacing: -0.4px; }
+
+/* Buttons: SkimpCode's .btn, the primary one in the accent. */
+.my-business-page .morf__btn {
+  height: auto;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: var(--g35);
+  font-size: 12px;
+}
+.my-business-page .morf__btn:hover { background: var(--g48); }
+.my-business-page .morf__btn--primary {
+  background: var(--accent-red-hover);
+  border-color: var(--accent-red);
+  color: color-mix(in oklab, var(--g24) 92%, var(--accent));
+  font-weight: 650;
+}
+
+/* Confirm and receipt cards, and the ask line, follow SkimpCode's composer. */
+.my-business-page .morf__card { margin: 0 20px 10px; border: 1px solid var(--line); box-shadow: 0 8px 30px #0005; background: var(--g35); }
+.my-business-page .morf__card--confirm { border-color: color-mix(in oklab, var(--amber) 45%, var(--line)); }
+.my-business-page .morf__card--receipt { border-color: color-mix(in oklab, var(--green) 40%, var(--line)); box-shadow: 0 8px 30px #0005; }
+.my-business-page .morf__check { color: var(--green); }
+.my-business-page .morf__error { margin: 0 20px 8px; }
+.my-business-page .morf__composer {
+  margin: 0 16px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--g67);
+  border-radius: var(--radius-lg);
+  background: var(--g35);
+  box-shadow: 0 4px 18px #0002;
+}
+.my-business-page .morf__orb { width: 9px; height: 9px; background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 60%, transparent); }
+.my-business-page .morf__input { height: 30px; font-size: 13px; }
+
+/* Fill the page width even when a tab has little in it. */
+.my-business-page { width: 100%; }
+.my-business-page .morf__main { background: var(--bg); }
+.my-business-page .morf__scroll { background: transparent; }
+/* SkimpCode's global input box would draw a second box inside the ask line. */
+.my-business-page .morf__input { border: 0; background: transparent; border-radius: 0; }
+/* No "Your tools" heading over an empty list. */
+.my-business-page .morf__tools:not(:has(.morf__toolitem)) { display: none; }
+
+/* Under Workspaces: no page head of its own, no extra padding. */
+.my-business-page.in-panel { max-width: none; padding: 0; flex: 1; min-height: 0; }
+
+/* v4.css leaves the controls in here alone (its element rules would beat Morf's class rules), so they start from this. */
+:where(.biz-main button, .biz-main input, .biz-main textarea, .biz-main select) { font: inherit; color: inherit; }
+:where(.biz-main button) { padding: 0; border: 0; background: none; cursor: pointer; }
+:where(.biz-main input:not([type='checkbox'], [type='radio'], [type='file']), .biz-main textarea, .biz-main select) { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--fill-1); outline: none; }
+
+/* ---------- One rail, one page ---------- */
+.my-business-page .biz { flex: 1; min-height: 0; display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 28px; font-size: 14px; }
+.my-business-page .biz[data-first] { grid-template-columns: minmax(0, 1fr); }
+.my-business-page .biz :is(h1, h2, h3, p, ul, ol, dl, dd) { margin-block: 0; }
+.biz-rail {
+  overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; padding: 4px 0 16px;
+  p { padding: 0 12px 4px; color: var(--dim); font-size: 12px; }
+  button { display: block; width: 100%; padding: 6px 12px; border-radius: 9px; color: var(--muted); font-size: 13.5px; text-align: left; white-space: nowrap; }
+  button:hover { color: var(--text); }
+  [aria-current='page'] { background: var(--fill-3); color: var(--text); font-weight: 550; }
+}
+.biz-main {
+  position: relative; min-width: 0; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; container: biz / inline-size;
+
+  .biz-back { align-self: flex-start; margin-bottom: 8px; padding: 6px 12px; border-radius: 9px; color: var(--muted); &:hover { background: var(--fill-3); color: var(--text); } }
+  .biz-card { min-width: 0; padding: 18px 24px 20px; border-radius: 20px; background: var(--t-chrome); }
+  .biz-card > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; flex-wrap: wrap; }
+  .biz-card h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .biz-quiet { padding: 14px 0; color: var(--muted); line-height: 1.5; }
+  .biz-btn { flex: none; height: 32px; padding: 0 14px; border-radius: 10px; background: var(--fill-3); color: var(--text); font-size: 13px; font-weight: 550; white-space: nowrap; &:hover:not(:disabled) { background: var(--fill-4); } &:disabled { opacity: .5; } }
+  .biz-btn.is-main { background: var(--text); color: var(--t-canvas); }
+  strong { font-weight: 550; }
+  small { color: var(--muted); font-size: 12.5px; }
+  .biz-key { margin-bottom: 16px; display: grid; gap: 6px; }
+  .iw-key { display: grid; gap: 10px; padding-top: 6px; max-width: 520px; .iw-quiet { color: var(--muted); font-size: 13px; line-height: 1.5; } }
+  .iw-set__field { display: grid; gap: 5px; input { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--t-canvas); } }
+  .iw-key__row { display: flex; align-items: center; gap: 14px; }
+  .iw-key__go { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--text); color: var(--t-canvas); font-size: 13px; font-weight: 550; &:disabled { opacity: .45; } }
+  .iw-link { padding: 0; color: var(--muted); font-size: 13px; }
+  .iw-key__error { color: var(--red); font-size: 13px; }
+
+  /* Dashboard */
+  .biz-dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-bottom: 20px; font-variant-numeric: tabular-nums; }
+  .biz-figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 2px 0 6px; }
+  .biz-figures button { display: grid; gap: 4px; justify-items: start; padding: 10px 24px 12px; border-radius: 16px; text-align: left; white-space: normal; &:hover { background: var(--fill-2); } }
+  .biz-figures dt { color: var(--muted); font-size: 13px; }
+  .biz-figures dd { color: var(--text); font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+  .biz-chart { grid-column: 1 / -1; }
+  .biz-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 13px; b { color: var(--text); font-weight: 550; } span { display: inline-flex; align-items: center; gap: 7px; } i { width: 9px; height: 9px; border-radius: 3px; } }
+  .biz-legend i[data-way='in'], .biz-bars i[data-way='in'] { background: var(--text); }
+  .biz-legend i[data-way='out'], .biz-bars i[data-way='out'] { background: color-mix(in srgb, var(--t-text) 34%, var(--t-chrome)); }
+  .biz-plot { position: relative; margin-top: 14px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .biz-top { position: absolute; top: -9px; right: 0; padding-left: 8px; background: var(--t-chrome); color: var(--dim); font-size: 12px; }
+  .biz-plot ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 0; list-style: none; margin-top: -18px; }
+  .biz-plot button { width: 100%; display: grid; gap: 8px; justify-items: center; padding: 0 0 4px; border-radius: 10px; small { font-size: 12px; } }
+  .biz-plot button:is([data-on], :focus-visible) { background: var(--fill-1); small { color: var(--text); } }
+  .biz-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; height: 190px; border-bottom: 1px solid var(--line); i { width: min(14px, 32%); border-radius: 4px 4px 0 0; } }
+  .biz-rows { padding: 0; list-style: none; margin-top: 6px;
+    li + li { border-top: 1px solid var(--line2); }
+    li, li > button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 54px; text-align: left; white-space: normal; }
+    li > button:not(.biz-btn):hover strong { text-decoration: underline; text-underline-offset: 3px; }
+    li > .biz-btn { width: auto; min-height: 0; }
+    span { display: grid; gap: 2px; min-width: 0; color: var(--text); }
+    strong { overflow: hidden; text-overflow: ellipsis; }
+    b { flex: none; color: var(--text); font-weight: 550; } b[data-out] { color: var(--muted); }
+    time { flex: none; color: var(--muted); font-size: 13px; } }
+  .biz-foot { grid-column: 1 / -1; }
+
+  /* The first run */
+  .biz-first { margin: auto; max-width: 720px; padding: 32px 0; display: grid; gap: 10px; text-align: center; h1 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; } > p { color: var(--muted); line-height: 1.55; text-wrap: balance; } }
+  .biz-first__ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; button { display: grid; gap: 4px; padding: 20px 24px; border-radius: 18px; background: var(--t-chrome); text-align: left; white-space: normal; &:hover { background: var(--fill-3); } } strong { color: var(--text); font-size: 16px; } span { color: var(--muted); font-size: 13px; } }
+
+  /* Pages of one column */
+  .biz-page { width: 100%; max-width: 920px; margin-inline: auto; display: grid; gap: 16px; align-content: start; padding-bottom: 24px; }
+  .biz-head { display: grid; gap: 4px; padding: 4px 0 6px; h1 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; } p { color: var(--muted); } }
+  .biz-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; span { display: grid; gap: 2px; } input { width: min(280px, 50%); height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--t-canvas); color: var(--text); } }
+  .biz-connect.biz-card { padding: 6px 24px; list-style: none; }
+  .morf-conn__row + .morf-conn__row { border-top: 1px solid var(--line2); }
+  .morf-conn__main { display: flex; align-items: center; gap: 16px; min-height: 72px; }
+  .morf-conn__tile { flex: none; border-radius: 9px; color: #fff; }
+  .morf-conn__who { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .morf-conn__name { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 14px; font-weight: 550; }
+  .morf-conn__pill { color: var(--muted); font-size: 12px; font-weight: 400; } .morf-conn__pill--connected { color: var(--green); }
+  .morf-conn__actions button { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--fill-3); color: var(--text); font-size: 13px; font-weight: 550; white-space: nowrap; &:hover:not(:disabled) { background: var(--fill-4); } &:disabled { opacity: .5; } }
+
+  /* Time Warp */
+  .biz-warp { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 20px; letter-spacing: -.015em; color: var(--muted);
+    :is(select, input) { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--t-chrome); color: var(--text); font: inherit; } input { width: 84px; }
+    .biz-btn { height: 44px; padding: 0 22px; font-size: 14px; margin-left: auto; } }
+
+  /* Morf's floating panels, as pages */
+  .biz-panel { min-height: 0; }
+  :is(.morf-msgs, .morf-grow, .morf-import, .morf-close) { position: static; display: block; padding: 0 0 20px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+  :is(.morf-msgs__panel, .morf-grow__panel, .morf-import__panel, .morf-close__panel) { width: 100%; max-width: 920px; max-height: none; margin-inline: auto; padding: 4px 0; border: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+  :is(.morf-msgs__close, .morf-grow__close, .morf-close__close, .morf-msgs__char) { display: none; }
+  .biz-panel > .biz-foot { max-width: 920px; margin-inline: auto; }
+  .morf-bill__card { padding: 20px 24px; border-radius: 20px; background: var(--t-chrome); }
+
+  /* The makers: the paper beside its controls */
+  .biz-maker { display: grid; gap: 24px; align-items: start; padding-bottom: 24px; }
+  .biz-maker__panel { min-width: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+  .biz-maker[data-doc] { grid-template-columns: minmax(0, 1fr) 360px; }
+  .biz-maker[data-doc] .biz-maker__panel { padding: 20px 22px; border-radius: 20px; background: var(--t-chrome); }
+  .biz-maker__doc { min-width: 0; overflow: auto; border-radius: 20px; }
+
+  /* Money leak */
+  .morf-os-workspace { width: 100%; max-width: 920px; margin-inline: auto; display: grid; gap: 16px; font-size: 14px; line-height: 1.5;
+    > header { display: grid; gap: 4px; justify-items: start; padding: 0 0 6px; } h2 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; } h2 + p { color: var(--muted); }
+    > header button { height: 32px; margin-top: 14px; padding: 0 14px; border-radius: 10px; background: var(--text); color: var(--t-canvas); font-size: 13px; font-weight: 550; &:disabled { opacity: .5; } }
+    > section { padding: 18px 24px 12px; border-radius: 20px; background: var(--t-chrome); } h3 { font-size: 17px; font-weight: 600; } h4 { margin: 14px 0 0; color: var(--muted); font-size: 13px; font-weight: 400; }
+    ul { padding: 0; list-style: none; } li { padding: 12px 0; border-top: 1px solid var(--line2); &:first-child { border: 0; } p { color: var(--muted); } } summary { color: var(--muted); font-size: 13px; cursor: pointer; } }
+  .biz-said { position: sticky; bottom: 14px; z-index: 5; align-self: center; margin-top: auto; padding: 10px 18px; border-radius: 12px; background: var(--text); color: var(--t-canvas); font-size: 13.5px; }
+
+  /* The records workspace fills the page: the rail beside it is the frame. */
+  .morf { flex: 1; border: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1fr); }
+  .morf__main, .morf__scroll { background: none; }
+  .morf__scroll { padding: 4px 0 10px; }
+}
+@container biz (max-width: 980px) { .biz-main .biz-maker[data-doc] { grid-template-columns: minmax(0, 1fr); } }
+@container biz (max-width: 820px) {
+  .biz-main .biz-dash { grid-template-columns: minmax(0, 1fr); }
+  .biz-main .biz-figures { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1100px) { .my-business-page .biz:not([data-first]) { grid-template-columns: 148px minmax(0, 1fr); gap: 16px; } }
+@media (prefers-reduced-motion: no-preference) { .biz-main .biz-bars i { transition: height .4s var(--ease-out); } }
+
+.v4:is([data-theme="alabaster"], [data-theme="chrome"], [data-theme="ice"], [data-theme="espresso"], [data-theme="porcelain"]) .my-business-page { --hi-rgb: 0, 0, 0; }

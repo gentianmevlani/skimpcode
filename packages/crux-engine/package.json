@@ -1,0 +1,18 @@
+{
+  "name": "@ship-gate/crux-engine",
+  "version": "1.0.0",
+  "description": "Spec-by-Disagreement: Dual-SMT Counterfactual Crux Compiler, Maximum-Entropy Ambiguity Elicitation, Signed Behavioral Lockfiles & 0-Token Multi-Target Lowering",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "islx-crux": "./bin/islx-crux.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./mcp": "./mcp/server.mjs"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

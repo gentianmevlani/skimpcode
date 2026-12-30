@@ -1,0 +1,207 @@
+/* Blueprint: the landing page's drafting sheet, as a theme. Black paper, cyan pencil, chalk lettering, square corners.
+   Orange is the redline: only for what is running right now or waiting for the person. Never for errors or decoration.
+
+   `:not(#_)` lifts every rule here above the rest of the app, including pages that load later, so nothing needs
+   !important except values the app writes inline. */
+
+/* Graph paper: a line every 16px, a heavier one every 80. Also the preview in the theme picker. */
+:is(.v4, .theme-swatch, .theme-dot)[data-theme="blueprint"] {
+  --material:
+    linear-gradient(rgb(27 191 227 / .085) 1px, transparent 1px), linear-gradient(90deg, rgb(27 191 227 / .085) 1px, transparent 1px),
+    linear-gradient(rgb(27 191 227 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(27 191 227 / .035) 1px, transparent 1px);
+  --tile: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  --light: linear-gradient(transparent, transparent);
+}
+.v4 :is(.theme-swatch, .theme-dot)[data-theme="blueprint"] { --tile: 40px 40px, 40px 40px, 8px 8px, 8px 8px; border-radius: 0; }
+
+.v4[data-theme="blueprint"]:not(#_) {
+  --cyan: #1bbfe3;
+  --redline: #ff7a3c;
+  --line-1: rgb(27 191 227 / .2);
+  --line-2: rgb(27 191 227 / .34);
+  --line-3: rgb(27 191 227 / .6);
+  --hatch: repeating-linear-gradient(135deg, rgb(27 191 227 / .3) 0 1px, transparent 1px 6px);
+  /* A frame whose lines run 6px past each corner, the way a draughtsman closes one. */
+  --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath d='M6.5 0v42M35.5 0v42M0 6.5h42M0 35.5h42' stroke='%231bbfe3' stroke-opacity='.46'/%3E%3C/svg%3E");
+  --frame-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath d='M6.5 0v42M35.5 0v42M0 6.5h42M0 35.5h42' stroke='%231bbfe3'/%3E%3C/svg%3E");
+
+  --red: #ff7f86;
+  --green: #7fdcae;
+  --amber: #efd27a;
+  --violet: #a9c8d6;
+  --skimmer: var(--cyan);
+  --border-subtle: var(--line-1);
+  --border-structural: var(--line-2);
+  --line: var(--line-2);
+  --line2: var(--line-1);
+  --m-line: var(--line-1);
+  --m-hover: rgb(27 191 227 / .07);
+  --m-sel: rgb(27 191 227 / .15);
+  --sheen: linear-gradient(transparent, transparent);
+  --fuzz: linear-gradient(transparent, transparent);
+  --specular: 0 0 #0000;
+  --lift: 0 0 #0000;
+  font-synthesis: none;
+  /* Condensed letters read a little small; this matches their height to the faces the sizes were set for. */
+  font-size-adjust: .53;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: normal;
+
+  ::selection { background: rgb(27 191 227 / .35); color: var(--t-text); }
+
+  /* ---------- square corners, except what is a circle for a reason ---------- */
+  :is(.conversation, .home-hero__ask, .v4-rail, .artifact, .page, .vc, .modal, .morf-home, .my-business-page) { --radius-sm: 0px; --radius: 0px; --radius-lg: 0px; --radius-pill: 0px; --field-radius: 0px; }
+  :is(.morf-home, .my-business-page) { --radius-scale: 0; --r-control: 0px; --r-xs: 0px; --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-xl: 0px; --r-pill: 0px; }
+  .fgrid__grid { --widget-radius: 0px; }
+  .switch::after { border-radius: 0; }
+
+  /* ---------- lettering: a condensed face wants no negative tracking ---------- */
+  :is(h1, h2, h3, h4, strong, b, dd, .metric-value, .v4-plan-price, .cw-metric-value, .home-hero__title, .hp-bar select, .biz-warp, .work-title *) { letter-spacing: 0; }
+  :is(h1, .home-hero__title) { font-weight: 500; }
+  :is(.mc-clock time, .mc-pad li b, .nf-hn li > b, .cw-axis, .cw-event-time, .cw-prov) { font-family: var(--sans); }
+  :is(.step-thought, .step-output.prose) { font-style: normal; }
+  /* The person has not chosen a typeface, so Home takes the theme's too. */
+  &[data-type="theme"] .home-shell { --home-font: var(--sans) !important; }
+
+  /* ---------- the sheet: paper everywhere, grid on the open ground ---------- */
+  .shell { background: var(--t-canvas); }
+  :is(.titlebar, .mode-bar, .side, .v4-rail, .need-pane) { background: var(--t-canvas); border-color: var(--line-2); }
+  .main { background: var(--material), var(--t-canvas); background-size: var(--tile), auto; }
+  :is(.mc, .main > .page, .main > .vc) { background: transparent; }
+  /* Canvas draws its own live grid. */
+  .cx { background: var(--t-canvas); }
+  .cx-canvas .cv-kgrid { color: var(--cyan); opacity: .8; }
+
+  /* ---------- framed sheets ---------- */
+  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card, .need-card, .modal, .ws-card, .v4-set-section, .night-list, .night-options, .metric-grid, .panel, .jg-list, .biz-card) {
+    border: 1px solid var(--line-2);
+    background: var(--t-canvas);
+    box-shadow: none;
+  }
+  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card, .need-card, .modal, .main > .page > .panel, .ws-card, .v4-set-section, .biz-card, .conversation .composer, .home-hero__ask .composer, .cx-bar) {
+    border: 1px solid transparent;
+    border-image: var(--frame) 13 / 13px / 6px;
+  }
+  .cx-bar { background: var(--t-canvas); backdrop-filter: none; box-shadow: none; }
+  :is(.conversation, .home-hero__ask) .composer { background: var(--t-canvas); box-shadow: none; }
+  .ws-card:hover, .theme-card:has(:checked) { box-shadow: none; border-image: var(--frame-on) 13 / 13px / 6px; }
+  .my-business-page .biz-first__ways button { border: 1px solid var(--line-2); background: var(--t-canvas); }
+  .my-business-page .biz-first__ways button:hover { border-color: var(--cyan); }
+  .authority-page .panel { padding: 16px 20px; }
+  :is(.v4-pop, .v4-menu, .more-pop, .plan-meter-pop, .v4-slash-menu, .v4-rail-filters, .mode-tools, .vc-menu, .cx-pop, .ob-tip, .toast, .need-pane.is-drawer, .v4-csel-pop) {
+    background: var(--t-canvas);
+    border: 1px solid var(--line-3);
+    box-shadow: 0 0 0 5px var(--t-canvas);
+    backdrop-filter: none;
+  }
+  .modal-backdrop { background: rgb(7 9 9 / .78); backdrop-filter: none; }
+
+  /* ---------- controls ---------- */
+  .btn { border: 1px solid var(--line-2); background: transparent; box-shadow: none; font-weight: 500; }
+  .btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--m-hover); }
+  :is(.btn.primary, .btn--primary, .hp-btn.is-main, .mc-pad .btn) { border-color: var(--t-text); background: var(--t-text); color: var(--t-canvas); }
+  :is(.btn.primary, .btn--primary, .hp-btn.is-main, .mc-pad .btn):hover:not(:disabled) { border-color: var(--cyan); background: var(--cyan); color: var(--t-canvas); }
+  :is(.btn.primary, .btn--primary, .hp-btn.is-main, .mc-pad .btn):disabled { border-color: var(--line-1); background: var(--hatch); color: var(--t-dim); }
+  .btn.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+  .send:not(.stop, .idle) { background: var(--t-text); color: var(--t-canvas); box-shadow: none; }
+  .send:not(.stop, .idle):hover { background: var(--cyan); }
+  .tag { background: transparent; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+  .ultracode-toggle { --ultra: var(--cyan); }
+  :is(.page, .vc, .modal) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select):not(.v4-csel-native, .morf *) { border-color: var(--line-2); }
+
+  :is(.v4-new-task, .search-input, .v4-set-nav .search-input, .icon-btn.active, .v4-plus-btn, .hw__glyph, .ws-icon) { background: transparent; border: 1px solid var(--line-2); box-shadow: none; }
+  .v4-new-task:hover { background: var(--m-hover); }
+
+  /* The chosen tab stands on a drawn line instead of in a pill. */
+  .mode-tabs { padding: 0; gap: 0; background: none; border: 1px solid var(--line-2); }
+  .mode-tabs button + button { border-left: 1px solid var(--line-2); }
+  .mode-tabs [aria-current="page"] { background: var(--m-sel); box-shadow: inset 0 -2px var(--cyan); }
+  .mc-switch [aria-pressed="true"] { background: none; box-shadow: inset 0 -2px var(--cyan); }
+  :is(.v4-thread.active, .v4-set-nav button.active, .nav-btn.active) { background: linear-gradient(var(--cyan), var(--cyan)) 0 0 / 2px 100% no-repeat, var(--m-sel); box-shadow: none; }
+
+  /* ---------- dashboard ---------- */
+  .mc {
+    --c1: var(--cyan);
+    --mc-glow: var(--cyan);
+    --mc-halo: rgb(27 191 227 / .3);
+    --plate-solid: var(--t-canvas);
+  }
+  /* The strip is the drawing's title block. */
+  .mc-tape { background: var(--t-canvas); border: 1px solid var(--line-2); }
+  .mc-tape > div { border-color: var(--line-2); }
+  .mc-tape > div:first-child, .mc-tape > div:nth-child(4) { padding-left: 20px; }
+  .mc-burn .ck-area svg { border-radius: 0; }
+  .mc-burn .ck-grid { display: inline; stroke: var(--line-1); }
+  .mc-pad form { background: transparent; border-color: var(--line-2); }
+  .mc-dial line { stroke-linecap: butt; stroke-width: 2; }
+  .mc-dial circle { stroke-linecap: butt; stroke-width: 2.5; }
+  .mc-dial svg:not([data-high]) line.is-lit { stroke: var(--cyan); }
+  .mc-key-ticks { background: repeating-linear-gradient(90deg, var(--cyan) 0 1.6px, transparent 1.6px 4.6px); }
+  .mc-key-arc { background: rgb(27 191 227 / .6); }
+  .mc-rank i b { background: var(--hatch); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .mc-rank :is(li:first-child, li:hover) i b { background: var(--cyan); }
+  .an-chart .ck-bars__col i { background: currentColor; box-shadow: none; filter: none; }
+  .ck-delta { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+  .view-horizon :is(ellipse, path[fill^="url"]) { display: none; }
+
+  /* ---------- chat ---------- */
+  .conversation { --chat-muted: var(--t-muted); }
+  /* Words sit on clean paper, so no grid line runs through a sentence. */
+  .message-assistant, .thread-date { background: var(--t-canvas); box-shadow: 0 0 0 6px var(--t-canvas); }
+  .thread-date { align-self: center; width: fit-content; margin-inline: auto; padding-inline: 8px; }
+  .message.message-user .bubble.user { background: var(--t-canvas); border: 1px solid var(--line-2); box-shadow: none; }
+  .composer-wrap { background: transparent; }
+  .v4-composer-context { background: var(--t-canvas); }
+  .assistant-avatar, .skimmer-hero .skimmer { filter: none; box-shadow: none; }
+  /* SKIM1.0 stands on the landing target from the website. */
+  .skimmer-hero { overflow: visible; background: none; margin-block: clamp(24px, 5vh, 46px); }
+  .skimmer-hero::after { display: none; }
+  .skimmer-hero::before {
+    inset: -30% -110%; mask-image: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 230' fill='none' stroke='%231bbfe3'%3E%3Cg stroke-opacity='.42'%3E%3Ccircle cx='230' cy='115' r='62'/%3E%3Ccircle cx='230' cy='115' r='86'/%3E%3Ccircle cx='230' cy='115' r='106'/%3E%3C/g%3E%3Ccircle cx='230' cy='115' r='110' stroke-opacity='.5' stroke-width='7' stroke-dasharray='1 10.52'/%3E%3Cpath d='M20 115h140M300 115h140' stroke-opacity='.5' stroke-dasharray='26 4 5 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .bubble a { color: var(--cyan); }
+  .v4-context-chip { color: var(--t-text); }
+  .v4-context-chip-x { color: var(--t-muted); }
+  .plan-meter.full { border-color: var(--red); }
+  .dr { --dr-accent: var(--cyan); --dr-ok: var(--green); --dr-danger: var(--red); box-shadow: 0 0 0 1px var(--line-2); }
+  :is(.dr-seg-pill, .dr-btn) { box-shadow: 0 0 0 1px var(--line-2); }
+  .cw { --cw-ok: var(--green); --cw-bad: var(--red); --cw-warn: var(--amber); --cw-info: var(--cyan); --cw-s0: var(--cyan); --cw-s1: var(--t-text); --cw-s2: #4f7f8c; --cw-s3: var(--amber); }
+  .cw-skel i { background: var(--hatch); }
+
+  /* ---------- Home widgets, Canvas, My Business ---------- */
+  .home-shell { --c1: #1bbfe3; --c2: #8fdcec; --c3: #b9c4c6; --c4: #6f9aa6; --c5: #3f8395; }
+  .morf-home[data-mode] {
+    --line: rgb(27 191 227 / .28); --line-soft: rgb(27 191 227 / .2); --line-strong: rgb(27 191 227 / .42); --line-bright: rgb(27 191 227 / .6);
+    --fill-1: rgb(27 191 227 / .03); --fill-2: rgb(27 191 227 / .05); --fill-3: rgb(27 191 227 / .08); --fill-4: rgb(27 191 227 / .12);
+    color-scheme: dark;
+  }
+  .morf-home .home-hero-shell { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .fgrid__card { box-shadow: inset 0 0 0 1px var(--line-2) !important; }
+  .home-customize__surface { background: var(--t-canvas); backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line-3); }
+  :is(.hw__glyph, .ck-kpi, .ck-empty, .ck-bars__col i, .ck-tip) { box-shadow: none; }
+  .cx-gen-bg { background: var(--hatch), var(--t-canvas); animation: none; }
+  .gen-blur { background: none; backdrop-filter: none; }
+  .cx-song { background: var(--t-canvas); }
+  .my-business-page { --ma-s1: #1bbfe3; --ma-s2: #8fdcec; --ma-s3: #2f8ba1; --ma-s4: #b9c4c6; --ma-s5: #6f9aa6; --accent-rgb: 27, 191, 227; --plate-rgb: 7, 9, 9; }
+
+  /* ---------- the redline ---------- */
+  :is(.mc-now button, .mode-need, .need-card h3)::before, .mc-agent h3 .is-working::before,
+  .v4-thread-title .dot.pulse, .eng-bga-dot.running, .ob-live.on, .home-widget--approvals .hw__live, .cx-key-dot { background: var(--redline); box-shadow: none; }
+  .need-card { border-image: none; border-color: var(--redline); }
+  .need-card:not(.is-first) { border-color: var(--line-2); }
+  .need-card.is-first :is([data-testid="approval-approve-btn"], .need-actions .btn) { border-color: var(--redline); background: var(--redline); color: var(--t-canvas); }
+  :is(.v4-approval, .v4-plan-bar, .v4-review-gate) { border-color: var(--redline); }
+  .night-item > summary .tag:is(.amber, .accent) { color: var(--redline); }
+  .browser-picking { background: var(--redline); color: var(--t-canvas); }
+  .cr-record.live { border-color: var(--redline); color: var(--redline); }
+}
+
+/* Drawn outside the workspace, so it is reached from the root: the tooltip and the launch film's ground. */
+:root:has(> body > #root > .v4[data-theme="blueprint"]) {
+  .app-tip__body { border-radius: 0; background: #070909; box-shadow: 0 0 0 1px rgb(27 191 227 / .6); }
+  &:has(> body > #root > .v4[data-type="theme"]) .app-tip__body { font-family: 'Barlow Semi Condensed', Geist, sans-serif; }
+  .islx-welcome { background: #070909; }
+}
+/* The first-run walkthrough already draws in cyan on black: same paper and pencil, its own lettering. */
+.v4[data-theme="blueprint"] .sk-setup .ow { --ow-paper: #070909; --ow-ink: #ecefee; --ow-cyan: #1bbfe3; --ow-cyan-rgb: 27, 191, 227; }

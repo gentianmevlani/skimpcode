@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Layers done right</title><style>
+body { margin: 0; font: 16px/1.5 system-ui; color: #111; background: #fff; }
+section { position: relative; padding: 48px 24px; }
+button, .open { font: inherit; min-width: 160px; min-height: 48px; background: #123; color: #fff; border: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible + .box { outline: 3px solid #06c; outline-offset: 3px; }
+.night { background: linear-gradient(90deg, #0b1a2a, #16324a); color: #fff; }
+.tight { font-size: 56px; line-height: .86; margin: 0; max-width: 480px; }
+.tight + p { margin: 0; }
+.stack { display: grid; }
+.stack > * { grid-area: 1 / 1; margin: 0; }
+.stack .off { opacity: 0; }
+.sheet { position: relative; background: #fff; margin-top: -36px; }
+.sheet p { margin: 0; }
+.behind { margin: 0; height: 60px; }
+.card { position: relative; border: 1px solid #888; padding: 16px; }
+.card a { color: #034; display: inline-block; min-height: 44px; }
+.card a::after { content: ""; position: absolute; inset: 0; }
+.pick { position: relative; display: inline-flex; align-items: center; min-height: 48px; gap: 8px; }
+.pick input { position: absolute; inset: 0; margin: 0; opacity: .01; }
+.box { position: absolute; inset: 0; border: 2px solid #123; }
+.pair { display: flex; }
+.row { display: flex; gap: 12px; overflow: hidden; width: 180px; }
+.row button { flex: 0 0 170px; }
+.pair p { flex: 1; margin: 0; background: #eee; }
+.ghost { position: absolute; left: 0; top: 0; font-size: 60px; color: #e4e4e4; pointer-events: none; }
+</style></head><body><main>
+<h1>Harbour ferry times</h1>
+<section class="night"><p>Boats leave every half hour from the north pier</p></section>
+<section><h2 class="tight">Bicycles travel free on weekdays</h2><p>Bring a lock for the rack on deck.</p></section>
+<section class="stack"><p>First slide about the pier</p><p class="off" aria-hidden="true">Second slide about the pier</p></section>
+<section><p class="behind">This line slides under the sheet<br>and so does the one below it</p><div class="sheet"><p>The sheet covers it on purpose</p></div></section>
+<section><div class="card"><a href="#pier">North pier</a><p>Six boats an hour in summer.</p></div></section>
+<section><label class="pick"><input type="checkbox"><span class="box"></span>Return trip</label></section>
+<section class="pair"><div class="row"><button type="button">Morning</button><button type="button">Midday</button><button type="button">Evening</button></div><p>Every sailing takes twenty minutes.</p></section>
+<section><span class="ghost" aria-hidden="true">Ferry</span><p>The office opens at eight.</p></section>
+</main></body></html>

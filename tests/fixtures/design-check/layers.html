@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Layers</title><style>
+body { margin: 0; font: 16px/1.5 system-ui; color: #111; background: #fff; }
+section { position: relative; padding: 48px 24px; }
+button { font: inherit; min-width: 160px; min-height: 48px; background: #123; color: #fff; border: 0; }
+button:focus-visible { outline: 3px solid #06c; outline-offset: 3px; }
+.sky { background: linear-gradient(90deg, #e8f1f8, #cfe2f0); }
+#washed { color: #fff; font-size: 20px; margin: 0; }
+.photo { min-height: 160px; background: #111; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#lost { position: relative; color: #fff; font-size: 20px; margin: 0; }
+.pile { min-height: 60px; }
+#under, #upper { position: absolute; left: 24px; top: 40px; margin: 0; font-size: 18px; }
+#upper { top: 46px; left: 40px; }
+.tight { font-size: 56px; line-height: .86; margin: 0; }
+#snug { margin: -16px 0 0; }
+.veil { position: absolute; inset: 0; }
+</style></head><body><main>
+<h1>Harbour ferry times</h1>
+<section class="sky">
+<p id="washed">Boats leave every half hour from the north pier</p>
+</section>
+<section class="photo"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='200'%3E%3Crect width='800' height='200' fill='%23f4f0e6'/%3E%3C/svg%3E">
+<p id="lost">The last crossing is at eleven at night</p>
+</section>
+<section class="pile">
+<p id="under">Bicycles travel free on weekdays</p>
+<p id="upper">Dogs need a ticket of their own</p>
+</section>
+<section>
+<h2 class="tight">Bicycles travel free</h2>
+<p id="snug">Bring a lock for the rack on deck</p>
+</section>
+<section>
+<button id="blocked" type="button">Buy a ticket</button>
+<div class="veil"></div>
+</section>
+</main></body></html>

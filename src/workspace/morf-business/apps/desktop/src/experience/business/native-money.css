@@ -1,0 +1,16 @@
+.native-money { max-width: 1160px; }
+.native-money__range { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 20px; }
+.native-money__range label { min-width: 160px; flex: 1 1 160px; }
+.native-money__range button { margin-bottom: 10px; }
+.native-money__totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.native-money__totals div { min-width: 0; }
+.native-money__totals dt { color: var(--fg-2); font-size: 12px; line-height: 1.5; }
+.native-money__totals dd { margin: 7px 0 0; font-size: clamp(21px, 3vw, 32px); font-variant-numeric: tabular-nums; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.native-money__table { max-width: 100%; overflow-x: auto; margin-top: 16px; }
+.native-money table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.native-money caption { text-align: left; margin-bottom: 10px; color: var(--fg-2); font-size: 12px; }
+.native-money th, .native-money td { padding: 12px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; line-height: 1.5; }
+.native-money td { font-variant-numeric: tabular-nums; }
+.native-money__history { padding: 14px 0; border-top: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.native-money__table:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 3px; }
+@media (max-width: 560px) { .native-money__totals { grid-template-columns: minmax(0, 1fr); gap: 20px; } .native-money__range label { min-width: 0; flex-basis: 100%; } }

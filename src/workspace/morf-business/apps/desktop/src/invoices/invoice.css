@@ -1,0 +1,92 @@
+/*
+ * An invoice (InvoiceView.tsx): Morf's clean liquid-glass sheet. A frosted plate over whatever is behind it, plain type,
+ * and figures in tabular numbers so the columns line up. Theme tokens only: it follows light and dark.
+ */
+.inv {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(640px, 100%);
+  padding: 28px 30px;
+  border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+  border-radius: calc(22px * var(--radius-scale, 1));
+  background: color-mix(in srgb, var(--plate-solid) 64%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--plate-solid) 80%, transparent), 0 18px 48px -24px color-mix(in srgb, var(--fg) 40%, transparent);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.inv[data-compact] { gap: 12px; width: 100%; padding: 18px 20px; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.inv__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.inv__title { margin: 0; font-size: calc(26px * var(--text-scale, 1)); font-weight: 700; letter-spacing: -0.02em; }
+.inv[data-compact] .inv__title { font-size: calc(18px * var(--text-scale, 1)); }
+.inv__number { margin: 2px 0 0; color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); }
+.inv__from { margin: 0; color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; text-align: right; }
+
+/* The customer's name has the whole first row, so a long one is never cut mid-word; Issued and Due sit under it. */
+.inv__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 0; }
+.inv__meta > div:first-child { grid-column: 1 / -1; }
+.inv__meta div { min-width: 0; }
+.inv__meta dt, .inv__totals dt { color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.inv__meta dd { margin: 3px 0 0; font-size: calc(14px * var(--text-scale, 1)); }
+.inv__to { font-size: calc(17px * var(--text-scale, 1)) !important; font-weight: 650; }
+/* A long customer or company name wraps inside its column instead of pushing the dates off the sheet. */
+.inv__meta dd, .inv__from, .inv__said { overflow-wrap: anywhere; }
+
+.inv__lines { width: 100%; border-collapse: collapse; font-size: calc(14px * var(--text-scale, 1)); }
+.inv__lines th { padding: 0 0 8px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg-2); font-size: calc(11px * var(--text-scale, 1)); font-weight: 600; letter-spacing: 0.04em; text-align: right; text-transform: uppercase; }
+.inv__lines th:first-child, .inv__lines td:first-child { text-align: left; }
+.inv__lines td { padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); text-align: right; white-space: nowrap; }
+/* The description takes the room and wraps (long words too); the figures keep one line each and line up. */
+.inv__lines td:first-child { width: 100%; padding-right: 12px; white-space: normal; overflow-wrap: anywhere; }
+.inv__lines td + td { padding-left: 14px; }
+.inv__line { animation: inv-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes inv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.inv__empty { margin: 0; padding: 14px 0; color: var(--fg-2); font-size: calc(14px * var(--text-scale, 1)); }
+.inv__empty p { margin: 0 0 10px; }
+
+.inv__totals { display: grid; gap: 6px; justify-self: end; width: min(280px, 100%); margin: 0 0 0 auto; }
+.inv__totals div { display: flex; justify-content: space-between; gap: 16px; font-size: calc(14px * var(--text-scale, 1)); }
+.inv__totals dd { margin: 0; }
+.inv__total { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+.inv__total dt { color: var(--fg); font-size: calc(13px * var(--text-scale, 1)); }
+.inv__total dd { font-size: calc(22px * var(--text-scale, 1)); font-weight: 700; letter-spacing: -0.01em; }
+.inv__totals dd { white-space: nowrap; }
+.inv__balance dt { color: var(--fg); }
+.inv__balance dd { font-weight: 650; }
+
+.inv__note { margin: 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg-2); font-size: calc(13px * var(--text-scale, 1)); }
+
+.inv-card { height: 100%; overflow: auto; }
+
+@media (prefers-reduced-motion: reduce) { .inv__line { animation: none; } }
+
+/* Typing in the card (InvoiceEdits): fields that read as the text they replace until they are touched. */
+.inv__input { width: 100%; min-width: 0; padding: 3px 6px; margin: -3px -6px; border: 1px solid transparent; border-radius: 7px; background: none; color: inherit; font: inherit; }
+.inv__input:hover { border-color: color-mix(in srgb, var(--fg) 12%, transparent); }
+.inv__input:focus-visible { background: color-mix(in srgb, var(--plate-solid) 70%, transparent); outline: none; }
+.inv__input--num { width: 72px; text-align: right; }
+/* A change that could not be kept: the typed value stays, marked, until it is kept or the owner types again. */
+.inv__input[aria-invalid='true'] { border-color: color-mix(in srgb, var(--accent) 70%, transparent); border-style: dashed; }
+.inv__remove { margin-left: 6px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--fg-2); font: inherit; cursor: pointer; }
+.inv__remove:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); }
+.inv__add { align-self: flex-start; padding: 6px 12px; border: 1px dashed color-mix(in srgb, var(--fg) 22%, transparent); border-radius: 999px; background: none; color: var(--fg-2); font: 500 calc(13px * var(--text-scale, 1))/1 var(--font-sans); cursor: pointer; }
+.inv__add:hover { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 40%, transparent); }
+.inv__remove:focus-visible, .inv__add:focus-visible, .inv__step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The invoice card's status and steps (InvoiceView.tsx). */
+.inv__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inv__badge { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 9%, transparent); font-size: calc(11px * var(--text-scale, 1)); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+.inv__badge[data-state="issued"], .inv__badge[data-state="part paid"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.inv__badge[data-state="paid"] { background: color-mix(in srgb, #2f9e5b 18%, transparent); color: #2f9e5b; }
+.inv__steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv__step { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); border-radius: 999px; background: none; color: inherit; font: 600 calc(12px * var(--text-scale, 1))/1 var(--font-sans); cursor: pointer; }
+.inv__step:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fg) 32%, transparent); }
+.inv__step:disabled { opacity: 0.45; cursor: default; }
+.inv__said { margin: 0; color: var(--fg-2); font-size: calc(12px * var(--text-scale, 1)); }
+.inv__foot { padding: 0 20px 16px; }

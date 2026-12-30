@@ -139,10 +139,21 @@ SKIM1.0 runs on your own Claude Code, Codex or Antigravity subscription, so you 
 ## Before you jump
 
 <details>
-<summary><b>Where is the source code?</b></summary>
+<summary><b>Is it open source?</b></summary>
 <br>
 
-This repository publishes the signed macOS releases, SHA-256 checksums, [benchmark results](benchmarks/RESULTS.md) and issue tracker. The app is distributed under the [SkimpCode license](EULA.md).
+The workspace is, under the [Apache 2.0 license](https://github.com/gentianmevlani/skimpcode/blob/main/LICENSE). The download is the workspace in this repository plus the parts below, which stay proprietary under the [app license](EULA.md).
+
+| In this repository | Only in the download |
+| :-- | :-- |
+| The desktop app: conversations, editor, terminal, browser, Git, Canvas, Night Shift, My Business | SKIM1.0 |
+| Switching between agents, and their usage limits | SkimpCode accounts, paid seats and the server behind them |
+| Rules for agents, and checks on what they change | The ready-made apps, landing pages and showcase components |
+| The `skimpcode` command | Two Canvas motion layers, Letters and Letter army, whose license does not allow it |
+
+Built from source, the app has no sign-in and nothing is locked. Models reached with an API key answer in the chat but don't edit files, and the `skimpcode` command needs Claude Code, Codex or Antigravity.
+
+To build it or send a change, start with [Contributing](https://github.com/gentianmevlani/skimpcode/blob/main/CONTRIBUTING.md). The license covers the code, not the name or logo: see [Trademarks](https://github.com/gentianmevlani/skimpcode/blob/main/TRADEMARK.md). Code from others is listed in [Notices](https://github.com/gentianmevlani/skimpcode/blob/main/NOTICE.md).
 </details>
 
 <details>
@@ -200,8 +211,8 @@ No. SkimpCode is independent, and none of them endorse or sponsor it. Their name
 
 <p align="center">
   <a href="https://github.com/gentianmevlani/skimpcode/issues/new/choose">Report a bug</a> ·
-  <a href="SECURITY.md">Report a security problem</a> ·
-  <a href="EULA.md">License</a> ·
+  <a href="https://github.com/gentianmevlani/skimpcode/blob/main/SECURITY.md">Report a security problem</a> ·
+  <a href="https://github.com/gentianmevlani/skimpcode/blob/main/LICENSE">License</a> ·
   <a href="TERMS.md">Terms</a> ·
   <a href="PRIVACY.md">Privacy</a>
 </p>

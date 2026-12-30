@@ -1,0 +1,375 @@
+/* Jargonaut Obsidian + Ember polish for the ported full Morf Canvas (WorkspaceMorfCanvas.tsx). */
+
+.jw-mcanvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+.jw-mcanvas .mcanvas--embedded {
+  background: var(--stage);
+  font-family: var(--font-sans);
+}
+
+/* Header bar: Obsidian frosted glass with Ember active accents */
+.jw-mcanvas .mcanvas__head {
+  min-height: 40px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--fg) 2%, var(--stage));
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.jw-mcanvas__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jw-mcanvas__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--fg-2);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 550;
+}
+
+.jw-mcanvas__badge svg {
+  flex: none;
+  color: var(--orange, var(--accent));
+}
+
+.jw-mcanvas__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.jw-mcanvas__head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jw-mcanvas__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 11px;
+  border: 1px solid rgba(var(--orange-rgb, 255, 122, 26), 0.36);
+  border-radius: var(--r-pill, 999px);
+  background: rgba(var(--orange-rgb, 255, 122, 26), 0.12);
+  color: var(--orange, var(--accent));
+  font: 550 calc(11.5px * var(--text-scale, 1))/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.jw-mcanvas__action:hover:not(:disabled) {
+  background: var(--orange, var(--accent));
+  border-color: var(--orange, var(--accent));
+  color: var(--on-accent, #0a0a0a);
+}
+
+.jw-mcanvas__action:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.jw-mcanvas__action:focus-visible {
+  outline: 2px solid var(--ring, var(--accent));
+  outline-offset: 2px;
+}
+
+/* Tabs: crisp Ember underline on the active tab */
+.jw-mcanvas .cvt__tab.is-on {
+  background: rgba(var(--orange-rgb, 255, 122, 26), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--orange-rgb, 255, 122, 26), 0.32);
+}
+
+.jw-mcanvas .cvt__tab.is-on .cvt__name {
+  color: var(--fg);
+}
+
+/* Floating toolbar: Obsidian frosted plate + Ember spring pill with crisp dark ink */
+.jw-mcanvas .cvb {
+  background: rgba(14, 14, 15, 0.84);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 12px 32px -12px rgba(0, 0, 0, 0.72);
+}
+
+html:not([data-mode='dark']) .jw-mcanvas .cvb {
+  background: rgba(var(--stage-rgb), 0.82);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 10px 28px -12px rgba(var(--shade-rgb), 0.25);
+}
+
+.jw-mcanvas .cvb__pill {
+  background: var(--orange, var(--accent));
+  box-shadow: 0 2px 10px -2px rgba(var(--orange-rgb, 255, 122, 26), 0.55);
+}
+
+.jw-mcanvas .cvb__tool.is-active,
+.jw-mcanvas .cvb__tool.is-active:hover:not(:disabled) {
+  color: var(--on-accent, #0a0a0a);
+}
+
+.jw-mcanvas .cvb__btn.is-on {
+  background: rgba(var(--orange-rgb, 255, 122, 26), 0.16);
+  color: var(--orange, var(--accent));
+}
+
+/* Inspector sidebar: Obsidian surface + Ember controls */
+.jw-mcanvas .cv-editor {
+  background: color-mix(in srgb, var(--fg) 2.5%, var(--stage));
+  border-left: 1px solid var(--line);
+}
+
+.jw-mcanvas .cv-editor__eyebrow {
+  color: var(--orange, var(--accent));
+  font-weight: 550;
+  letter-spacing: 0.01em;
+}
+
+.jw-mcanvas .cv-editor__layer[aria-pressed='true'] {
+  background: rgba(var(--orange-rgb, 255, 122, 26), 0.14);
+  color: var(--fg);
+}
+
+.jw-mcanvas .cv-editor__field input,
+.jw-mcanvas .cv-editor__select,
+.jw-mcanvas .cv-editor__text {
+  font-family: var(--font-sans);
+}
+
+.jw-mcanvas .cv-editor__field input[type='number'] {
+  font-family: var(--font-mono);
+}
+
+/* Spatial workspace markdown document cards on the board */
+.jw-mcanvas .cv-doc-card__frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(24, 24, 26, 0.96), rgba(14, 14, 15, 0.96));
+  color: var(--fg);
+  border-radius: calc(12px * var(--radius-scale, 1));
+  user-select: none;
+}
+
+html:not([data-mode='dark']) .jw-mcanvas .cv-doc-card__frame {
+  background: var(--plate-solid);
+}
+
+.jw-mcanvas .cv-doc-card.is-selected .cv-card__frame {
+  box-shadow:
+    0 0 0 1.5px var(--orange, var(--accent)),
+    0 0 0 6px rgba(var(--orange-rgb, 255, 122, 26), 0.14),
+    0 22px 52px -18px rgba(var(--shade-rgb), 0.9);
+}
+
+.jw-mcanvas .cv-doc-card__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--orange, var(--accent));
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 550;
+}
+
+.jw-mcanvas .cv-doc-card__pin {
+  margin-left: auto;
+  flex: none;
+  color: var(--orange, var(--accent));
+}
+
+.jw-mcanvas .cv-doc-card__title {
+  margin: 0;
+  color: var(--fg);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jw-mcanvas .cv-doc-card__body {
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  color: var(--fg-2);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.55;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+
+/* Focus sheet for persisted markdown documents */
+.jw-mcanvas .cv-focus__doc {
+  width: min(760px, 100%);
+  max-height: calc(100% - 20px);
+  background: var(--plate-solid);
+  border: 1px solid var(--line-strong);
+  overflow-y: auto;
+}
+
+/* Zoom pill */
+.jw-mcanvas .cv-zoom {
+  background: rgba(14, 14, 15, 0.84);
+  border-color: var(--line);
+}
+
+html:not([data-mode='dark']) .jw-mcanvas .cv-zoom {
+  background: var(--plate-solid);
+}
+
+/* New markdown note modal */
+.jw-mcanvas__modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.56);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.jw-mcanvas__note-sheet {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: var(--float-shadow);
+  color: var(--fg);
+}
+
+.jw-mcanvas__note-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jw-mcanvas__note-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--orange, var(--accent));
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 550;
+}
+
+.jw-mcanvas__note-head h2 {
+  margin: 0;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.jw-mcanvas__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+
+.jw-mcanvas__icon-btn:hover:not(:disabled) {
+  background: var(--fill-2);
+  color: var(--fg);
+}
+
+.jw-mcanvas__note-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(229, 72, 77, 0.4);
+  border-radius: 8px;
+  background: rgba(229, 72, 77, 0.12);
+  color: var(--fg);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.jw-mcanvas__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fg-2);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.jw-mcanvas__field :is(input, textarea) {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--fill-1);
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.5;
+}
+
+.jw-mcanvas__field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.jw-mcanvas__field :is(input, textarea):focus {
+  outline: 2px solid var(--ring, var(--accent));
+  outline-offset: 1px;
+}
+
+.jw-mcanvas__note-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .jw-mcanvas__count {
+    display: none;
+  }
+}

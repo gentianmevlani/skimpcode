@@ -1,0 +1,287 @@
+{
+  "schema": "islx.execution-receipt/v1",
+  "apiVersion": "1.0.0",
+  "receiptId": "rcpt_ef6c26394e7b3bb3216396a6",
+  "issuedAt": "2026-12-15T04:34:45.168Z",
+  "core": {
+    "schema": "islx.execution-receipt/v1",
+    "apiVersion": "1.0.0",
+    "kind": "islx.verified-stdlib/v1",
+    "mode": "preview-only",
+    "operators": [
+      {
+        "schema": "islx.relational-edit/v1",
+        "trigger": {
+          "link": {
+            "kind": "symbol-graph"
+          },
+          "trace": [
+            "status"
+          ]
+        },
+        "operatorId": "op_ascension_multifile_8613738386c7",
+        "version": 1,
+        "anchorMode": "MODIFIED_PROVIDER_STAR",
+        "roles": [
+          {
+            "roleId": "role_provider",
+            "quantifier": "EXACT_ONE",
+            "lhsPattern": {
+              "op": "INTERFACE_PATCH",
+              "action": "ADD_MEMBER",
+              "typeSymVar": "?type_sym_0",
+              "newMemberName": "status"
+            },
+            "rhsTemplate": {
+              "op": "RAW_TEMPLATE",
+              "template": "status:number;"
+            }
+          },
+          {
+            "roleId": "role_consumer_star_1",
+            "quantifier": "ALL_IMPORT_CALLSITES",
+            "dependsOnRole": {
+              "upstreamRole": "role_provider",
+              "viaSymbolVar": "?type_sym_0"
+            },
+            "lhsPattern": {
+              "op": "OBJECT_LITERAL_PATCH",
+              "action": "ENSURE_DEFAULT_PROP",
+              "typeSymVar": "?type_sym_0",
+              "literalPropName": "status"
+            },
+            "rhsTemplate": {
+              "op": "RAW_TEMPLATE",
+              "template": "status: 0"
+            }
+          }
+        ],
+        "constraints": {
+          "?type_sym_0": {
+            "kind": "SYMBOL",
+            "crossFileExported": true
+          }
+        },
+        "builtinAllowlistUsed": []
+      },
+      {
+        "schema": "islx.relational-edit/v1",
+        "trigger": {
+          "link": {
+            "kind": "symbol-graph"
+          },
+          "trace": [
+            "async"
+          ]
+        },
+        "operatorId": "op_ascension_multifile_f22bdcd4830d",
+        "version": 1,
+        "anchorMode": "MODIFIED_PROVIDER_STAR",
+        "typeDelta": {
+          "params": [
+            "number"
+          ],
+          "before": "number",
+          "after": "Promise<number>"
+        },
+        "roles": [
+          {
+            "roleId": "role_provider",
+            "quantifier": "EXACT_ONE",
+            "lhsPattern": {
+              "op": "ASYNC_HEADER",
+              "symVar": "?sym_0"
+            },
+            "rhsTemplate": {
+              "op": "RAW_TEMPLATE",
+              "template": ""
+            },
+            "asyncDelta": {
+              "params": [
+                "number"
+              ],
+              "before": "number",
+              "after": "Promise<number>"
+            }
+          },
+          {
+            "roleId": "role_consumer_star_1",
+            "quantifier": "ALL_IMPORT_CALLSITES",
+            "dependsOnRole": {
+              "upstreamRole": "role_provider",
+              "viaSymbolVar": "?sym_0"
+            },
+            "lhsPattern": {
+              "op": "NODE",
+              "kind": 214,
+              "children": [
+                {
+                  "op": "SYM_HOLE",
+                  "id": "?sym_0"
+                },
+                {
+                  "op": "ARGS_REST",
+                  "id": "?args_cons1_0"
+                }
+              ],
+              "forbidParentAwait": true
+            },
+            "rhsTemplate": {
+              "op": "RAW_TEMPLATE",
+              "template": "(await {{?sym_0}}({{?args_cons1_0}}))"
+            },
+            "rhsGuardPattern": {
+              "op": "NODE",
+              "kind": 224,
+              "children": [
+                {
+                  "op": "NODE",
+                  "kind": 214,
+                  "children": [
+                    {
+                      "op": "HOLE",
+                      "id": "?guard_0"
+                    },
+                    {
+                      "op": "HOLE",
+                      "id": "?guard_1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "enclosingEffect": "ENSURE_ENCLOSING_ASYNC",
+            "transitiveAsync": true
+          }
+        ],
+        "constraints": {
+          "?sym_0": {
+            "kind": "SYMBOL",
+            "crossFileExported": true
+          },
+          "?args_cons1_0": {
+            "kind": "ARGS"
+          }
+        },
+        "builtinAllowlistUsed": []
+      }
+    ],
+    "timeline": [
+      {
+        "when": "story/crossing",
+        "op": "stage.extend",
+        "css": ".track{height:240vh}"
+      },
+      {
+        "when": "story/split",
+        "op": "stage.stack",
+        "css": "@media(max-width:720px){.spread{grid-template-columns:1fr;gap:12px}.cover{height:27vh}}"
+      },
+      {
+        "when": "board/spill",
+        "op": "status.wrap",
+        "css": ".badge{white-space:normal;overflow-wrap:anywhere;min-width:0}"
+      },
+      {
+        "when": "board/collision",
+        "op": "status.stack",
+        "css": "@media(max-width:720px){.summary{grid-template-columns:1fr;gap:8px}}"
+      },
+      {
+        "when": "board/drawer",
+        "op": "drawer.dock",
+        "css": ".drawer{top:var(--bar)}"
+      }
+    ],
+    "a3": {
+      "rules": {
+        "version": 1,
+        "height": 1.4,
+        "centerTolerance": 0.002,
+        "crowd": 0.01,
+        "short": [
+          "headline.wrap",
+          "headline.compact"
+        ],
+        "tall": [
+          "headline.wrap",
+          "headline.compact",
+          "hero.stack-tablet",
+          "hero.balance"
+        ]
+      },
+      "index": [
+        {
+          "record": {
+            "trigger": "tablet/hero.flow",
+            "op": "hero.stack-tablet",
+            "model": "Codex (session-authored)",
+            "admitted": true,
+            "source": "06a1f92e6fc8997032304f0a98456e304bd0b38cf840aaffaedb3169903eaff7",
+            "holdout": "f4cba9102a007a1cf14158bf97a9ebb940947ce438a7c66caaa4010def84b863",
+            "evidence": "c3020ae054926a47713445fcac97d6e3aeb1f245e42350be5dbeaae53425a448"
+          },
+          "hash": "497796c9731088fa3fe64d10817be752c2d5270c4e948fbc317db812acfe3a5c"
+        },
+        {
+          "record": {
+            "trigger": "desktop/action.contrast",
+            "op": "action.ink",
+            "model": "Codex (session-authored)",
+            "admitted": true,
+            "source": "3751ebac478f94576a33c7e2f79fcb14dfb4b9ca94d6a613dded2bb7a4cc8155",
+            "holdout": "4d1d46100b6b7b06c5b859e323e9b0d23e7f39dbdbb90181bb69ccd93aad3054",
+            "evidence": "09a1357264c93b9d37287c562c1666890079fa85c3492f6cd591afc8e12bf2ef"
+          },
+          "hash": "c8774739cb5a8985ecd8f5ea3ca27e8ae8c06e03f4a19ac05559ef6b3bd5a802"
+        },
+        {
+          "record": {
+            "trigger": "phone/headline.overflow",
+            "op": "headline.wrap",
+            "model": "Codex (session-authored)",
+            "admitted": true,
+            "source": "6bc0fb46064b8273349dcb4d32418d3357cad642dbe4b52b2f28d0f28d83726e",
+            "holdout": "0d58f9242c3cd93a128151f6960a332cdd636e043512118070a4509120e99b9b",
+            "evidence": "2532360a8315eb52bf3c0d94210288dc526278a29002714d94f58ccc61bec13c"
+          },
+          "hash": "d7d2be84245874f02afa978e60f5fcc9f6c1d0e1e23ebc3679e6fe0a3b549eec"
+        },
+        {
+          "record": {
+            "trigger": "phone/hero.align",
+            "op": "hero.center",
+            "model": "Codex (session-authored)",
+            "admitted": true,
+            "source": "a7f574efb6b4a8512891895fb2f3764065c8aaad67f82a5809b09ac935124360",
+            "holdout": "24e8d858b19bdbafe423ce58a1829d3e1f178f174d8483e62ac90889332c0ff8",
+            "evidence": "50512b3c96f4f70a2ec991489ff647751da73a94bedd1f22cd48e97d649a1c2f"
+          },
+          "hash": "42617e2da380b1d04428b8b1147ac61c2818982f1fa875c818bc1890d3fe185c"
+        },
+        {
+          "record": {
+            "trigger": "desktop/action.fold",
+            "op": "headline.compact",
+            "model": "Codex (session-authored)",
+            "admitted": true,
+            "source": "882515d9d4bafc042a0be3ac47c534418f13ce8ea0cf4923491f611571a2515b",
+            "holdout": "2e293c33988351b2f5d3a7d8b780084513829ba29a5292275482adb7646e7ca6",
+            "evidence": "79912480e995d47e5193dd1e69ce682918a8fc8276972b33831f2da5f4b0f990"
+          },
+          "hash": "ede63fbd1c95bae062979544d52d4b869818726893e70d389001ec86f99b99bd"
+        }
+      ]
+    },
+    "issuedAt": "2026-12-15T04:34:45.168Z",
+    "nonce": "0c1b25e676325878",
+    "receiptId": "rcpt_ef6c26394e7b3bb3216396a6"
+  },
+  "coreSha256": "103e2ce53c8845484c5e35172849b7e341eab4f5f86ca43326913eeea9065244",
+  "signer": {
+    "algorithm": "Ed25519",
+    "keyId": "islx-ed25519-aed7ec4d7345",
+    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAL5GRsXIE5DmMlwdX5GFmApoY8Hj1t6EiUz2NO5Zt2ww=\n-----END PUBLIC KEY-----\n"
+  },
+  "signatureBase64": "e5Yg7fCUT7YNdFkh8LBr+7bfTIHb9p3B2XD+eTLncXrHW2JKAKOr00lpUakHafWhBO/ZV3bwyvCjlnJnlB//AA=="
+}

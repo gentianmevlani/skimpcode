@@ -1,0 +1,3325 @@
+/* ISLX: scoped under .morf-home by scope-home-css.py */
+/*
+ * Home — everything the owner runs, one page. Machined plates on the obsidian stage, the
+ * greeting large and tight in Geist, analytics drawn by hand in SVG and arriving once on open.
+ * Verdicts stay shape + label, weighted by fill.
+ */
+
+.morf-home .home {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 28px var(--gutter) 40px;
+}
+
+.morf-home .home > * + * {
+  margin-top: 20px;
+}
+
+/* Home fills a wide window; past this width it stops growing and centres. The widget grid caps its row
+   height (free-widget-grid.tsx), so on an ultrawide the widgets widen instead of growing enormous. */
+.morf-home .home {
+  --home-max: 2400px;
+}
+
+.morf-home .home > * {
+  width: 100%;
+  max-width: var(--home-max);
+  margin-inline: auto;
+}
+
+.morf-home .home-eyebrow {
+  margin: 0 0 8px;
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+.morf-home .home-eyebrow::first-letter { text-transform: uppercase; }
+
+/* ---------------------------------------------------------------- hero */
+
+/* The top card sits in a tray: a hairline outer shell, then the plate itself with concentric corners. */
+.morf-home .home-hero-shell {
+  --hero-tray: 7px;
+  --hero-radius: calc(30px * var(--radius-scale, 1));
+  position: relative;
+  padding: var(--hero-tray);
+  border-radius: var(--hero-radius);
+  background: linear-gradient(180deg, rgba(var(--hi-rgb), 0.05), rgba(var(--hi-rgb), 0.015));
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+
+.morf-home .home-hero {
+  --hero-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* 0 at full height, 1 pulled in as far as it goes (lib/hero-squeeze, HeroResizeGrip). */
+  --sq: var(--hero-squeeze, 0);
+  min-height: calc(clamp(440px, 62vh, 640px) * (1 - 0.4 * var(--sq)));
+  padding: calc(64px - 44px * var(--sq)) 40px 0;
+  overflow: hidden;
+  border-radius: calc(var(--hero-radius) - var(--hero-tray));
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(var(--hi-rgb), 0.08), transparent 70%),
+    radial-gradient(45% 40% at 50% 62%, rgba(var(--hi-rgb), 0.045), transparent 75%),
+    var(--plate-solid);
+  box-shadow: inset 0 1px 0 rgba(var(--hi-rgb), 0.08), inset 0 0 0 1px var(--line-soft);
+  text-align: center;
+}
+
+/* Greeting on top, Morf's ask held in the optical centre of what is left. */
+.morf-home .home-hero__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  container: hero-main / inline-size;
+}
+
+.morf-home .home-hero__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12px - 6px * var(--sq, 0));
+  max-width: 880px;
+}
+
+/* Pulled in, the clock and the greeting are set smaller rather than cut; the buttons keep their size. */
+.morf-home .home-hero__intro > .home-clock { zoom: calc(var(--clock-size, 1) * (1 - 0.42 * var(--sq, 0))); }
+.morf-home .home-hero__intro > .home-hero__title { zoom: calc(1 - 0.28 * var(--sq, 0)); }
+
+.morf-home .home-hero__intro .home-clock {
+  align-items: center;
+  margin: 0;
+}
+
+.morf-home .home-hero__intro .home-clock__time {
+  align-self: center;
+}
+
+.morf-home .home-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(clamp(44px, 5.6vw, 72px) * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.morf-home .home-hero__name {
+  color: var(--fg-3);
+}
+
+.morf-home .home-hero__lede {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--fg-3);
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.55;
+}
+
+.morf-home .home-hero__date {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.morf-home .home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Side by side: the greeting on the left, Morf's ask on the right; widgets run underneath, the full width. */
+.morf-home .home-hero.is-split .home-hero__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 72px);
+  text-align: left;
+}
+
+.morf-home .home-hero.is-split .home-hero__intro {
+  align-items: flex-start;
+  max-width: none;
+}
+
+.morf-home .home-hero.is-split .home-hero__intro .home-clock {
+  align-items: flex-start;
+}
+
+.morf-home .home-hero.is-split .home-hero__intro .home-clock__time {
+  align-self: flex-start;
+}
+
+.morf-home .home-hero.is-split .home-hero__title {
+  font-size: calc(clamp(38px, 4.2vw, 60px) * var(--text-scale, 1));
+}
+
+
+
+
+
+.morf-home .home-hero.is-split .home-hero__widgets {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1000px) {
+  .morf-home .home-hero.is-split .home-hero__main {
+    display: flex;
+    text-align: center;
+  }
+
+  .morf-home .home-hero.is-split .home-hero__intro, .morf-home .home-hero.is-split .home-hero__intro .home-clock {
+    align-items: center;
+  }
+
+
+}
+
+/* The foot of the card: where new software starts, and the day at a glance. A hairline, not a box. */
+.morf-home .home-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  margin: calc(48px - 32px * var(--sq, 0)) -40px 0;
+  padding: calc(20px - 8px * var(--sq, 0)) 28px calc(24px - 12px * var(--sq, 0));
+  border-top: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.morf-home .home-ready__start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.morf-home .home-ready__title {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.morf-home .home-ready__title::first-letter { text-transform: uppercase; }
+
+.morf-home .home-ready__body {
+  margin: 0 0 8px;
+  color: var(--fg-2);
+  font-size: calc(13.5px * var(--text-scale, 1));
+  line-height: 1.5;
+}
+
+.morf-home .home-ready__signin {
+  align-self: center;
+}
+
+/* The two doors: pills with the arrow set in its own well. The lead one is lit. */
+.morf-home .home-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.morf-home .home-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(var(--hi-rgb), 0.05);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 360ms var(--hero-ease),
+    box-shadow 360ms var(--hero-ease),
+    transform 360ms var(--hero-ease);
+}
+
+.morf-home .home-door:hover {
+  background: rgba(var(--hi-rgb), 0.08);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.morf-home .home-door:active {
+  transform: scale(0.98);
+}
+
+.morf-home .home-door:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 3px var(--ring);
+}
+
+.morf-home .home-door__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.morf-home .home-door__text b {
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.morf-home .home-door__text span {
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  line-height: 1.35;
+}
+
+.morf-home .home-door__go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(var(--hi-rgb), 0.08);
+  color: var(--fg-2);
+  transition: transform 420ms var(--hero-ease), background 420ms var(--hero-ease);
+}
+
+.morf-home .home-door:hover .home-door__go {
+  transform: translate(2px, -1px) scale(1.06);
+}
+
+.morf-home .home-door--lead {
+  background: var(--primary);
+  box-shadow: var(--primary-shadow, inset 0 1px 0 rgba(var(--hi-rgb), 0.2));
+  color: var(--on-primary);
+}
+
+.morf-home .home-door--lead:hover {
+  background: var(--primary-hover);
+  box-shadow: var(--primary-shadow, inset 0 1px 0 rgba(var(--hi-rgb), 0.2));
+}
+
+.morf-home .home-door--lead .home-door__text span {
+  color: color-mix(in srgb, var(--on-primary) 62%, transparent);
+}
+
+.morf-home .home-door--lead .home-door__go {
+  background: color-mix(in srgb, var(--on-primary) 10%, transparent);
+  color: var(--on-primary);
+}
+
+.morf-home .home-door--lead:focus-visible {
+  box-shadow: var(--primary-shadow, none), 0 0 0 3px var(--ring);
+}
+
+/* The day at a glance: quiet figures, no frames. */
+.morf-home .home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background 360ms var(--hero-ease);
+}
+
+.morf-home .home-chip:hover {
+  background: rgba(var(--hi-rgb), 0.05);
+}
+
+.morf-home .home-chip__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: rgba(var(--hi-rgb), 0.05);
+  color: var(--fg-3);
+}
+
+.morf-home .home-chip__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.morf-home .home-chip__value {
+  font-family: var(--font-display);
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .home-chip__label {
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+/* The counts, then the project folders right after them: one row across the foot of the card. */
+.morf-home .home-ready__glance {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-width: 0;
+}
+
+.morf-home .home-ready__glance > .home-chips {
+  flex: none;
+}
+
+/* The bar's right side: the projects as small folders, each named under it. */
+.morf-home .home-ready__projects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+/* Scoped under .home-ready so it beats the shelf's grid row, defined later in this file. */
+.morf-home .home-ready .home-projects__row--bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 8px;
+}
+
+.morf-home .home-ready .home-projects__row--bar > li {
+  width: clamp(52px, 4.4vw, 66px);
+  padding-bottom: 16px;
+}
+
+/* Too small to read on the folder itself: the caption carries the name. */
+.morf-home .home-ready .home-projects__row--bar .project-folder__label, .morf-home .home-ready .home-projects__row--bar .project-folder__key {
+  display: none;
+}
+
+.morf-home .home-ready__projects-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Arrival: each part rises out of its own place in turn, by transform and opacity only, then holds still. */
+.morf-home .home-hero__intro > *, .morf-home .home-hero > .home-ready {
+  animation: hero-stage 900ms var(--hero-ease) both;
+}
+
+.morf-home .home-hero__intro > :nth-child(2) { animation-delay: 80ms; }
+.morf-home .home-hero__intro > :nth-child(3) { animation-delay: 140ms; }
+.morf-home .home-hero > .home-ready { animation-delay: 460ms; }
+
+@keyframes hero-stage {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .morf-home .home-hero {
+    min-height: 0;
+    padding: 48px 20px 0;
+  }
+
+  .morf-home .home-ready {
+    margin: 36px -18px 0;
+    padding: 20px;
+  }
+
+  .morf-home .home-ready, .morf-home .home-ready__start {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .morf-home .home-ready__glance, .morf-home .home-ready__projects, .morf-home .home-ready .home-projects__row--bar {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .morf-home .home-door {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .home-hero__intro > *, .morf-home .home-hero > .home-ready {
+    animation: none;
+  }
+
+  .morf-home .home-door, .morf-home .home-door__go, .morf-home .home-chip {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- waiting on you */
+
+.morf-home .home-attention {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.morf-home .home-attention__calm, .morf-home .home-attention__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--plate-solid);
+  color: var(--fg-2);
+  font: inherit;
+  box-shadow: var(--card-shadow);
+}
+
+.morf-home .home-attention__item {
+  border-color: transparent;
+  background: var(--warn-bg);
+  color: var(--fg);
+  cursor: pointer;
+  transition: box-shadow var(--base) var(--ease-out), transform var(--base) var(--ease-out);
+}
+
+.morf-home .home-attention__item:hover {
+  box-shadow: var(--lift-shadow);
+  transform: translateY(-1px);
+}
+
+.morf-home .home-attention__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.morf-home .home-attention__item .home-attention__dot {
+  background: var(--warn);
+  animation: home-pulse 1.8s ease-in-out infinite;
+}
+
+.morf-home .home-attention__go {
+  color: var(--fg-3);
+}
+
+@keyframes home-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------------------------------------------------------------- kpis */
+
+.morf-home .home-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.morf-home .home-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 20px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--plate-solid);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--fast) var(--ease-out), box-shadow var(--base) var(--ease-out), transform var(--base) var(--ease-out);
+}
+
+.morf-home .home-kpi:hover {
+  border-color: var(--line);
+  box-shadow: var(--lift-shadow);
+  transform: translateY(-2px);
+}
+
+.morf-home .home-kpi.is-hot {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: linear-gradient(180deg, var(--mark-bg), var(--plate-solid) 60%);
+}
+
+.morf-home .home-kpi__label {
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg-3);
+}
+
+.morf-home .home-kpi__value {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  font-size: calc(34px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .home-kpi__detail {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.morf-home .home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.morf-home .home-grid__wide {
+  grid-column: span 2;
+}
+
+.morf-home .home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 20px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--plate-solid);
+  box-shadow: var(--card-shadow);
+}
+
+.morf-home .home-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.morf-home .home-panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.morf-home .home-panel__action {
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  cursor: pointer;
+}
+
+.morf-home .home-panel__action:hover {
+  color: var(--fg);
+}
+
+.morf-home .home-panel__note {
+  margin: -6px 0 0;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .home-panel__cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.morf-home .home-empty {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  margin: 0;
+  color: var(--fg-3);
+  text-align: center;
+}
+
+.morf-home .home-empty--inline {
+  display: block;
+  min-height: 0;
+  text-align: left;
+}
+
+.morf-home .home-more {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+/* ---------------------------------------------------------------- businesses */
+
+.morf-home .home-biz {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.morf-home .home-biz__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 16px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--well);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  transition: border-color var(--fast) var(--ease-out), background-color var(--fast) var(--ease-out);
+}
+
+.morf-home .home-biz__card:hover {
+  border-color: var(--line-strong);
+  background: var(--fill-2);
+}
+
+.morf-home .home-biz__card--draft {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  cursor: pointer;
+}
+
+.morf-home .home-biz__open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.morf-home .home-biz__eyebrow {
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+.morf-home .home-biz__eyebrow::first-letter { text-transform: uppercase; }
+
+.morf-home .home-biz__name {
+  overflow: hidden;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morf-home .home-biz__track {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-biz__track li {
+  height: 4px;
+  border-radius: calc(2px * var(--radius-scale, 1));
+  background: var(--fill-3);
+}
+
+.morf-home .home-biz__track li.is-on {
+  background: var(--fg);
+}
+
+.morf-home .home-biz__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .home-biz__preview {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.morf-home .home-biz__preview:hover {
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------- funnel */
+
+.morf-home .home-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-funnel__row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.morf-home .home-funnel__track {
+  height: 8px;
+  border-radius: calc(4px * var(--radius-scale, 1));
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.morf-home .home-funnel__fill {
+  display: block;
+  height: 100%;
+  border-radius: calc(4px * var(--radius-scale, 1));
+  background: var(--fg);
+}
+
+.morf-home .home-funnel__n {
+  text-align: right;
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------- activity chart */
+
+.morf-home .home-chart {
+  margin: 0;
+}
+
+.morf-home .home-chart__bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 168px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.morf-home .home-chart__col {
+  display: grid;
+  grid-template-rows: 16px 1fr 18px;
+  justify-items: center;
+  height: 100%;
+}
+
+.morf-home .home-chart__n {
+  font-size: calc(11px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .home-chart__stack {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  width: min(42px, 70%);
+  min-height: 2px;
+  border-radius: calc(6px * var(--radius-scale, 1)) calc(6px * var(--radius-scale, 1)) calc(2px * var(--radius-scale, 1)) calc(2px * var(--radius-scale, 1));
+  overflow: hidden;
+  background: var(--fill-2);
+}
+
+.morf-home .home-chart__day {
+  align-self: end;
+  font-size: calc(11px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .home .is-allow {
+  background: var(--fg);
+}
+
+.morf-home .home .is-ask {
+  background: var(--fg-4);
+}
+
+.morf-home .home .is-deny {
+  background: var(--hatch), var(--fill-3);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.morf-home .home-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+.morf-home .home-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.morf-home .home-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: calc(3px * var(--radius-scale, 1));
+}
+
+.morf-home .home-split {
+  padding-top: 4px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.morf-home .home-verdicts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.morf-home .home-verdicts__bar {
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  border-radius: calc(4px * var(--radius-scale, 1));
+  overflow: hidden;
+  background: var(--fill-2);
+}
+
+.morf-home .home-verdicts__bar i {
+  display: block;
+}
+
+.morf-home .home-verdicts__nums {
+  color: var(--fg-3);
+}
+
+/* ---------------------------------------------------------------- rankings */
+
+.morf-home .home-rank + .home-rank {
+  margin-top: 6px;
+}
+
+.morf-home .home-rank__title {
+  margin: 0 0 8px;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg-3);
+}
+
+.morf-home .home-rank__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-rank__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 34px;
+  grid-template-areas:
+    'label bar n'
+    'note note note';
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+
+.morf-home button.home-rank__row {
+  cursor: pointer;
+}
+
+.morf-home button.home-rank__row:hover {
+  background: var(--fill-2);
+}
+
+.morf-home .home-rank__label {
+  grid-area: label;
+  overflow: hidden;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morf-home .home-rank__bar {
+  grid-area: bar;
+  height: 5px;
+  border-radius: calc(3px * var(--radius-scale, 1));
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.morf-home .home-rank__bar span {
+  display: block;
+  height: 100%;
+  background: var(--fg-2);
+}
+
+.morf-home .home-rank__n {
+  grid-area: n;
+  font-size: calc(12px * var(--text-scale, 1));
+  text-align: right;
+}
+
+.morf-home .home-rank__note {
+  grid-area: note;
+  font-size: calc(11px * var(--text-scale, 1));
+  color: var(--fg-3);
+}
+
+/* ---------------------------------------------------------------- facts */
+
+.morf-home .home-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.morf-home .home-facts__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+.morf-home .home-facts__row:last-child {
+  border-bottom: 0;
+}
+
+.morf-home .home-facts__row dt {
+  color: var(--fg-2);
+}
+
+.morf-home .home-facts__row dd {
+  margin: 0;
+  color: var(--fg);
+}
+
+.morf-home .home-facts__row.is-bad dd {
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--hatch), var(--fill-3);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+/* ---------------------------------------------------------------- shipgate */
+
+.morf-home .home-scanbar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: calc(6px * var(--radius-scale, 1));
+  overflow: hidden;
+  background: var(--fill-2);
+}
+
+.morf-home .home-scanbar__seg.is-clear, .morf-home .home-legend i.is-clear {
+  background: var(--fg);
+}
+
+.morf-home .home-scanbar__seg.is-unverified, .morf-home .home-legend i.is-unverified {
+  background: var(--fg-4);
+}
+
+.morf-home .home-scanbar__seg.is-blocked, .morf-home .home-legend i.is-blocked {
+  background: var(--hatch), var(--fill-3);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.morf-home .home-scanbar__seg.is-errored {
+  background: var(--line-strong);
+}
+
+.morf-home .home-scanbar__seg.is-unscanned, .morf-home .home-legend i.is-unscanned {
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.morf-home .home-legend:has(i.is-clear) {
+  margin-top: 0;
+}
+
+.morf-home .home-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+}
+
+.morf-home .home-list__row:hover {
+  background: var(--fill-2);
+}
+
+.morf-home .home-list__name, .morf-home .home-list__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morf-home .home-list__note {
+  color: var(--fg-3);
+}
+
+.morf-home .home-list__tag {
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  color: var(--fg-2);
+}
+
+/* ---------------------------------------------------------------- responsive */
+
+@media (max-width: 1280px) {
+  .morf-home .home-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  .morf-home .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .morf-home .home-grid__wide {
+    grid-column: auto;
+  }
+  .morf-home .home-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .home-attention__item .home-attention__dot {
+    animation: none;
+  }
+  .morf-home .home-funnel__fill {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the shelf */
+
+.morf-home .home-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 8px;
+}
+
+.morf-home .home-shelf__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 12px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--well);
+  transition: border-color var(--fast) var(--ease-out);
+}
+
+.morf-home .home-shelf__card:hover {
+  border-color: var(--line-strong);
+}
+
+.morf-home .home-shelf__card.is-busy {
+  opacity: 0.7;
+}
+
+.morf-home .home-shelf__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  object-position: top;
+  background: var(--fill-2);
+  filter: saturate(0);
+}
+
+.morf-home .home-shelf__cover--none {
+  background: var(--stipple), var(--fill-2);
+}
+
+.morf-home .home-shelf__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.morf-home .home-shelf__eyebrow {
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+.morf-home .home-shelf__eyebrow::first-letter { text-transform: uppercase; }
+
+.morf-home .home-shelf__name {
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.morf-home .home-shelf__title {
+  font-weight: 400;
+  color: var(--fg-2);
+}
+
+.morf-home .home-shelf__tagline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+
+.morf-home .home-shelf__meta {
+  overflow: hidden;
+  font-size: calc(11px * var(--text-scale, 1));
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morf-home .home-shelf__start {
+  align-self: flex-start;
+  margin: auto 2px 0;
+}
+
+/* ---------------------------------------------------------------- credits */
+
+.morf-home .home-panel__action--inline {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.morf-home .home-problem {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--hatch), var(--fill-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------- topbar sign in */
+.morf-home .topbar__signin {
+  margin-right: 4px;
+  background: var(--bone);
+  color: var(--stage);
+  font-weight: 500;
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .topbar__signin:hover {
+  background: var(--white);
+}
+
+/* ---------------------------------------------------------------- modals */
+.morf-home .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--void-rgb), 0.75);
+  backdrop-filter: blur(16px);
+  padding: 20px;
+}
+
+.morf-home .modal-shell {
+  width: 100%;
+  max-width: 452px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--fill-1);
+  box-shadow: var(--float-shadow);
+}
+
+.morf-home .modal-shell--payment {
+  max-width: 660px;
+}
+
+.morf-home .modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--float-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.morf-home .modal-card--payment {
+  max-width: 650px;
+}
+
+.morf-home .modal-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.morf-home .modal-card__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.morf-home .modal-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  margin-left: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--fg-2);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .modal-card__close {
+  background: var(--fill-1);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-pill);
+  color: var(--fg-3);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out);
+}
+
+.morf-home .modal-card__close:hover {
+  color: var(--fg);
+  background: var(--fill-3);
+  border-color: var(--line-strong);
+}
+
+.morf-home .modal-card__content {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.morf-home .modal-card__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.morf-home .modal-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.morf-home .modal-card__sub {
+  margin: 0;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+.morf-home .modal-card__error {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--hatch), var(--fill-3);
+  border: 1px solid var(--line-bright);
+  color: var(--fg);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.morf-home .modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.morf-home .modal-field__label {
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg-3);
+  letter-spacing: 0;
+}
+.morf-home .modal-field__label::first-letter { text-transform: uppercase; }
+
+.morf-home .modal-field__input {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--well);
+  color: var(--fg);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  outline: none;
+  transition: border-color var(--fast) var(--ease-out);
+}
+
+.morf-home .modal-submit {
+  width: 100%;
+  height: 40px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Continue with GitHub / Google: side by side, above the plain browser sign-in. */
+.morf-home .signin-providers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.morf-home .signin-provider {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.morf-home .signin-provider__mark {
+  flex: none;
+  filter: grayscale(1);
+}
+
+.morf-home .modal-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--fg-4);
+  font-size: calc(11px * var(--text-scale, 1));
+  margin: 4px 0;
+}
+
+.morf-home .modal-divider::before, .morf-home .modal-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.morf-home .modal-divider span {
+  padding: 0 12px;
+}
+
+.morf-home .modal-alt-btn {
+  height: 38px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* ---------------------------------------------------------------- payment elements */
+.morf-home .payment-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.morf-home .payment-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.morf-home .payment-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.morf-home .payment-group__title {
+  color: var(--fg);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.morf-home .payment-group__hint {
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.morf-home .tier-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.morf-home .tier-toggle--hosted_app {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 580px) {
+  .morf-home .tier-toggle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.morf-home .tier-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  box-shadow: var(--card-shadow);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out), background var(--fast) var(--ease-out), box-shadow var(--fast) var(--ease-out);
+}
+
+.morf-home .tier-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  background: var(--fill-2);
+}
+
+.morf-home .tier-btn.is-active {
+  border-color: var(--line-bright);
+  background:
+    linear-gradient(180deg, var(--fill-3) 0%, var(--fill-2) 100%),
+    var(--plate);
+  box-shadow: var(--lift-shadow);
+}
+
+.morf-home .tier-btn--hosted_app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 12px 16px;
+}
+
+.morf-home .tier-btn--hosted_app .tier-btn__top {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  justify-content: flex-start;
+}
+
+.morf-home .tier-btn--hosted_app .tier-btn__top .tier-btn__radio {
+  display: none;
+}
+
+.morf-home .tier-btn--hosted_app .tier-btn__desc {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.morf-home .tier-btn--hosted_app .tier-btn__price {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.morf-home .tier-btn--credit_topup {
+  padding: 12px 12px;
+  gap: 4px;
+}
+
+.morf-home .tier-btn--credit_topup .tier-btn__desc {
+  display: none;
+}
+
+.morf-home .tier-btn__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.morf-home .tier-btn__name {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.morf-home .tier-btn__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--fg-2);
+  font-size: calc(9.5px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .tier-btn__radio {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--well);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--stage);
+  flex: none;
+}
+
+.morf-home .tier-btn__radio.is-active {
+  border-color: var(--fg);
+  background: var(--fg);
+}
+
+.morf-home .tier-btn__price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.morf-home .tier-btn__price small {
+  font-family: var(--font-sans);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+
+.morf-home .tier-btn__desc {
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.35;
+  color: var(--fg-3);
+}
+
+.morf-home .payment-invariants {
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.morf-home .payment-invariants__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg-2);
+  margin-bottom: 6px;
+}
+
+.morf-home .payment-invariants__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 5px 12px;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+
+.morf-home .payment-invariants__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.morf-home .payment-invariants__check {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fg);
+}
+
+.morf-home .payment-summary-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--fill-1);
+}
+
+.morf-home .order-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--plate);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.morf-home .order-summary__line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--fg-2);
+}
+
+.morf-home .order-summary__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 6px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.morf-home .order-summary__amount {
+  font-size: calc(15px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .card-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.morf-home .card-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.morf-home .form-helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.morf-home .btn-text-link {
+  background: none;
+  border: none;
+  color: var(--fg-2);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  font: inherit;
+}
+
+.morf-home .btn-text-link:hover {
+  color: var(--fg);
+}
+
+.morf-home .trust-badge {
+  color: var(--fg-3);
+}
+
+.morf-home .modal-alt-footer {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.morf-home .inline-auth-box {
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--plate);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.morf-home .inline-auth-box__prompt {
+  margin: 0;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.morf-home .inline-auth-form {
+  display: flex;
+  gap: 8px;
+}
+
+.morf-home .inline-auth-form input {
+  flex: 1;
+}
+
+.morf-home .checkout-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 4px 12px 4px 8px;
+}
+
+.morf-home .signed-in-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  border: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.morf-home .signed-in-pill strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.morf-home .checkout-trust-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.morf-home .modal-actions-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.morf-home .receipt-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.morf-home .receipt-view__badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--ok);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .receipt-view__title {
+  margin: 0;
+  font-size: calc(24px * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.morf-home .receipt-view__sub {
+  margin: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.morf-home .receipt-view__details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--well);
+  border: 1px solid var(--line-soft);
+  text-align: left;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.morf-home .receipt-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.morf-home .receipt-val {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.morf-home .receipt-view__actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.morf-home .receipt-view__actions .btn {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- shelf cards expanded */
+.morf-home .home-shelf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.morf-home .home-shelf__btn {
+  flex: 1;
+  min-width: 70px;
+  text-align: center;
+  font-size: calc(11px * var(--text-scale, 1));
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+.morf-home .home-shelf__spec-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+  cursor: pointer;
+  padding: 2px 0;
+  margin-top: 4px;
+}
+
+.morf-home .home-shelf__spec-toggle:hover {
+  color: var(--fg);
+}
+
+.morf-home .home-shelf__spec-drawer {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  border: 1px solid var(--line-soft);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.4;
+  color: var(--fg-2);
+  margin-top: 4px;
+}
+
+.morf-home .home-shelf__spec-drawer ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+/* Give operational data enough space to read without enlarging chrome. */
+.morf-home .home-grid { gap: 20px; }
+.morf-home .home-grid__full { grid-column: 1 / -1; }
+.morf-home .home-panel { padding: 24px; gap: 16px; }
+.morf-home .home-panel__title { font-size: calc(15px * var(--text-scale, 1)); font-weight: 500; }
+.morf-home .home-panel__note { line-height: 1.6; margin-top: -6px; }
+.morf-home .home-chart__ranges { display: flex; align-self: flex-end; gap: 4px; }
+.morf-home .home-chart__ranges [aria-pressed=true] { background: var(--fill-3); color: var(--fg); border-color: var(--line-bright); }
+.morf-home .home-chart__summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 20px; }
+.morf-home .home-chart__summary > div { display: grid; gap: 8px; }
+.morf-home .home-chart__summary strong { font-size: calc(26px * var(--text-scale, 1)); font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.morf-home .home-chart__summary span { font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .home-chart__svg { display: block; width: 900px; max-width: 100%; height: auto; overflow: visible; }
+.morf-home .home-chart__svg text { fill: var(--fg-4); font: 500 calc(10.5px * var(--text-scale, 1)) var(--font-sans); }
+.morf-home .home-chart__grid { stroke: var(--line-soft); stroke-width: 1; }
+.morf-home .home-chart__hit { fill: transparent; }
+.morf-home .home-chart__day-group { outline: none; cursor: crosshair; }
+.morf-home .home-chart__day-group:hover .home-chart__hit, .morf-home .home-chart__day-group:focus-visible .home-chart__hit { fill: var(--fill-2); stroke: var(--line-bright); }
+.morf-home .home-chart__svg .is-allow { fill: rgba(var(--ink-rgb), 0.82); }
+.morf-home .home-chart__svg .is-ask { fill: var(--fg-4); }
+.morf-home .home-chart__svg .is-deny { fill: var(--fill-3); stroke: var(--fg-3); stroke-width: 1; }
+.morf-home .home-chart__trend { fill: none; stroke: var(--fg-2); stroke-width: 1.5; stroke-dasharray: 1; animation: home-trend-enter .9s ease-out both; opacity: .5; pointer-events: none; }
+.morf-home .home-chart__reveal { transform-origin: 50% 265px; animation: home-data-enter .6s cubic-bezier(.22,1,.36,1) both; }
+.morf-home .home-chart__detail { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; min-height: 44px; font-size: calc(12px * var(--text-scale, 1)); color: var(--fg-3); }
+.morf-home .home-chart__detail .home-legend { margin: 0; }
+.morf-home .home-verdicts__bar { height: 18px; }
+.morf-home .home-verdicts__bar i { transition: flex-grow .4s ease; }
+.morf-home .home-verdicts__nums { display: flex; gap: 16px; flex-wrap: wrap; font-family: inherit; font-variant-numeric: tabular-nums; }
+.morf-home .home-rank__row { min-height: 52px; padding: 12px 8px; grid-template-columns: minmax(0, 1fr) minmax(60px, .7fr) 34px; }
+.morf-home .home-rank__bar { height: 8px; }
+.morf-home .home-rank__bar span, .morf-home .home-funnel__fill { transform-origin: left; animation: home-data-enter .7s var(--ease-out) both; }
+.morf-home .home-funnel__track { height: 12px; }
+@keyframes home-trend-enter { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: .5; } }
+@keyframes home-data-enter { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@media (max-width: 1080px) { .morf-home .home-panel { padding: 20px; } .morf-home .home-grid { gap: 16px; } }
+@media (max-width: 760px) { .morf-home .home-chart__summary { gap: 12px; } .morf-home .home-chart__summary strong { font-size: calc(24px * var(--text-scale, 1)); } .morf-home .home-chart__svg { min-height: 200px; } .morf-home .home-chart__summary span { font-size: calc(11px * var(--text-scale, 1)); } }
+@media (prefers-reduced-motion: reduce) { .morf-home .home-chart__trend, .morf-home .home-chart__reveal, .morf-home .home-rank__bar span, .morf-home .home-funnel__fill { animation: none; } .morf-home .home-verdicts__bar i, .morf-home .home-rank__bar span, .morf-home .home-funnel__fill { transition: none; } }
+
+
+/* ================================================================ Obsidian analytics */
+
+/* One arrival: the page rises in order (hero, strip, tiles, panels) and then holds still. */
+.morf-home .home-rise {
+  animation: home-rise 720ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.morf-home .home-sectionbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.morf-home .home-sectionbar__actions { display: inline-flex; align-items: center; gap: 4px; }
+
+.morf-home .home-sectionbar__title {
+  margin: 0;
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.morf-home .home-panel {
+  border-radius: var(--r-xl);
+}
+
+.morf-home .home-grid {
+  gap: 16px;
+}
+
+/* ---- stacked area */
+
+.morf-home .hc-area {
+  margin: 0;
+}
+
+.morf-home .hc-area__plot {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 220px auto;
+  column-gap: 8px;
+}
+
+.morf-home .hc-area__ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: -6px 0;
+  color: var(--fg-4);
+  font: 500 calc(10.5px * var(--text-scale, 1)) / 1 var(--font-mono);
+}
+
+.morf-home .hc-area__canvas {
+  position: relative;
+  min-width: 0;
+  color: var(--fg);
+}
+
+.morf-home .hc-area__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.morf-home .hc-grid {
+  stroke: var(--line-soft);
+  stroke-dasharray: 2 4;
+}
+
+.morf-home .hc-axis {
+  stroke: var(--line);
+}
+
+.morf-home .hc-layer.is-primary {
+  color: var(--fg);
+}
+
+.morf-home .hc-layer.is-secondary {
+  color: var(--fg-2);
+}
+
+.morf-home .hc-layer.is-hatch {
+  color: var(--fg-2);
+}
+
+.morf-home .hc-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.morf-home .hc-layer.is-secondary .hc-line, .morf-home .hc-layer.is-hatch .hc-line {
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+
+/* The wipe: the clip rect grows from the left, so every layer draws in together. */
+.morf-home .hc-wipe {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: hc-wipe 1300ms var(--ease-out) 160ms both;
+}
+
+@keyframes hc-wipe {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.morf-home .hc-guide {
+  stroke: var(--line-bright);
+  stroke-dasharray: 3 3;
+}
+
+.morf-home .hc-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 0 0 4px rgba(var(--ink-rgb), 0.14), 0 0 18px rgba(var(--ink-rgb), 0.35);
+  pointer-events: none;
+}
+
+.morf-home .hc-tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  min-width: 132px;
+  padding: 12px 12px;
+  border-radius: var(--r-md);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--float-shadow);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  color: var(--fg-2);
+  transform: translate(-50%, calc(-100% - 16px));
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.morf-home .hc-tip strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.morf-home .hc-tip span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .hc-area__labels {
+  position: relative;
+  grid-column: 2;
+  height: 26px;
+  color: var(--fg-4);
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+
+.morf-home .hc-area__labels span {
+  position: absolute;
+  top: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.morf-home .hc-area__labels span:first-child {
+  transform: none;
+}
+
+.morf-home .hc-area__labels span:last-child {
+  transform: translateX(-100%);
+}
+
+.morf-home .hc-area__labels span[data-hidden='true'] {
+  display: none;
+}
+
+.morf-home .hc-area__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--fg-3);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.morf-home .hc-area__empty strong {
+  color: var(--fg);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .hc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 6px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .hc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.morf-home .hc-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: calc(3px * var(--radius-scale, 1));
+}
+
+.morf-home .hc-swatch.is-primary {
+  background: var(--fg);
+}
+
+.morf-home .hc-swatch.is-secondary {
+  background: var(--fg-3);
+}
+
+.morf-home .hc-swatch.is-hatch {
+  background: var(--hatch), var(--fill-2);
+  box-shadow: inset 0 0 0 1px var(--fg-3);
+}
+
+/* ---- donut */
+
+.morf-home .home-mix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 0 2px;
+}
+
+.morf-home .hc-donut {
+  position: relative;
+  flex: none;
+}
+
+.morf-home .hc-donut__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.morf-home .hc-donut__track {
+  fill: none;
+  stroke: var(--fill-2);
+  stroke-width: 3.4;
+}
+
+.morf-home .hc-donut__seg {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  animation: hc-sweep 1100ms var(--ease-out) both;
+}
+
+.morf-home .hc-donut__seg.w-3 {
+  stroke: var(--fg);
+  filter: drop-shadow(0 0 3px rgba(var(--ink-rgb), 0.3));
+}
+
+.morf-home .hc-donut__seg.w-2 {
+  stroke: var(--fg-2);
+}
+
+.morf-home .hc-donut__seg.w-1 {
+  stroke: var(--fg-3);
+}
+
+.morf-home .hc-donut__seg.w-0 {
+  stroke: var(--fg-4);
+  stroke-dasharray: 0.6 0.9;
+}
+
+@keyframes hc-sweep {
+  from {
+    opacity: 0;
+    stroke-dasharray: 0 100;
+  }
+}
+
+.morf-home .hc-donut__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.morf-home .hc-donut__center strong {
+  font-size: calc(38px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.morf-home .hc-donut__center span {
+  margin-top: 4px;
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .home-mix__legend {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morf-home .home-mix__legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line-soft);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  color: var(--fg-2);
+}
+
+.morf-home .home-mix__legend li.is-zero {
+  color: var(--fg-4);
+}
+
+.morf-home .home-mix__legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.morf-home .home-mix__legend i.w-3 {
+  background: var(--fg);
+}
+
+.morf-home .home-mix__legend i.w-2 {
+  background: var(--fg-2);
+}
+
+.morf-home .home-mix__legend i.w-1 {
+  background: var(--fg-3);
+}
+
+.morf-home .home-mix__legend i.w-0 {
+  border: 1px dashed var(--fg-3);
+}
+
+.morf-home .home-mix__legend b {
+  color: var(--fg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- gauges */
+
+.morf-home .home-gauges {
+  display: grid;
+  gap: 4px;
+}
+
+.morf-home .hc-gauge {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: center;
+  column-gap: 12px;
+  position: relative;
+  padding: 6px 0;
+}
+
+.morf-home .hc-gauge + .hc-gauge {
+  border-top: 1px solid var(--line-soft);
+}
+
+.morf-home .hc-gauge svg {
+  grid-area: 1 / 1;
+  width: 76px;
+  height: 76px;
+  transform: rotate(0deg);
+}
+
+.morf-home .hc-gauge__track, .morf-home .hc-gauge__fill {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.morf-home .hc-gauge__track {
+  stroke: var(--fill-3);
+}
+
+.morf-home .hc-gauge__fill {
+  stroke: var(--fg);
+  filter: drop-shadow(0 0 2.5px rgba(var(--ink-rgb), 0.35));
+  animation: hc-sweep 1200ms var(--ease-out) 200ms both;
+}
+
+.morf-home .hc-gauge__center {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  padding-top: 4px;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .hc-gauge__text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.morf-home .hc-gauge__label {
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .hc-gauge__detail {
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+/* ---- sparkline */
+
+.morf-home .hc-spark {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: 26px;
+  overflow: visible;
+  color: var(--fg);
+}
+
+.morf-home .hc-spark__area {
+  fill: currentColor;
+  fill-opacity: 0.08;
+}
+
+.morf-home .hc-spark__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  animation: hc-draw 1100ms var(--ease-out) 300ms both;
+}
+
+.morf-home .hc-spark.is-flat {
+  color: var(--fg-4);
+}
+
+@keyframes hc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- app table */
+
+.morf-home .home-apps {
+  display: grid;
+  margin-top: 4px;
+}
+
+.morf-home .home-apps__head, .morf-home .home-apps__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.6fr) minmax(90px, 1fr) 96px 110px 96px 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.morf-home .home-apps__head {
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--fg-4);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .home-apps__row {
+  min-height: 56px;
+  padding: 6px 12px;
+  border-radius: var(--r-md);
+  animation: home-rise 600ms var(--ease-out) both;
+  animation-delay: calc(400ms + var(--i, 0) * 50ms);
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.morf-home .home-apps__row + .home-apps__row {
+  box-shadow: 0 -1px 0 var(--line-soft);
+}
+
+.morf-home .home-apps__row:hover {
+  background: var(--fill-1);
+}
+
+.morf-home .home-apps__name {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.morf-home .home-apps__title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morf-home .home-apps__name:hover .home-apps__title {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.morf-home .home-apps__num, .morf-home .home-apps__health {
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.morf-home .home-apps__num b {
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.morf-home .home-apps__num small, .morf-home .home-apps__health small {
+  color: var(--fg-3);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.morf-home .home-apps__na {
+  color: var(--fg-4);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .home-apps__go {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.morf-home .home-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 8px 0 8px;
+  border-radius: var(--r-control);
+  background: var(--fill-2);
+  color: var(--fg-2);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.morf-home .home-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.morf-home .home-status.is-live {
+  background: var(--fill-4);
+  color: var(--fg);
+}
+
+.morf-home .home-status.is-live i {
+  background: currentColor;
+  box-shadow: 0 0 0 0 rgba(var(--ink-rgb), 0.5);
+  animation: home-pulse 2.4s var(--ease-out) infinite;
+}
+
+.morf-home .home-status.is-deployed i, .morf-home .home-status.is-verified_ready i {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.morf-home .home-status.is-draft {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-3);
+}
+
+.morf-home .home-status.is-draft i {
+  border-style: dashed;
+}
+
+@keyframes home-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--ink-rgb), 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(var(--ink-rgb), 0);
+  }
+}
+
+.morf-home .home-health {
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.morf-home .home-health.is-degraded, .morf-home .home-health.is-unreachable {
+  text-decoration: underline wavy var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+.morf-home .home-ship {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  background: var(--fill-2);
+  color: var(--fg-3);
+  font: 600 calc(10px * var(--text-scale, 1)) / 1 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.morf-home .home-ship.is-ship {
+  background: var(--fg);
+  color: var(--stage);
+}
+
+.morf-home .home-ship.is-no_ship, .morf-home .home-ship.is-unverified {
+  background: var(--hatch), var(--fill-3);
+  color: var(--fg);
+}
+
+/* ---- empty, unavailable, loading */
+
+.morf-home .home-ghost {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: radial-gradient(60% 80% at 50% 100%, rgba(var(--ink-rgb), 0.03), transparent 70%);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+
+.morf-home .home-ghost__chart {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 60%;
+  color: var(--fg-4);
+}
+
+.morf-home .home-ghost__chart path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.morf-home .home-ghost__chart .home-ghost__fill {
+  fill: currentColor;
+  fill-opacity: 0.05;
+  stroke: none;
+}
+
+.morf-home .home-ghost__copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 44ch;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-3);
+}
+
+.morf-home .home-ghost__copy strong {
+  color: var(--fg);
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.morf-home .home-ghost__copy .btn {
+  margin-top: 6px;
+}
+
+.morf-home .hc-skel {
+  display: block;
+  border-radius: calc(6px * var(--radius-scale, 1));
+  background: linear-gradient(90deg, var(--fill-2) 0%, var(--fill-4) 50%, var(--fill-2) 100%) 0 0 / 200% 100%;
+  animation: hc-shimmer 1.4s linear infinite;
+}
+
+@keyframes hc-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.morf-home .home-skel, .morf-home .home-skel-rows {
+  display: grid;
+  gap: 12px;
+}
+
+.morf-home .home-skel__row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 6px 12px;
+}
+
+.morf-home .home-skel-rows {
+  gap: 8px;
+}
+
+@media (max-width: 1180px) {
+  .morf-home .home-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .morf-home .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .morf-home .home-grid__wide {
+    grid-column: auto;
+  }
+
+  .morf-home .home-mix {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .morf-home .home-mix__legend {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 860px) {
+  .morf-home .home-apps__head, .morf-home .home-apps__row {
+    grid-template-columns: minmax(0, 1fr) 90px 80px 32px;
+  }
+
+  .morf-home .home-apps__head > :nth-child(4), .morf-home .home-apps__head > :nth-child(5), .morf-home .home-apps__row > :nth-child(4), .morf-home .home-apps__row > :nth-child(5) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .home-rise, .morf-home .home-apps__row, .morf-home .hc-wipe, .morf-home .hc-donut__seg, .morf-home .hc-gauge__fill, .morf-home .hc-spark__line, .morf-home .home-status.is-live i, .morf-home .hc-skel {
+    animation: none;
+  }
+}
+
+/* The clock in the hero: time, with a thin second-by-second line under it, then the date. */
+.morf-home .home-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+  /* The owner's clock size (Top card › Clock › Size): every clock, digits or hands, scales as one piece. */
+  zoom: var(--clock-size, 1);
+}
+
+.morf-home .home-clock__time {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  align-self: flex-start;
+  padding-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* The time in 3D (owner, 2026-10-24): big extruded digits, a lit face over stacked depth, a soft cast shadow. */
+.morf-home .home-clock__digits {
+  position: relative;
+  display: inline-block;
+  font-size: calc(clamp(64px, 7.5vw, 112px) * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: color-mix(in srgb, var(--fg) 82%, rgb(var(--shade-rgb)));
+  transform: perspective(700px) rotateX(14deg);
+  transform-origin: 50% 100%;
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--fg) 74%, rgb(var(--shade-rgb))),
+    0 2px 0 color-mix(in srgb, var(--fg) 66%, rgb(var(--shade-rgb))),
+    0 3px 0 color-mix(in srgb, var(--fg) 58%, rgb(var(--shade-rgb))),
+    0 4px 0 color-mix(in srgb, var(--fg) 50%, rgb(var(--shade-rgb))),
+    0 5px 0 color-mix(in srgb, var(--fg) 42%, rgb(var(--shade-rgb))),
+    0 6px 0 color-mix(in srgb, var(--fg) 34%, rgb(var(--shade-rgb))),
+    0 7px 1px rgba(var(--shade-rgb), 0.35),
+    0 12px 10px rgba(var(--shade-rgb), 0.3),
+    0 22px 30px rgba(var(--shade-rgb), 0.35);
+}
+
+.morf-home .home-clock__digits::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 100%, rgb(var(--void-rgb))) 0%, var(--fg) 45%, color-mix(in srgb, var(--fg) 78%, rgb(var(--shade-rgb))) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.morf-home .home-clock--big .home-clock__digits {
+  font-size: calc(clamp(88px, 10.5vw, 150px) * var(--text-scale, 1));
+}
+
+/* Clock types (owner, 2026-10-25): the same time set in each bundled face. 3D above is the default. */
+.morf-home .home-clock:not(.home-clock--face-extruded) .home-clock__digits {
+  transform: none;
+  text-shadow: none;
+  color: var(--fg);
+}
+
+.morf-home .home-clock:not(.home-clock--face-extruded) .home-clock__digits::after {
+  content: none;
+}
+
+.morf-home .home-clock--face-thin .home-clock__digits {
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.morf-home .home-clock--face-poster .home-clock__digits {
+  font-family: 'Bebas Neue', var(--font-display);
+  font-size: calc(clamp(84px, 9.8vw, 146px) * var(--text-scale, 1));
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: 0.01em;
+}
+
+.morf-home .home-clock--big.home-clock--face-poster .home-clock__digits {
+  font-size: calc(clamp(112px, 13.5vw, 196px) * var(--text-scale, 1));
+}
+
+.morf-home .home-clock--face-serif .home-clock__digits {
+  font-family: 'DM Serif Display', var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+.morf-home .home-clock--face-mono .home-clock__digits {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: -0.08em;
+}
+
+.morf-home .home-clock--face-lcd .home-clock__digits {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 22px rgba(var(--hi-rgb), 0.28);
+  transform: skewX(-7deg);
+  isolation: isolate;
+}
+
+/* More faces (owner, 2026-10-26). Tall and Grotesk use the picker's bundled faces; Outline and Neon restyle the digits. */
+.morf-home .home-clock--face-condensed .home-clock__digits {
+  font-family: 'Oswald', var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+}
+
+.morf-home .home-clock--face-grotesk .home-clock__digits {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.morf-home .home-clock.home-clock--face-outline .home-clock__digits {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fg);
+}
+
+.morf-home .home-clock.home-clock--face-neon .home-clock__digits {
+  font-family: 'Space Mono', var(--font-mono);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  text-shadow:
+    0 0 6px rgba(var(--hi-rgb), 0.9),
+    0 0 18px rgba(var(--hi-rgb), 0.55),
+    0 0 42px rgba(var(--hi-rgb), 0.35);
+}
+
+.morf-home .home-clock.home-clock--face-comic .home-clock__digits {
+  font-family: 'Bangers', var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  text-shadow: 3px 3px 0 rgba(var(--shade-rgb), 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .morf-home .home-clock.home-clock--face-neon .home-clock__digits {
+    animation: home-neon 4.2s ease-in-out infinite;
+  }
+}
+
+@keyframes home-neon {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.82; }
+  52% { opacity: 1; }
+}
+
+.morf-home .home-clock__ghost {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: rgba(var(--hi-rgb), 0.12);
+  text-shadow: none;
+  pointer-events: none;
+}
+
+/* AM / PM follows the clock's own ink at reduced strength: a fixed grey vanished on a dark or coloured wallpaper. It
+   grows with the digits (em of the time) so it never looks like a stray mark beside a large clock. */
+.morf-home .home-clock__time small {
+  color: inherit;
+  opacity: 0.66;
+  font-family: var(--font-sans);
+  font-size: clamp(calc(12px * var(--text-scale, 1)), 0.2em, calc(24px * var(--text-scale, 1)));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-inline-start: 0.2em;
+}
+
+.morf-home .home-clock__sec {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  border-radius: calc(2px * var(--radius-scale, 1));
+  background: var(--fg-3);
+  /* Steps once a second. A gliding transition never stops, and redrawing it every frame under the card's blur cost ~9% GPU. */
+  transform: scaleX(calc(var(--s) / 60));
+  transform-origin: left;
+}
+
+.morf-home .home-clock__date {
+  color: var(--fg-3);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+/* ── Background shader: the shell holds the canvas behind a scrolling Home ───────────── */
+
+.morf-home .home-shell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.morf-home .home-shell > .home {
+  position: relative;
+  z-index: 1;
+}
+
+/* Home owns the paint at each card boundary. The extra .home scope beats the
+   global instrument material, including its dark-mode glass selector. */
+.morf-home .home-shell.has-glass .home :is(.home-hero, .fgrid__card, .home-panel, .home-kpi, .trust-cell) {
+  background: color-mix(in srgb, var(--card-tint, var(--plate-solid)) var(--card-alpha, 72%), transparent);
+  -webkit-backdrop-filter: blur(var(--card-blur, 18px)) saturate(1.1);
+  backdrop-filter: blur(var(--card-blur, 18px)) saturate(1.1);
+}
+
+/* The grid already paints the widget surface. A second material here masks its
+   tint and compounds opacity/frost; leave status badges and data marks alone. */
+.morf-home .home-shell.has-glass .home .fgrid__card :is(.home-panel, .home-kpi, .spw--player) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.morf-home .home-shell.has-glass .home-chip, .morf-home .home-shell.has-glass .home-ready {
+  background: color-mix(in srgb, var(--card-tint, var(--plate-solid)) calc(var(--card-alpha, 72%) * 0.76), transparent);
+}
+
+.morf-home .home-card-style {
+  gap: 8px;
+  width: 17rem;
+  padding: 12px;
+}
+
+.morf-home .home-card-style__row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.morf-home .home-card-style__row output {
+  color: var(--fg-3);
+  text-align: right;
+}
+
+.morf-home .home-card-style__row input[type='color'] {
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: none;
+}
+
+.morf-home .home-card-style__reset {
+  align-self: flex-end;
+}
+
+.morf-home .home-bg-menu {
+  position: relative;
+}
+
+.morf-home .home-bg-menu__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 19rem;
+  padding: 6px;
+  border-radius: calc(14px * var(--radius-scale, 1));
+  background: var(--plate-solid);
+  box-shadow: inset 0 0 0 1px var(--line-soft), 0 18px 44px -18px rgba(var(--shade-rgb), 0.7);
+}
+
+.morf-home .home-bg-menu__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: none;
+  color: var(--fg);
+  text-align: left;
+}
+
+.morf-home .home-bg-menu__row:hover, .morf-home .home-bg-menu__row:focus-visible {
+  background: var(--fill-2);
+  outline: none;
+}
+
+.morf-home .home-bg-menu__row.is-on {
+  background: var(--fill-3);
+}
+
+.morf-home .home-bg-menu__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+.morf-home .home-bg-menu__text span {
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+.morf-home .home-bg-menu__swatch {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--fill-1);
+}
+
+.morf-home .home-bg-menu__swatch.is-mesh-gradient { background: radial-gradient(circle at 25% 30%, #ef5da8, transparent 60%), radial-gradient(circle at 80% 70%, #6c4cf1, transparent 60%), #120d31; }
+.morf-home .home-bg-menu__swatch.is-gradient-wave { background: linear-gradient(135deg, #38bdf8, #ffffff 55%, #38bdf8); }
+.morf-home .home-bg-menu__swatch.is-liquid-metal {
+  background: radial-gradient(circle at 30% 25%, var(--fg) 0, transparent 40%), radial-gradient(circle at 75% 70%, var(--fg-3) 0, transparent 45%), var(--fill-2);
+}
+
+
+
+
+.morf-home .home-bg-menu__swatch.is-grid {
+  background: radial-gradient(circle, var(--fg-2) 0 1.6px, transparent 2px) 0 0 / 8px 8px, var(--fill-1);
+}
+
+/* ── Home › Your projects (LOCK-P1-SHELL-01): every project on this Mac, drawn as the switcher draws it ── */
+.morf-home .home-projects { display: grid; gap: 12px; }
+.morf-home .home-projects__count {
+  margin-left: 12px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--fg-3);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 3px;
+}
+.morf-home .home-projects__row {
+  display: grid;
+  /* Small folders: they size from the cell, so a narrow cell is a small folder. */
+  grid-template-columns: repeat(auto-fill, minmax(132px, 152px));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.morf-home .home-projects__row > li { animation: home-rise 560ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.morf-home .home-projects__name {
+  overflow: hidden;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.morf-home .home-projects__prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 2.9em;
+  color: var(--fg-3);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.morf-home .home-projects__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--fg-2);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.morf-home .home-projects__when { margin-left: auto; color: var(--fg-4); font-variant-numeric: tabular-nums; }
+.morf-home .home-projects__facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.morf-home .home-projects__fact {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--fg-3);
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+.morf-home .home-projects__dot { flex: none; width: 6px; height: 6px; border: 1px solid var(--fg-3); border-radius: var(--r-pill); }
+.morf-home .home-projects__card[data-status='passed'] .home-projects__dot { border-color: var(--fg); background: var(--fg); }
+.morf-home .home-projects__card[data-status='running'] .home-projects__dot, .morf-home .home-projects__card[data-status='live'] .home-projects__dot { border-color: var(--fg-2); background: var(--fg-2); animation: home-projects-breathe 1.8s var(--ease-out) infinite; }
+.morf-home .home-projects__card[data-status='failed'] .home-projects__dot { border-color: var(--fg); border-radius: calc(1px * var(--radius-scale, 1)); transform: rotate(45deg); }
+.morf-home .home-projects__empty { margin: 0; color: var(--fg-3); font-size: calc(12.5px * var(--text-scale, 1)); }
+@keyframes home-projects-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .morf-home .home-projects__row > li { animation: none; }
+  .morf-home .home-projects__card, .morf-home .home-projects__card:hover { transform: none; transition: none; }
+  .morf-home .home-projects__card[data-status='running'] .home-projects__dot, .morf-home .home-projects__card[data-status='live'] .home-projects__dot { animation: none; }
+}
+
+/* ── The top card's grip (HeroResizeGrip): on the tray's bottom edge, shown on hover, focus and while customizing. ── */
+.morf-home .home-hero-grip {
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 16px;
+  translate: -50% 0;
+  border-radius: var(--r-pill);
+  cursor: ns-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out, ease);
+}
+
+.morf-home .home-hero-grip::before {
+  content: '';
+  width: 44px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  transition: background 160ms var(--ease-out, ease), width 160ms var(--ease-out, ease);
+}
+
+.morf-home .home-hero-shell:hover .home-hero-grip, .morf-home .home-shell.is-customizing .home-hero-grip, .morf-home .home-hero-grip:focus-visible, .morf-home .home-hero-grip.is-active { opacity: 1; }
+.morf-home .home-hero-grip:hover::before, .morf-home .home-hero-grip.is-active::before { width: 56px; background: var(--fg-3); }
+.morf-home .home-hero-grip:focus-visible { outline: none; }
+.morf-home .home-hero-grip:focus-visible::before { background: var(--fg-2); box-shadow: 0 0 0 2px var(--ring); }
+
+/* A light background (White): drawn at full strength, since the usual 90% lets a dark stage grey it, and text set
+   straight on the page turns dark so it still reads under a dark theme. */
+.morf-home .home-shell[data-home-bg-tone='light'] .shader-bg__canvas { opacity: 1; }
+.morf-home .home-shell[data-home-bg-tone='light']:not([data-home-ink]) .home-sectionbar__title { color: #0a0a0a; }
+
+
+

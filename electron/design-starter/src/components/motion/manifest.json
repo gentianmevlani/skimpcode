@@ -1,0 +1,12 @@
+{ "parts": [
+  { "name": "Reveal", "import": "@/components/motion/Reveal", "props": "children, className", "use": "One block below the first screen that should rise in as you reach it. At most two or three a page." },
+  { "name": "StaggerList", "import": "@/components/motion/StaggerList", "props": "children, className", "use": "A short list that arrives item by item when it is first shown, such as search results." },
+  { "name": "SpotlightCard", "import": "@/components/motion/SpotlightCard", "props": "children, className", "use": "The one card that matters most, in the obsidian or hardware look." },
+  { "name": "MagneticButton", "import": "@/components/motion/MagneticButton", "props": "same as Button", "use": "The single main action of a page." },
+  { "name": "GlassHeader", "import": "@/components/motion/GlassHeader", "props": "children", "use": "The site header. Brings the skip link; the page needs <main id=\"main\">." },
+  { "name": "Disclosure", "import": "@/components/motion/Disclosure", "props": "title, children, group, open", "use": "Questions, details and settings that open in place." },
+  { "name": "TabIndicator", "import": "@/components/motion/TabIndicator", "props": "group", "use": "Inside the active item of a tab row or menu; it slides to the next one. See components/ui/Tabs.tsx." },
+  { "name": "NumberTicker", "import": "@/components/motion/NumberTicker", "props": "value, format", "use": "A total that changes after something the person did." },
+  { "name": "Skeleton", "import": "@/components/motion/Skeleton", "props": "className (width, such as w-1/2)", "use": "In place of each line of text while it loads." },
+  { "name": "StateView", "import": "@/components/motion/StateView", "props": "status, loading, empty, error, onRetry, children", "use": "Around every list, table or panel that loads data." }
+] }

@@ -1,0 +1,556 @@
+/* Full-screen transparent macOS Desktop Mode shell (`?surface=desktop-home`).
+ * On the Home tab, the real macOS desktop wallpaper IS the background: the floating frosted top capsule,
+ * wallpaper-native clock/greeting, frosted horizontal composer card, and freely movable frosted widgets
+ * sit directly on top of it, while the right edge stays open for Finder folders.
+ * Switching to any app tab (Canvas, Social, Analytics, Latest, Tools, My Business) opens it in a floating
+ * translucent frosted sheet framed by the desktop wallpaper. */
+html:has(.desktop-home),
+body:has(.desktop-home),
+#root:has(.desktop-home) {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  /* How solid the panels are. The page cannot blur the wallpaper behind its own window, so they carry their own contrast:
+     a little of a bright picture shows through a dark panel, and a black desktop does not turn a light one gray. */
+  --solid: 88%;
+}
+
+div.v4.desktop-home[data-desktop-tab]:is([data-theme="ice"], [data-theme="alabaster"], [data-theme="chrome"], [data-theme="espresso"], [data-theme="porcelain"]):not(#_) {
+  --solid: 95%;
+}
+
+/* ---------- Floating translucent frosted glass top capsule ---------- */
+div.v4.desktop-home[data-desktop-tab]:not(#_) header.desktop-home__bar {
+  flex: none;
+  display: grid;
+  /* Equal sides keep the tabs in the middle; when they can't fit, only the tabs give way. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  /* The same edges as the widgets below. */
+  margin: 10px 18px 0;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--t-text) 16%, transparent);
+  background: color-mix(in srgb, var(--t-chrome) var(--solid), transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent),
+    0 12px 32px -12px rgb(0 0 0 / 42%);
+  -webkit-app-region: no-drag;
+  user-select: none;
+  /* Above a background picked in Customize (.desk-bg), which covers the whole desktop. */
+  position: relative;
+  z-index: 1;
+}
+
+div.v4.desktop-home[data-desktop-tab]:is([data-theme="ice"], [data-theme="alabaster"], [data-theme="chrome"], [data-theme="espresso"], [data-theme="porcelain"]):not(#_) header.desktop-home__bar {
+  background: color-mix(in srgb, var(--t-card, #ffffff) var(--solid), transparent);
+  border-color: rgb(0 0 0 / 11%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 86%),
+    0 12px 30px -14px rgb(15 23 42 / 22%);
+}
+
+div.v4.desktop-home[data-desktop-tab]:is([data-theme="ice"], [data-theme="alabaster"], [data-theme="chrome"], [data-theme="espresso"], [data-theme="porcelain"]):not(#_) .desktop-home__logo img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.desktop-home__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 0;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__logo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 7px;
+}
+
+.desktop-home__logo img {
+  display: block;
+  width: 76px;
+  height: auto;
+  object-fit: contain;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--t-text) 15%, transparent);
+  background: color-mix(in srgb, var(--t-text) 6%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Matches MissionControl's .mc-switch so every signature/blueprint theme styles the active tab cleanly. */
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.v4.desktop-home .desktop-home__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tabs button {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background 140ms ease-out, color 140ms ease-out;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tabs button:hover {
+  color: var(--text);
+}
+
+.desktop-home__tabs button[aria-pressed="true"] {
+  background: var(--m-hover);
+  color: var(--text);
+}
+
+.desktop-home__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+  justify-self: end;
+}
+
+.desktop-home__slot {
+  display: contents;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 140ms ease-out, color 140ms ease-out;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__btn:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--t-text) 8%, transparent);
+  color: var(--text);
+}
+
+.desktop-home__more-btn {
+  gap: 4px;
+}
+
+.desktop-home__more-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__more-menu {
+  z-index: var(--z-menu);
+  position-try-fallbacks: flip-inline;
+  border-radius: 16px;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__more-menu button {
+  border-radius: 10px;
+}
+
+/* ---------- Main body: transparent on Home, floating frosted sheet on app tabs ---------- */
+div.v4.desktop-home[data-desktop-tab]:not(#_) main.desktop-home__body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: transparent;
+  background-image: none;
+  border: 0;
+}
+
+div.v4.desktop-home[data-desktop-tab="home"]:not(#_) :is(
+  main.desktop-home__body,
+  .morf-home,
+  .morf-home .home-shell,
+  .morf-home .home-shell[data-home-theme="wholestack"],
+  .morf-home .home-shell.is-themed,
+  .morf-home .home
+) {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.v4.desktop-home .desktop-home__body > .morf-home {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.v4.desktop-home .desktop-home__body > .morf-home > .home-shell {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ---------- Transparent Desktop Home: wallpaper-native greeting + frosted composer + movable glass widgets ---------- */
+div.v4.desktop-home[data-desktop-tab="home"]:not(#_) .morf-home[data-transparent-desktop="true"] {
+  .home {
+    padding: 4px 18px 34px;
+  }
+
+  /* A background picked in Customize. It fades out before the strip kept for the Finder's icons. */
+  .desk-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+
+  .desk-bg > .home-hero:not(.has-wall) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A wallpaper picked for the top card makes it a card again. */
+  .home-hero.has-wall {
+    min-height: 0;
+    padding: 26px 28px 24px;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+
+  .home-hero.has-wall:has(.v4-menu, [aria-expanded="true"]) {
+    overflow: visible;
+  }
+
+  /* No big square behind the clock & greeting: they float directly on the macOS wallpaper. */
+  .home-hero-shell,
+  .home-hero:not(.has-wall) {
+    width: min(100%, 820px);
+    min-height: 0;
+    margin-inline: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .home-hero:not(.has-wall) {
+    padding: 12px 0 8px;
+  }
+
+  .home-hero.has-board .home-hero__main {
+    gap: 18px;
+    padding-bottom: 0;
+  }
+
+  .home-hero__intro {
+    color: #fff;
+    --fg: #fff;
+    --fg-2: rgb(255 255 255 / 86%);
+    --fg-3: rgb(255 255 255 / 72%);
+    text-shadow: 0 2px 22px rgb(0 0 0 / 52%), 0 1px 3px rgb(0 0 0 / 45%);
+  }
+
+  .home-hero__title {
+    color: #fff;
+  }
+
+  .home-hero__lede,
+  .home-clock__date {
+    color: rgb(255 255 255 / 94%);
+    font-weight: 550;
+  }
+
+  /* Sculpted floating frosted-glass Composer card over the wallpaper. */
+  .home-hero__ask .composer {
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, #fff 18%, transparent);
+    background: color-mix(in srgb, var(--t-chrome) var(--solid), transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%),
+      0 20px 50px -20px rgb(0 0 0 / 56%);
+  }
+
+  .home-hero__ask .composer .v4-composer-tools .icon-btn:first-child,
+  .home-hero__ask .composer .fast-toggle,
+  .home-hero__ask .composer .v4-mic,
+  .home-hero__ask .composer .send {
+    border-radius: 50%;
+  }
+
+  .home-hero__ask .composer .v4-model-btn,
+  .home-hero__ask .composer .plan-toggle {
+    border-radius: 9px;
+  }
+
+  .home-hero__ask .composer .ultracode-toggle {
+    border-radius: 999px;
+  }
+
+  .home-hero__ask .v4-composer-context {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--t-chrome) var(--solid), transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+    box-shadow: 0 8px 22px -12px rgb(0 0 0 / 42%);
+  }
+
+  .home-sectionbar--widgets {
+    margin-top: 16px;
+  }
+
+  .home-sectionbar__title {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--t-text) 15%, transparent);
+    background: color-mix(in srgb, var(--t-chrome) var(--solid), transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    backdrop-filter: blur(20px) saturate(155%);
+    color: var(--text);
+    box-shadow: 0 6px 18px -10px rgb(0 0 0 / 35%);
+  }
+
+  /* Every desktop widget floats directly over the real macOS wallpaper as frosted glass. */
+  .home .fgrid__grid {
+    background: transparent;
+    background-image: none;
+  }
+
+  .home .fgrid.is-editing .fgrid__grid {
+    background-image: radial-gradient(circle at center, color-mix(in srgb, var(--t-text) 28%, transparent) 1px, transparent 1.5px);
+  }
+
+  .home .fgrid__item {
+    border-radius: var(--widget-radius);
+  }
+
+  /* The Customize transparency still counts here, over a shorter range (see --solid). */
+  .home .fgrid__card {
+    border-radius: var(--widget-radius);
+    clip-path: none;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 8%), transparent 46%),
+      color-mix(in srgb, var(--plate-solid) calc(100% - (100% - var(--card-alpha, 72%)) * .35), transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 20%),
+      inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent),
+      0 18px 42px -20px rgb(0 0 0 / 48%);
+  }
+
+  .home .home-widget__grip {
+    opacity: 0.38;
+  }
+
+  .home .home-widget__grip i {
+    border-radius: 999px;
+  }
+
+  .home .home-widget:hover .home-widget__grip,
+  .home .home-widget.is-editing .home-widget__grip,
+  .home .home-widget__grip:focus-visible {
+    opacity: 1;
+  }
+
+  .home .hw__head,
+  .home .hb-accounts__head {
+    cursor: grab;
+  }
+
+  .home .hw__head:active,
+  .home .hb-accounts__head:active {
+    cursor: grabbing;
+  }
+
+  .home .hw__head :is(button, a),
+  .home .hb-accounts__head :is(button, a) {
+    cursor: pointer;
+  }
+
+  .home-customize {
+    border-radius: 24px;
+  }
+
+  /* On a desktop, a bar on every widget is noise: each shows while the pointer is over its widget. */
+  .home,
+  .home .fgrid__item:not(:hover) * {
+    scrollbar-color: transparent transparent;
+  }
+}
+
+/* Light themes: luminous frosted white glass with crisp dark legibility over light or dark wallpapers. */
+div.v4.desktop-home[data-desktop-tab="home"]:is([data-theme="ice"], [data-theme="alabaster"], [data-theme="chrome"], [data-theme="espresso"], [data-theme="porcelain"]):not(#_) .morf-home[data-transparent-desktop="true"] {
+  .home-sectionbar__title {
+    background: color-mix(in srgb, var(--t-card, #ffffff) var(--solid), transparent);
+    border-color: rgb(0 0 0 / 11%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 88%),
+      0 8px 22px -10px rgb(15 23 42 / 20%);
+  }
+
+  .home-hero__ask .composer {
+    background: color-mix(in srgb, var(--t-card, #ffffff) var(--solid), transparent);
+    border-color: rgb(0 0 0 / 12%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 92%),
+      0 18px 46px -20px rgb(15 23 42 / 28%);
+  }
+
+  .home-hero__ask .v4-composer-context {
+    background: color-mix(in srgb, var(--t-card, #ffffff) var(--solid), transparent);
+    border-color: rgb(0 0 0 / 11%);
+    box-shadow: 0 8px 20px -12px rgb(15 23 42 / 18%);
+  }
+
+  .home .fgrid__card {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 50%), rgb(255 255 255 / 16%)),
+      color-mix(in srgb, var(--t-card, #ffffff) calc(100% - (100% - var(--card-alpha, 72%)) * .15), transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 88%),
+      inset 0 0 0 1px rgb(0 0 0 / 10%),
+      0 18px 40px -20px rgb(15 23 42 / 24%);
+  }
+}
+
+/* ---------- Floating translucent frosted sheet for app tabs (Canvas, Social, Analytics, Latest, Tools, My Business) ---------- */
+div.v4.desktop-home[data-desktop-tab]:not(#_) div.mc.desktop-home__tab-stage {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  margin: 10px 18px 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--t-text) 15%, transparent);
+  background: color-mix(in srgb, var(--t-canvas) 88%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+    0 24px 56px -18px rgb(0 0 0 / 50%);
+}
+
+div.v4.desktop-home[data-desktop-tab]:is([data-theme="ice"], [data-theme="alabaster"], [data-theme="chrome"], [data-theme="espresso"], [data-theme="porcelain"]):not(#_) div.mc.desktop-home__tab-stage {
+  background: color-mix(in srgb, var(--t-canvas) 91%, transparent);
+  border-color: rgb(0 0 0 / 11%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 82%),
+    0 22px 50px -18px rgb(15 23 42 / 24%);
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tab-stage > .hp {
+  padding-top: 16px;
+}
+
+div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tab-stage > .mc-business {
+  padding-top: 16px;
+}
+
+@media (max-width: 1240px) {
+  .desktop-home__badge {
+    display: none;
+  }
+}
+
+/* Below this the words crowd the tabs off centre; the icons keep their names in the tooltip. */
+@media (max-width: 1500px) {
+  div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__btn--compact {
+    padding: 0 7px;
+  }
+
+  .desktop-home__btn--compact:not(.desktop-home__btn--window) span {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  .desktop-home__btn--window span {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  div.v4.desktop-home[data-desktop-tab]:not(#_) header.desktop-home__bar {
+    gap: 8px;
+    margin: 8px 10px 0;
+    padding: 0 10px;
+  }
+
+  div.v4.desktop-home[data-desktop-tab]:not(#_) div.mc.desktop-home__tab-stage {
+    margin: 8px 10px 10px;
+  }
+
+  .desktop-home__logo img {
+    width: 66px;
+  }
+
+  div.v4.desktop-home[data-desktop-tab]:not(#_) .desktop-home__tabs button {
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+}

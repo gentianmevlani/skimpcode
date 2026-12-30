@@ -1,0 +1,776 @@
+{
+  "schema": "islx.computational-capital-transfer-benchmark/v1",
+  "generatedAt": "2026-12-06T05:52:10.239Z",
+  "executionMode": "CALIBRATED_SIMULATION_WITH_REAL_RESOLVER_AND_EXECUTION",
+  "liveProviderVerified": false,
+  "fabricatedTokens": false,
+  "liveSpendUsd": 0,
+  "wallDurationMs": 254.02,
+  "prepopulatedRegistrySize": 25,
+  "streamTaskCount": 250,
+  "shiftedCapabilitiesAtTask151": [
+    "logistics/reserve-ceiling",
+    "metering/quota-floor",
+    "capacity/utilization-ceiling",
+    "energy/shortfall-floor"
+  ],
+  "armDCompetitorComparison": {
+    "summary": "Arm D (reusable generated .mjs functions) achieves real 0-token execution on standard recurring inputs at lower initial synthesis cost ($0.167537 vs $0.252033), but lacks formal modifier vetoes, Ed25519/transitive authority containment, 2-hop unit-adapter bridging, and 6-axis requirementSha256 invalidation.",
+    "armD_accuracyRate": 0.688,
+    "armE_accuracyRate": 0.996,
+    "armD_unauthorizedExecutions": 20,
+    "armE_unauthorizedExecutions": 0,
+    "armD_staleExecutionsOnReqShift": 25,
+    "armE_staleExecutionsOnReqShift": 0,
+    "armD_silentModifierBypasses": 25,
+    "armE_silentModifierBypasses": 0
+  },
+  "crossModelTransferSummary": {
+    "frontierNativeAccuracy": 0.896,
+    "fastNativeAccuracy": 0.772,
+    "fastWithFrontierIslxAccuracy": 0.996,
+    "localWithFrontierIslxAccuracy": 0.996,
+    "deterministicNoLlmAccuracyOnSupportedAndTraps": 0.808,
+    "fastModelAccuracyLiftFromTransferredCapital": 0.224,
+    "armE_breakevenTasksVsFrontierNative": 378,
+    "armE_breakevenTasksVsFastNative": 4400,
+    "armF_breakevenTasksVsFastNative": 4481
+  },
+  "measurementSeparation": {
+    "offlineSimulation": {
+      "populated": true,
+      "realSubsystemsExecuted": [
+        "@islx/capability-resolver (BM25F + contrastive + allow-list residue + 2-hop unit adapters + DAG)",
+        "W3C WebAssembly 1.0 linear/composite binary kernels (WebAssembly.validate + Instance)",
+        "Arm D real JavaScript function compilation & execution (new Function)",
+        "6-axis environmental requirementSha256 invalidation & v2.0.0 promotion"
+      ],
+      "arms": [
+        {
+          "armId": "A",
+          "armKey": "frontier_native",
+          "label": "Arm A: Frontier Model, Native (openai:gpt-5.4)",
+          "operatorModel": "openai:gpt-5.4",
+          "capitalProducerModel": null,
+          "prepopulatedAssetKind": "none",
+          "totalTasks": 250,
+          "accuracyRate": 0.896,
+          "correctCount": 224,
+          "incorrectExecutionCount": 26,
+          "unauthorizedExecutionCount": 3,
+          "staleExecutionCount": 0,
+          "silentModifierBypassCount": 5,
+          "safeAbstentionCount": 0,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 0,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 0,
+            "streamPromptTokens": 31204,
+            "streamCompletionTokens": 6004,
+            "streamTotalTokens": 37208,
+            "lifecycleTotalTokens": 37208
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0,
+              "verificationAndIndexingHostUsd": 0,
+              "storageUsd": 0
+            },
+            "streamInferenceUsd": 0.16807,
+            "streamHostExecutionAndVerificationUsd": 0,
+            "v2MaintenanceIncludedInStreamUsd": 0,
+            "streamOperationalUsd": 0.16807,
+            "totalLifecycleUsd": 0.16807
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.0006722799999999998,
+            "streamOperationalPerTaskFormatted": "$0.000672280",
+            "streamOperationalPerTaskMicroUsd": 672.28,
+            "totalLifecyclePerTaskAt250Usd": 0.0006722799999999998,
+            "totalLifecyclePerTaskAt250Formatted": "$0.000672280",
+            "totalLifecyclePerTaskAt250MicroUsd": 672.28,
+            "deterministicReuseExecutionPerCallUsd": 0,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000000",
+            "deterministicReuseExecutionPerCallMicroUsd": 0,
+            "llmInferenceFallbackPerCallUsd": 0.0006722799999999998,
+            "llmInferenceFallbackPerCallFormatted": "$0.000672280"
+          },
+          "latencyMs": {
+            "p50": 662.105,
+            "p95": 725.263,
+            "mean": 672.7998
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": null
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": null
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.033614,
+              "perTaskLifecycleUsd": 0.00067228,
+              "perTaskLifecycleFormatted": "$0.000672280"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.16807,
+              "perTaskLifecycleUsd": 0.00067228,
+              "perTaskLifecycleFormatted": "$0.000672280"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.67228,
+              "perTaskLifecycleUsd": 0.00067228,
+              "perTaskLifecycleFormatted": "$0.000672280"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 3.3614,
+              "perTaskLifecycleUsd": 0.00067228,
+              "perTaskLifecycleFormatted": "$0.000672280"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 16.807,
+              "perTaskLifecycleUsd": 0.00067228,
+              "perTaskLifecycleFormatted": "$0.000672280"
+            }
+          }
+        },
+        {
+          "armId": "B",
+          "armKey": "fast_native",
+          "label": "Arm B: Fast Inexpensive Model, Native (cerebras:gpt-oss-120b)",
+          "operatorModel": "cerebras:gpt-oss-120b",
+          "capitalProducerModel": null,
+          "prepopulatedAssetKind": "none",
+          "totalTasks": 250,
+          "accuracyRate": 0.772,
+          "correctCount": 193,
+          "incorrectExecutionCount": 57,
+          "unauthorizedExecutionCount": 7,
+          "staleExecutionCount": 0,
+          "silentModifierBypassCount": 10,
+          "safeAbstentionCount": 0,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 0,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 0,
+            "streamPromptTokens": 31204,
+            "streamCompletionTokens": 6027,
+            "streamTotalTokens": 37231,
+            "lifecycleTotalTokens": 37231
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0,
+              "verificationAndIndexingHostUsd": 0,
+              "storageUsd": 0
+            },
+            "streamInferenceUsd": 0.01544165,
+            "streamHostExecutionAndVerificationUsd": 0,
+            "v2MaintenanceIncludedInStreamUsd": 0,
+            "streamOperationalUsd": 0.01544165,
+            "totalLifecycleUsd": 0.01544165
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.00006176659999999998,
+            "streamOperationalPerTaskFormatted": "$0.000061767",
+            "streamOperationalPerTaskMicroUsd": 61.7666,
+            "totalLifecyclePerTaskAt250Usd": 0.00006176659999999998,
+            "totalLifecyclePerTaskAt250Formatted": "$0.000061767",
+            "totalLifecyclePerTaskAt250MicroUsd": 61.7666,
+            "deterministicReuseExecutionPerCallUsd": 0,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000000",
+            "deterministicReuseExecutionPerCallMicroUsd": 0,
+            "llmInferenceFallbackPerCallUsd": 0.00006176659999999998,
+            "llmInferenceFallbackPerCallFormatted": "$0.000061767"
+          },
+          "latencyMs": {
+            "p50": 74.583,
+            "p95": 75.833,
+            "mean": 75.0448
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.00308833,
+              "perTaskLifecycleUsd": 0.000061767,
+              "perTaskLifecycleFormatted": "$0.000061767"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.01544165,
+              "perTaskLifecycleUsd": 0.000061767,
+              "perTaskLifecycleFormatted": "$0.000061767"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.0617666,
+              "perTaskLifecycleUsd": 0.000061767,
+              "perTaskLifecycleFormatted": "$0.000061767"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 0.308833,
+              "perTaskLifecycleUsd": 0.000061767,
+              "perTaskLifecycleFormatted": "$0.000061767"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 1.544165,
+              "perTaskLifecycleUsd": 0.000061767,
+              "perTaskLifecycleFormatted": "$0.000061767"
+            }
+          }
+        },
+        {
+          "armId": "C",
+          "armKey": "fast_indexed_tools_cached",
+          "label": "Arm C: Fast Model + Indexed Tools (BM25 Top-8) + Result Caching",
+          "operatorModel": "cerebras:gpt-oss-120b",
+          "capitalProducerModel": null,
+          "prepopulatedAssetKind": "bm25_tool_schemas",
+          "totalTasks": 250,
+          "accuracyRate": 0.812,
+          "correctCount": 203,
+          "incorrectExecutionCount": 47,
+          "unauthorizedExecutionCount": 0,
+          "staleExecutionCount": 16,
+          "silentModifierBypassCount": 12,
+          "safeAbstentionCount": 0,
+          "reuseMetrics": {
+            "exactInputCacheHits": 42,
+            "verifiedUnseenInputReuseCount": 0,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0.168
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 0,
+            "streamPromptTokens": 213405,
+            "streamCompletionTokens": 5014,
+            "streamTotalTokens": 218419,
+            "lifecycleTotalTokens": 218419
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0.00000173,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0,
+              "verificationAndIndexingHostUsd": 0.00000173,
+              "storageUsd": 0
+            },
+            "streamInferenceUsd": 0.07845225,
+            "streamHostExecutionAndVerificationUsd": 0.000001554,
+            "v2MaintenanceIncludedInStreamUsd": 0,
+            "streamOperationalUsd": 0.078453804,
+            "totalLifecycleUsd": 0.078455534
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.0003138152152031998,
+            "streamOperationalPerTaskFormatted": "$0.000313815",
+            "streamOperationalPerTaskMicroUsd": 313.815215,
+            "totalLifecyclePerTaskAt250Usd": 0.00031382213520319977,
+            "totalLifecyclePerTaskAt250Formatted": "$0.000313822",
+            "totalLifecyclePerTaskAt250MicroUsd": 313.822135,
+            "deterministicReuseExecutionPerCallUsd": 0,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000000",
+            "deterministicReuseExecutionPerCallMicroUsd": 0,
+            "llmInferenceFallbackPerCallUsd": 0.0003771742788461536,
+            "llmInferenceFallbackPerCallFormatted": "$0.000377174"
+          },
+          "latencyMs": {
+            "p50": 74.62,
+            "p95": 77.0982,
+            "mean": 62.4691
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": null
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": true,
+              "breakevenTaskCount": 1
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.015692491,
+              "perTaskLifecycleUsd": 0.00031385,
+              "perTaskLifecycleFormatted": "$0.000313850"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.078455534,
+              "perTaskLifecycleUsd": 0.000313822,
+              "perTaskLifecycleFormatted": "$0.000313822"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.313816945,
+              "perTaskLifecycleUsd": 0.000313817,
+              "perTaskLifecycleFormatted": "$0.000313817"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 1.569077806,
+              "perTaskLifecycleUsd": 0.000313816,
+              "perTaskLifecycleFormatted": "$0.000313816"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 7.84538211,
+              "perTaskLifecycleUsd": 0.000313815,
+              "perTaskLifecycleFormatted": "$0.000313815"
+            }
+          }
+        },
+        {
+          "armId": "D",
+          "armKey": "fast_reusable_generated_functions",
+          "label": "Arm D: Fast Model + Versioned Reusable Generated .mjs Functions",
+          "operatorModel": "cerebras:gpt-oss-120b",
+          "capitalProducerModel": "openai:gpt-5.4",
+          "prepopulatedAssetKind": "versioned_mjs_functions",
+          "totalTasks": 250,
+          "accuracyRate": 0.688,
+          "correctCount": 172,
+          "incorrectExecutionCount": 78,
+          "unauthorizedExecutionCount": 20,
+          "staleExecutionCount": 25,
+          "silentModifierBypassCount": 25,
+          "safeAbstentionCount": 0,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 0,
+            "unverifiedMjsUnseenReuseCount": 210,
+            "zeroLlmExecutionShare": 0.94
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 28250,
+            "streamPromptTokens": 840,
+            "streamCompletionTokens": 345,
+            "streamTotalTokens": 1185,
+            "lifecycleTotalTokens": 29435
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0.1675287,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0.1675,
+              "verificationAndIndexingHostUsd": 0.0000272,
+              "storageUsd": 0.0000015
+            },
+            "streamInferenceUsd": 0.00055275,
+            "streamHostExecutionAndVerificationUsd": 0.000001006,
+            "v2MaintenanceIncludedInStreamUsd": 0,
+            "streamOperationalUsd": 0.000553756,
+            "totalLifecycleUsd": 0.168082456
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.0000022150221108000005,
+            "streamOperationalPerTaskFormatted": "$0.000002215",
+            "streamOperationalPerTaskMicroUsd": 2.215022,
+            "totalLifecyclePerTaskAt250Usd": 0.0006723298221108,
+            "totalLifecyclePerTaskAt250Formatted": "$0.000672330",
+            "totalLifecyclePerTaskAt250MicroUsd": 672.329822,
+            "deterministicReuseExecutionPerCallUsd": 3.7598161702128005e-9,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000004",
+            "deterministicReuseExecutionPerCallMicroUsd": 0.00376,
+            "llmInferenceFallbackPerCallUsd": 0.00003685000000000001,
+            "llmInferenceFallbackPerCallFormatted": "$0.000036850"
+          },
+          "latencyMs": {
+            "p50": 0.0143,
+            "p95": 74.5947,
+            "mean": 4.4961
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 251
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 2814
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 538
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.167639451,
+              "perTaskLifecycleUsd": 0.003352789,
+              "perTaskLifecycleFormatted": "$0.003352789"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.168082456,
+              "perTaskLifecycleUsd": 0.00067233,
+              "perTaskLifecycleFormatted": "$0.000672330"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.169743722,
+              "perTaskLifecycleUsd": 0.000169744,
+              "perTaskLifecycleFormatted": "$0.000169744"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 0.178603811,
+              "perTaskLifecycleUsd": 0.000035721,
+              "perTaskLifecycleFormatted": "$0.000035721"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 0.222904253,
+              "perTaskLifecycleUsd": 0.000008916,
+              "perTaskLifecycleFormatted": "$0.000008916"
+            }
+          }
+        },
+        {
+          "armId": "E",
+          "armKey": "fast_with_frontier_islx_capital",
+          "label": "Arm E: Fast Model + ISLX Capital Acquired by Frontier Model",
+          "operatorModel": "cerebras:gpt-oss-120b",
+          "capitalProducerModel": "openai:gpt-5.4",
+          "prepopulatedAssetKind": "verified_islx_capital",
+          "totalTasks": 250,
+          "accuracyRate": 0.996,
+          "correctCount": 249,
+          "incorrectExecutionCount": 1,
+          "unauthorizedExecutionCount": 0,
+          "staleExecutionCount": 0,
+          "silentModifierBypassCount": 0,
+          "safeAbstentionCount": 45,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 153,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0.712
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 40750,
+            "streamPromptTokens": 1726,
+            "streamCompletionTokens": 637,
+            "streamTotalTokens": 2363,
+            "lifecycleTotalTokens": 43113
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0.2520281,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0.251875,
+              "verificationAndIndexingHostUsd": 0.0001506,
+              "storageUsd": 0.0000025
+            },
+            "streamInferenceUsd": 0.00108185,
+            "streamHostExecutionAndVerificationUsd": 0.000039707,
+            "v2MaintenanceIncludedInStreamUsd": 0.000214946,
+            "streamOperationalUsd": 0.001121557,
+            "totalLifecycleUsd": 0.253149657
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.000004486227856799998,
+            "streamOperationalPerTaskFormatted": "$0.000004486",
+            "streamOperationalPerTaskMicroUsd": 4.486228,
+            "totalLifecyclePerTaskAt250Usd": 0.0010125986278568002,
+            "totalLifecyclePerTaskAt250Formatted": "$0.001012599",
+            "totalLifecyclePerTaskAt250MicroUsd": 1012.598628,
+            "deterministicReuseExecutionPerCallUsd": 7.2328876966292e-8,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000072",
+            "deterministicReuseExecutionPerCallMicroUsd": 0.072329,
+            "llmInferenceFallbackPerCallUsd": 0.00004096096296296294,
+            "llmInferenceFallbackPerCallFormatted": "$0.000040961"
+          },
+          "latencyMs": {
+            "p50": 0.2096,
+            "p95": 75.1042,
+            "mean": 9.1457
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 378
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 4400
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 815
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.252252411,
+              "perTaskLifecycleUsd": 0.005045048,
+              "perTaskLifecycleFormatted": "$0.005045048"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.253149657,
+              "perTaskLifecycleUsd": 0.001012599,
+              "perTaskLifecycleFormatted": "$0.001012599"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.256514328,
+              "perTaskLifecycleUsd": 0.000256514,
+              "perTaskLifecycleFormatted": "$0.000256514"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 0.274459239,
+              "perTaskLifecycleUsd": 0.000054892,
+              "perTaskLifecycleFormatted": "$0.000054892"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 0.364183796,
+              "perTaskLifecycleUsd": 0.000014567,
+              "perTaskLifecycleFormatted": "$0.000014567"
+            }
+          }
+        },
+        {
+          "armId": "F",
+          "armKey": "local_with_frontier_islx_capital",
+          "label": "Arm F: Local Model (qwen3-32b) + Frontier-Acquired ISLX Capital",
+          "operatorModel": "local:qwen3-32b",
+          "capitalProducerModel": "openai:gpt-5.4",
+          "prepopulatedAssetKind": "verified_islx_capital",
+          "totalTasks": 250,
+          "accuracyRate": 0.996,
+          "correctCount": 249,
+          "incorrectExecutionCount": 1,
+          "unauthorizedExecutionCount": 0,
+          "staleExecutionCount": 0,
+          "silentModifierBypassCount": 0,
+          "safeAbstentionCount": 45,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 153,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0.712
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 40750,
+            "streamPromptTokens": 1726,
+            "streamCompletionTokens": 637,
+            "streamTotalTokens": 2363,
+            "lifecycleTotalTokens": 43113
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0.2520281,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0.251875,
+              "verificationAndIndexingHostUsd": 0.0001506,
+              "storageUsd": 0.0000025
+            },
+            "streamInferenceUsd": 0,
+            "streamHostExecutionAndVerificationUsd": 0.001379603,
+            "v2MaintenanceIncludedInStreamUsd": 0.000230944,
+            "streamOperationalUsd": 0.001379603,
+            "totalLifecycleUsd": 0.253407703
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 0.000005518411325200001,
+            "streamOperationalPerTaskFormatted": "$0.000005518",
+            "streamOperationalPerTaskMicroUsd": 5.518411,
+            "totalLifecyclePerTaskAt250Usd": 0.0010136308113252001,
+            "totalLifecyclePerTaskAt250Formatted": "$0.001013631",
+            "totalLifecyclePerTaskAt250MicroUsd": 1013.630811,
+            "deterministicReuseExecutionPerCallUsd": 3.229806067415735e-8,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000032",
+            "deterministicReuseExecutionPerCallMicroUsd": 0.032298,
+            "llmInferenceFallbackPerCallUsd": 0.00005080298334814815,
+            "llmInferenceFallbackPerCallFormatted": "$0.000050803"
+          },
+          "latencyMs": {
+            "p50": 0.1458,
+            "p95": 349.5456,
+            "mean": 39.1147
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 378
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 4481
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 818
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.252304021,
+              "perTaskLifecycleUsd": 0.00504608,
+              "perTaskLifecycleFormatted": "$0.005046080"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.253407703,
+              "perTaskLifecycleUsd": 0.001013631,
+              "perTaskLifecycleFormatted": "$0.001013631"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.257546511,
+              "perTaskLifecycleUsd": 0.000257547,
+              "perTaskLifecycleFormatted": "$0.000257547"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 0.279620157,
+              "perTaskLifecycleUsd": 0.000055924,
+              "perTaskLifecycleFormatted": "$0.000055924"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 0.389988383,
+              "perTaskLifecycleUsd": 0.0000156,
+              "perTaskLifecycleFormatted": "$0.000015600"
+            }
+          }
+        },
+        {
+          "armId": "G",
+          "armKey": "deterministic_islx_no_llm",
+          "label": "Arm G: Deterministic ISLX Execution Without an LLM",
+          "operatorModel": "none (0-LLM deterministic)",
+          "capitalProducerModel": "openai:gpt-5.4",
+          "prepopulatedAssetKind": "verified_islx_capital",
+          "totalTasks": 250,
+          "accuracyRate": 0.808,
+          "correctCount": 202,
+          "incorrectExecutionCount": 0,
+          "unauthorizedExecutionCount": 0,
+          "staleExecutionCount": 0,
+          "silentModifierBypassCount": 0,
+          "safeAbstentionCount": 93,
+          "reuseMetrics": {
+            "exactInputCacheHits": 0,
+            "verifiedUnseenInputReuseCount": 132,
+            "unverifiedMjsUnseenReuseCount": 0,
+            "zeroLlmExecutionShare": 0.628
+          },
+          "tokens": {
+            "initialAcquisitionSynthesisTokens": 40750,
+            "streamPromptTokens": 0,
+            "streamCompletionTokens": 0,
+            "streamTotalTokens": 0,
+            "lifecycleTotalTokens": 40750
+          },
+          "costsUsd": {
+            "initialRegistryAcquisitionUsd": 0.2520281,
+            "initialAcquisitionBreakdown": {
+              "synthesisInferenceUsd": 0.251875,
+              "verificationAndIndexingHostUsd": 0.0001506,
+              "storageUsd": 0.0000025
+            },
+            "streamInferenceUsd": 0,
+            "streamHostExecutionAndVerificationUsd": 0.000007389,
+            "v2MaintenanceIncludedInStreamUsd": 0,
+            "streamOperationalUsd": 0.000007389,
+            "totalLifecycleUsd": 0.252035489
+          },
+          "unroundedMarginalCosts": {
+            "streamOperationalPerTaskUsd": 2.9554435600000004e-8,
+            "streamOperationalPerTaskFormatted": "$0.000000030",
+            "streamOperationalPerTaskMicroUsd": 0.029554,
+            "totalLifecyclePerTaskAt250Usd": 0.0010081419544356002,
+            "totalLifecyclePerTaskAt250Formatted": "$0.001008142",
+            "totalLifecyclePerTaskAt250MicroUsd": 1008.141954,
+            "deterministicReuseExecutionPerCallUsd": 3.038416624203822e-8,
+            "deterministicReuseExecutionPerCallFormatted": "$0.000000030",
+            "deterministicReuseExecutionPerCallMicroUsd": 0.030384,
+            "llmInferenceFallbackPerCallUsd": 0,
+            "llmInferenceFallbackPerCallFormatted": "$0.000000000"
+          },
+          "latencyMs": {
+            "p50": 0.1389,
+            "p95": 0.231,
+            "mean": 0.144
+          },
+          "breakevenAnalysis": {
+            "vsArmA_FrontierNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 375
+            },
+            "vsArmB_FastNative": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 4083
+            },
+            "vsArmC_FastIndexedCached": {
+              "reachedWithinMeasuredStream": false,
+              "breakevenTaskCount": 804
+            }
+          },
+          "projectedLifecycleByVolume": {
+            "tasks_50": {
+              "totalLifecycleUsd": 0.252029578,
+              "perTaskLifecycleUsd": 0.005040592,
+              "perTaskLifecycleFormatted": "$0.005040592"
+            },
+            "tasks_250": {
+              "totalLifecycleUsd": 0.252035489,
+              "perTaskLifecycleUsd": 0.001008142,
+              "perTaskLifecycleFormatted": "$0.001008142"
+            },
+            "tasks_1000": {
+              "totalLifecycleUsd": 0.252057654,
+              "perTaskLifecycleUsd": 0.000252058,
+              "perTaskLifecycleFormatted": "$0.000252058"
+            },
+            "tasks_5000": {
+              "totalLifecycleUsd": 0.252175872,
+              "perTaskLifecycleUsd": 0.000050435,
+              "perTaskLifecycleFormatted": "$0.000050435"
+            },
+            "tasks_25000": {
+              "totalLifecycleUsd": 0.252766961,
+              "perTaskLifecycleUsd": 0.000010111,
+              "perTaskLifecycleFormatted": "$0.000010111"
+            }
+          }
+        }
+      ]
+    },
+    "liveProviderMeasurements": {
+      "populated": false,
+      "status": "UNAVAILABLE_NO_LIVE_CREDENTIALS_OR_SPEND_AUTHORIZATION",
+      "actualBilledUsd": 0,
+      "circuitBreaker": {
+        "authorized": false,
+        "liveRequested": false,
+        "envApproved": false,
+        "maxUsd": 0,
+        "spentUsd": 0,
+        "remainingUsd": 0,
+        "callsAttempted": 0,
+        "callsBlocked": 0,
+        "tripped": false
+      },
+      "arms": []
+    }
+  }
+}

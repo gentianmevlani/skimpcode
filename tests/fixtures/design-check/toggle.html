@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Theme button</title><style>
+body { margin: 0; padding: 24px; font: 16px/1.5 system-ui; color: #111; background: #fff; }
+.note { color: #555; }
+button { font: inherit; min-height: 48px; background: #123; color: #fff; border: 2px solid #89a; }
+button:focus-visible { outline: 3px solid #e60; outline-offset: 3px; }
+.dark body { color: #eee; background: #111; }
+</style></head><body><main>
+<h1>Tide table</h1>
+<button type="button" aria-label="Switch theme" onclick="document.documentElement.classList.toggle('dark')">Look</button>
+<p>High water is at noon.</p>
+<p id="dim" class="note">Times are for the north pier</p>
+</main></body></html>

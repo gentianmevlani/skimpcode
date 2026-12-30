@@ -1,0 +1,362 @@
+/* First-run walkthrough, in the intro film's hand: near-black, cyan pencil outlines that sketch themselves in over
+   faint construction lines, chalk typewriter type, and the neon glow the logo has while it draws. */
+.v4 .sk-setup {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent;
+  -webkit-app-region: no-drag;
+}
+.sk-setup::backdrop { background: #080a0b; }
+
+.sk-setup .ow {
+  --ow-paper: #080a0b;
+  --ow-ink: #e9eef0;
+  --ow-soft: rgba(233, 238, 240, 0.62);
+  --ow-faint: rgba(233, 238, 240, 0.4);
+  --ow-cyan: #2ad4f5;
+  --ow-cyan-hot: #7fe9ff;
+  --ow-cyan-rgb: 42, 212, 245;
+  --ow-guide: rgba(233, 238, 240, 0.16);
+  --ow-green: #5ef2a0;
+  --ow-type: 'American Typewriter', 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --ow-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --ow-ease: cubic-bezier(0.6, 0.05, 0.3, 1);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  font-family: var(--ow-type);
+  -webkit-font-smoothing: antialiased;
+  -webkit-app-region: drag;
+}
+.sk-setup .ow :is(button, input, select, a, form, summary) { -webkit-app-region: no-drag; }
+.sk-setup .ow ::selection { background: rgba(var(--ow-cyan-rgb), 0.3); }
+
+/* Drafting paper: a faint construction grid that fades out at the edges, and one cold glow behind the words. */
+.ow__backdrop {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background-image:
+    linear-gradient(var(--ow-guide) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ow-guide) 1px, transparent 1px);
+  background-size: 120px 120px;
+  background-position: -1px -1px;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+  animation: ow-dawn 1200ms ease-out both;
+}
+.ow__glow {
+  position: absolute; left: 8%; top: 18%; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(60px);
+  background: radial-gradient(closest-side, rgba(var(--ow-cyan-rgb), 0.16), rgba(var(--ow-cyan-rgb), 0));
+  animation: ow-breathe 8s ease-in-out infinite;
+}
+@keyframes ow-dawn { from { opacity: 0; } }
+@keyframes ow-breathe { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; } }
+
+/* The sketched outline every box and button wears: guides first, then the pencil, then its echo. */
+.ow__sketch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ow__guide { fill: none; stroke: var(--ow-guide); stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-dasharray: 260 260; stroke-dashoffset: 260; animation: ow-sketch 450ms ease-out forwards; }
+.ow__stroke {
+  fill: none; stroke: var(--ow-cyan); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 3px rgba(var(--ow-cyan-rgb), 0.55));
+  animation: ow-sketch 700ms var(--ow-ease) 100ms forwards;
+  transition: stroke 200ms ease, filter 200ms ease;
+}
+.ow__stroke--echo { stroke-width: 0.8; opacity: 0.5; animation-delay: 260ms; }
+@keyframes ow-sketch { to { stroke-dashoffset: 0; } }
+/* Lit like the logo mid-draw. */
+:is(.ow__go, .ow__back, .ow__quiet, .ow__app):is(:hover, :focus-visible) .ow__stroke,
+.ow__app[aria-pressed='true'] .ow__stroke {
+  stroke: var(--ow-cyan-hot); filter: drop-shadow(0 0 6px rgba(var(--ow-cyan-rgb), 0.9)) drop-shadow(0 0 14px rgba(var(--ow-cyan-rgb), 0.45));
+}
+
+/* Buttons: bare type inside a drawn outline, like the intro's Enter. */
+.sk-setup .ow .ow__go,
+.sk-setup .ow .ow__back,
+.sk-setup .ow .ow__quiet {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  border: 0; border-radius: 0; background: var(--ow-paper); box-shadow: none; color: var(--ow-ink);
+  font-family: var(--ow-type); font-weight: 400; letter-spacing: 0.12em; text-transform: lowercase; cursor: pointer;
+  transition: color 200ms ease, transform 200ms ease, text-shadow 200ms ease;
+}
+.sk-setup .ow .ow__go { min-width: 220px; height: 64px; padding: 0 34px; font-size: 21px; }
+.sk-setup .ow .ow__back { min-width: 130px; height: 56px; padding: 0 24px; font-size: 17px; color: var(--ow-soft); }
+.sk-setup .ow .ow__quiet { min-width: 92px; height: 38px; padding: 0 16px; font-size: 13px; color: var(--ow-soft); }
+.sk-setup .ow :is(.ow__go, .ow__back, .ow__quiet):is(:hover, :focus-visible) { outline: none; color: #fff; text-shadow: 0 0 8px rgba(127, 233, 255, 0.55); }
+.sk-setup .ow :is(.ow__go, .ow__back, .ow__quiet):active { transform: scale(0.97); }
+.ow__go kbd {
+  position: relative; font: 13px var(--ow-mono); color: var(--ow-cyan); letter-spacing: 0;
+  border: 1px solid rgba(var(--ow-cyan-rgb), 0.45); border-radius: 3px; padding: 2px 5px 1px;
+}
+
+.ow__top { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 18px 22px 18px 92px; }
+
+/* Page marks: short pencil dashes, the current one drawn long and lit. */
+.ow__progress { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; padding: 0; list-style: none; }
+.ow__progress li { width: 14px; height: 2px; border-radius: 1px; background: var(--ow-guide); transition: width 520ms var(--ow-ease), background-color 300ms ease, box-shadow 300ms ease; }
+.ow__progress li[data-state='done'] { background: rgba(var(--ow-cyan-rgb), 0.5); }
+.ow__progress li[data-state='current'] { width: 40px; background: var(--ow-cyan); box-shadow: 0 0 8px rgba(var(--ow-cyan-rgb), 0.7); }
+
+.ow__stage {
+  position: relative; z-index: 1; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 7fr); align-items: center; gap: clamp(28px, 4vw, 64px);
+  width: min(1380px, 100%); margin: 0 auto; padding: 0 clamp(28px, 5vw, 80px) 56px;
+}
+
+.ow__headline {
+  margin: 0; outline: none; color: #fff;
+  font-family: var(--ow-type); font-size: clamp(40px, 5vw, 70px); font-weight: 400; line-height: 1.08; letter-spacing: 0.01em;
+  text-shadow: 0 0 1px rgba(233, 238, 240, 0.6), 0 0 24px rgba(var(--ow-cyan-rgb), 0.18);
+}
+.ow__word {
+  display: inline-block; white-space: pre; opacity: 0; transform: translateY(0.14em); filter: blur(5px);
+  transition: opacity 320ms ease, transform 480ms var(--ow-ease), filter 320ms ease;
+}
+.ow__word[data-said] { opacity: 1; transform: none; filter: none; }
+.ow__lede {
+  margin: 24px 0 0; max-width: 32ch; color: var(--ow-soft);
+  font-family: var(--ow-type); font-size: clamp(16px, 1.4vw, 19px); font-weight: 400; line-height: 1.5; letter-spacing: 0.02em;
+}
+
+.ow__nav, .ow__board { opacity: 0; transform: translateY(10px); transition: opacity 420ms ease, transform 640ms var(--ow-ease); }
+.ow__nav[data-said], .ow__board[data-said] { opacity: 1; transform: none; }
+.ow__nav { display: flex; align-items: center; gap: 14px; margin-top: 40px; }
+.ow__nav[data-crew] { margin-top: 128px; } /* room for the crew perched on the continue button */
+
+/* The page's board: dark paper inside a drawn frame. */
+.ow__board {
+  position: relative; max-height: min(78vh, 820px); overflow-y: auto; padding: 30px 32px;
+  background: rgba(14, 17, 19, 0.72);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--ow-ink); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  /* Panels borrowed from the app read the intro's palette here. */
+  --text: #e9eef0; --muted: rgba(233, 238, 240, 0.6); --line: rgba(233, 238, 240, 0.14); --line2: rgba(233, 238, 240, 0.08);
+  --panel: rgba(255, 255, 255, 0.03); --side: rgba(255, 255, 255, 0.02); --bg: #080a0b; --accent: #2ad4f5;
+  --fg: #e9eef0; --fg-2: rgba(233, 238, 240, 0.78); --fg-3: rgba(233, 238, 240, 0.52); --hi-rgb: 233, 238, 240; --accent-rgb: 42, 212, 245;
+  --line-soft: rgba(233, 238, 240, 0.14); --plate-solid: #0e1113;
+}
+.ow__board > .ow__sketch { position: absolute; }
+.ow__note { display: flex; align-items: center; gap: 8px; margin: 16px 2px 0; color: var(--ow-faint); font-family: var(--ow-type); font-size: 13.5px; letter-spacing: 0.02em; }
+.ow__note svg { color: var(--ow-cyan); }
+
+/* Apps: drawn tiles; one tap opens the key form under them. */
+.ow__apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.sk-setup .ow .ow__app {
+  position: relative; display: grid; justify-items: start; gap: 4px; padding: 18px; border: 0; border-radius: 0; text-align: left; cursor: pointer;
+  background: rgba(255, 255, 255, 0.02); box-shadow: none; color: var(--ow-ink); font: inherit;
+  transition: transform 220ms ease, background-color 200ms ease;
+}
+.sk-setup .ow .ow__app:hover { transform: translateY(-2px); background: rgba(var(--ow-cyan-rgb), 0.05); }
+.ow__app .iw-mark { border-radius: 8px; margin-bottom: 8px; }
+.ow__app b { font-size: 14.5px; font-weight: 600; }
+.ow__app small { color: var(--ow-faint); font-family: var(--ow-type); font-size: 12px; letter-spacing: 0.02em; }
+.ow__app[data-connected] small { color: var(--ow-green); }
+.ow__app i { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--ow-green); border-radius: 50%; color: var(--ow-green); box-shadow: 0 0 8px rgba(94, 242, 160, 0.4); }
+.ow__app i svg { width: 12px; height: 12px; }
+.ow__sheet { position: relative; margin-top: 18px; padding: 20px; background: rgba(255, 255, 255, 0.02); }
+.ow__sheet .iw-key { position: relative; display: grid; gap: 10px; }
+.ow__sheet input { width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid rgba(var(--ow-cyan-rgb), 0.45); border-radius: 0; background: transparent; color: var(--ow-ink); font: 14px var(--ow-mono); }
+.ow__sheet input:focus { outline: none; }
+.ow__sheet .iw-key__go { padding: 8px 18px; border: 1px solid var(--ow-cyan); border-radius: 0; background: transparent; color: var(--ow-ink); font-family: var(--ow-type); letter-spacing: 0.1em; text-transform: lowercase; cursor: pointer; box-shadow: 0 0 8px rgba(var(--ow-cyan-rgb), 0.35); }
+.ow__sheet .iw-key__go:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.ow__sheet .iw-link { border: 0; background: none; color: var(--ow-cyan); font-family: var(--ow-type); cursor: pointer; }
+.ow__sheet .iw-key__row { display: flex; align-items: center; gap: 14px; }
+.ow__sheet .iw-quiet, .ow__sheet small { color: var(--ow-soft); }
+.ow__sheet .iw-key__error { color: #ff6b6b; }
+
+/* Skills: a composer typing a skill, and the skills with their verified stages. */
+.ow__skills ul { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
+.ow__composer {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.02); font: 15px var(--ow-mono);
+}
+.ow__plus { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ow-guide); border-radius: 50%; color: var(--ow-soft); }
+.ow__plus svg { width: 14px; height: 14px; }
+.ow__typed { overflow: hidden; white-space: nowrap; color: var(--ow-cyan); text-shadow: 0 0 6px rgba(var(--ow-cyan-rgb), 0.5); animation: ow-type 2.4s steps(24) 600ms both; max-width: 24ch; }
+.ow__typed i { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: var(--ow-ink); animation: ow-caret 1s steps(1) infinite; }
+@keyframes ow-type { from { max-width: 0; } }
+@keyframes ow-caret { 50% { opacity: 0; } }
+.ow__skill { position: relative; display: grid; gap: 6px; padding: 16px 18px; background: rgba(255, 255, 255, 0.02); animation: ow-settle 600ms var(--ow-ease) both; }
+.ow__skill:nth-child(2) { animation-delay: 90ms; }
+.ow__skill:nth-child(3) { animation-delay: 180ms; }
+.ow__skill:nth-child(4) { animation-delay: 270ms; }
+@keyframes ow-settle { from { opacity: 0; transform: translateY(10px); } }
+.ow__skill > div { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ow__skill b { font-size: 14.5px; font-weight: 600; }
+.ow__skill code { color: var(--ow-cyan); font: 12px var(--ow-mono); }
+.ow__skill small { position: relative; color: var(--ow-soft); font-size: 13px; }
+.ow__skill ol { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.ow__skill ol li { padding: 2px 8px; border: 1px solid rgba(var(--ow-cyan-rgb), 0.3); color: var(--ow-cyan-hot); font: 11px var(--ow-mono); }
+
+/* Turning a page: the old page blurs back, the new one sketches forward. */
+::view-transition-old(root) { animation: ow-leave 320ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: ow-enter 560ms var(--ow-ease, cubic-bezier(0.6, 0.05, 0.3, 1)) both; }
+@keyframes ow-leave { to { opacity: 0; transform: translateX(-20px); filter: blur(8px); } }
+@keyframes ow-enter { from { opacity: 0; transform: translateX(24px); filter: blur(4px); } }
+:root[data-turn='back']::view-transition-old(root) { animation-name: ow-leave-back; }
+:root[data-turn='back']::view-transition-new(root) { animation-name: ow-enter-back; }
+@keyframes ow-leave-back { to { opacity: 0; transform: translateX(20px); filter: blur(8px); } }
+@keyframes ow-enter-back { from { opacity: 0; transform: translateX(-24px); filter: blur(4px); } }
+
+@media (max-width: 860px) {
+  .ow__stage { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow__backdrop, .ow__glow, .ow__skill, .ow__typed { animation: none; }
+  .ow__guide, .ow__stroke { animation: none; stroke-dashoffset: 0; }
+  .ow__word, .ow__nav, .ow__board { transition: none; }
+}
+
+/* The board's outline stays put while its content scrolls under it. */
+.ow__board { overflow: visible; display: flex; flex-direction: column; padding: 0; }
+/* The margins keep scrolling content clear of the outline, which would show through it. */
+.ow__board-body { position: relative; max-height: min(calc(78vh - 66px), 754px); overflow-y: auto; margin: 30px 0 36px; padding: 4px 32px; }
+
+/* ExoSkill vs skill: two drawn columns, the ExoSkill lit. */
+.ow__versus { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.ow__versus > div { display: grid; gap: 6px; padding: 16px 18px; border: 1px dashed var(--ow-guide); }
+.ow__versus > div[data-exo] { border: 1px solid rgba(var(--ow-cyan-rgb), 0.6); box-shadow: 0 0 14px -4px rgba(var(--ow-cyan-rgb), 0.6), inset 0 0 20px -12px rgba(var(--ow-cyan-rgb), 0.6); }
+.ow__versus b { font-family: var(--ow-type); font-size: 16px; font-weight: 400; letter-spacing: 0.06em; }
+.ow__versus [data-exo] b { color: var(--ow-cyan-hot); text-shadow: 0 0 8px rgba(var(--ow-cyan-rgb), 0.6); }
+.ow__versus small { color: var(--ow-soft); font-size: 13px; line-height: 1.45; }
+
+/* Autopilot: its keys, typewritten. */
+.ow__autopilot ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ow__autopilot li { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 16px; padding: 14px 16px; border-bottom: 1px dashed var(--ow-guide); }
+.ow__autopilot kbd {
+  justify-self: start; min-width: 52px; padding: 6px 10px; text-align: center;
+  border: 1px solid rgba(var(--ow-cyan-rgb), 0.55); color: var(--ow-cyan); font: 15px var(--ow-mono);
+  box-shadow: 0 0 10px -3px rgba(var(--ow-cyan-rgb), 0.7);
+}
+.ow__autopilot span { display: grid; gap: 3px; }
+.ow__autopilot b { font-family: var(--ow-type); font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
+.ow__autopilot small { color: var(--ow-soft); font-size: 13px; }
+
+/* Skimmer page: the sprite on its pad, the price, three reasons. */
+.ow__skimmer { display: grid; gap: 14px; }
+.ow__agent { display: grid; justify-items: center; gap: 12px; padding: 18px 16px 16px; background: radial-gradient(circle at 50% 46%, rgba(var(--ow-cyan-rgb), 0.16), transparent 62%); border-bottom: 1px dashed var(--ow-guide); }
+.ow__agent > div { width: 132px; height: 206px; }
+.ow__price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.ow__price b { color: var(--ow-cyan-hot); font-family: var(--ow-type); font-size: 24px; font-weight: 400; }
+.ow__price span, .ow__seat { color: var(--ow-soft); font-size: 13.5px; }
+.ow__seat { margin: 0; line-height: 1.5; }
+.ow__skimmer ul { display: grid; gap: 10px; margin: 0; padding: 12px 0 0; border-top: 1px dashed var(--ow-guide); list-style: none; }
+.ow__skimmer li { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: baseline; }
+.ow__skimmer li b { font-family: var(--ow-type); font-size: 15px; font-weight: 400; letter-spacing: 0.04em; }
+.ow__skimmer li small { color: var(--ow-soft); font-size: 13px; line-height: 1.45; }
+
+/* The paper airplane: a pencil sketch gliding across the whole page, over the paper, under the words. */
+.ow__flight { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ow__trail { fill: none; stroke: rgba(var(--ow-cyan-rgb), 0.45); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 3px rgba(var(--ow-cyan-rgb), 0.5)); }
+.ow__plane-body { fill: rgba(8, 10, 11, 0.6); stroke: var(--ow-cyan); stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(var(--ow-cyan-rgb), 0.8)) drop-shadow(0 0 14px rgba(var(--ow-cyan-rgb), 0.4)); }
+.ow__plane-fold { fill: none; stroke: var(--ow-cyan-hot); stroke-width: 1.2; stroke-linecap: round; }
+.ow__plane-echo { fill: none; stroke: var(--ow-cyan); stroke-width: 0.8; opacity: 0.45; }
+.ow__plane { animation: ow-wobble 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ow-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .ow__flight { display: none; } }
+
+/* The crew: perched on the continue button's top edge, feet on the line. */
+.ow__crew { position: absolute; left: 44px; bottom: calc(100% - 6px); display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+.ow__critter { width: 90px; height: 66px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); animation: ow-hop 2.8s ease-in-out infinite; }
+.ow__bot { width: 76px; height: 88px; margin-bottom: -2px; filter: drop-shadow(0 0 10px rgba(79, 143, 247, 0.35)); animation: ow-hop 2.8s ease-in-out 0.5s infinite; }
+.ow__eyes { animation: ow-blink 4.2s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+.ow__prompt { animation: ow-blink 1.1s steps(1) infinite alternate; }
+.ow__go:is(:hover, :focus-visible) .ow__critter, .ow__go:is(:hover, :focus-visible) .ow__bot { animation-duration: 0.7s; }
+@keyframes ow-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ow-blink { 0%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ow__crew * { animation: none !important; } }
+
+
+/* ExoSkills page: neon traces climb from the floor, branch out, then settle. The words stand on a patch
+   of the page's own black, so the lines pass behind them. */
+.ow[data-page='skills'] .ow__words { position: relative; isolation: isolate; }
+.ow[data-page='skills'] .ow__words::before { content: ''; position: absolute; z-index: -1; inset: -26px -20px; background: var(--ow-paper); filter: blur(12px); }
+.ow__exo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.ow__exo path { fill: none; stroke: var(--ow-cyan); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ow-draw 3.2s var(--d) cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.ow__exo-traces { filter: drop-shadow(0 0 4px rgba(var(--ow-cyan-rgb), 0.9)) drop-shadow(0 0 14px rgba(var(--ow-cyan-rgb), 0.5)); animation: ow-traces-settle 2s 5.4s ease-out forwards; }
+@keyframes ow-draw { to { stroke-dashoffset: 0; } }
+@keyframes ow-traces-settle { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .ow__exo path { animation: none; stroke-dashoffset: 0; } .ow__exo-traces { animation: none; opacity: 0.35; } }
+
+/* Apps page: the spare slot is an outlet. The plug pushes in, the light comes on, power ripples out to every app. */
+.ow__outlet { display: grid; place-items: center; min-height: 122px; pointer-events: none; }
+.ow__outlet svg { width: 100%; height: 100%; max-height: 122px; overflow: visible; }
+.ow__cord { fill: none; stroke: url(#ow-cord); stroke-width: 9; stroke-linecap: round; }
+.ow__plugbody { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55)); animation: ow-plug-in 1.15s 0.5s cubic-bezier(0.55, 0, 0.2, 1) both; }
+.ow__led { fill: #2a3036; animation: ow-led-on 0.3s 1.6s ease-out forwards; }
+.ow__zap path { fill: none; stroke: var(--ow-cyan-hot); stroke-width: 1.6; stroke-linecap: round; }
+.ow__zap { opacity: 0; transform-box: fill-box; transform-origin: right center; animation: ow-zap 0.55s 1.6s ease-out both; }
+@keyframes ow-plug-in { 0% { transform: translateX(28px); } 82% { transform: translateX(-22px); } 100% { transform: translateX(-20px); } }
+@keyframes ow-led-on { to { fill: var(--ow-cyan); filter: drop-shadow(0 0 4px rgba(var(--ow-cyan-rgb), 1)) drop-shadow(0 0 10px rgba(var(--ow-cyan-rgb), 0.7)); } }
+@keyframes ow-zap { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+
+/* Each app box powers up in turn, nearest the outlet first, and stays lit. */
+.ow__apps .ow__app .ow__stroke { animation: ow-sketch 700ms var(--ow-ease) 100ms forwards, ow-power 0.7s calc(1.75s + var(--power, 0) * 0.07s) ease-out both; }
+.ow__apps .ow__app .ow__stroke--echo { animation-delay: 260ms, calc(1.75s + var(--power, 0) * 0.07s); }
+.ow__apps .ow__app { animation: ow-power-fill 0.7s calc(1.75s + var(--power, 0) * 0.07s) ease-out both; }
+@keyframes ow-power {
+  0% { stroke: rgba(var(--ow-cyan-rgb), 0.35); filter: none; }
+  35% { stroke: #fff; filter: drop-shadow(0 0 6px rgba(var(--ow-cyan-rgb), 1)) drop-shadow(0 0 16px rgba(var(--ow-cyan-rgb), 0.7)); }
+  100% { stroke: var(--ow-cyan); filter: drop-shadow(0 0 4px rgba(var(--ow-cyan-rgb), 0.7)); }
+}
+@keyframes ow-power-fill { 0%, 100% { box-shadow: none; } 35% { box-shadow: inset 0 0 26px -8px rgba(var(--ow-cyan-rgb), 0.55); } }
+@media (prefers-reduced-motion: reduce) {
+  .ow__plugbody, .ow__zap, .ow__apps .ow__app, .ow__apps .ow__app .ow__stroke { animation: none; }
+  .ow__led { animation: none; fill: var(--ow-cyan); }
+}
+
+/* The login page: one centered column of the same type and buttons. */
+.ow__login { position: relative; z-index: 1; margin: auto; padding: 40px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ow__login .ow__lede { max-width: 40ch; text-wrap: balance; }
+.ow__login :is(.ow__go, .ow__back) { margin-top: 40px; }
+.ow__pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
+/* Every start passes through here. Someone signed in sees their own theme's colour, and words only if it takes a while. */
+.v4 .sk-setup .ow--checking { --ow-paper: var(--t-canvas); --ow-ink: var(--t-text); }
+.ow--checking .ow__backdrop { display: none; }
+.ow--checking .ow__login { animation: ow-late 0s linear 0.6s both; }
+@keyframes ow-late { from { visibility: hidden; } to { visibility: visible; } }
+.ow__fine { margin: 30px 0 0; color: var(--ow-soft); font-size: 14px; }
+.ow__fine a { color: inherit; text-underline-offset: 0.25em; }
+.ow__fine a:is(:hover, :focus-visible) { color: #fff; }
+.sk-setup .ow .ow__login button:disabled { opacity: 0.55; cursor: default; }
+.ow__code { margin: 28px 0 0; color: var(--ow-cyan-hot); font: 26px var(--ow-mono); letter-spacing: 0.08em; white-space: nowrap; user-select: text; }
+.ow__trouble { margin: 24px 0 0; max-width: 44ch; color: #ffb4a6; font-size: 15px; line-height: 1.5; }
+
+.ow__order { margin: 0; color: var(--ow-cyan-hot); font-family: var(--ow-type); font-size: 17px; line-height: 1.45; }
+:is(.ow__parts, .ow__studio, .ow__books) b { font-family: var(--ow-type); font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
+:is(.ow__parts, .ow__studio, .ow__books) small { color: var(--ow-soft); font-size: 13px; line-height: 1.45; }
+.ow__books > button {
+  padding: 7px 16px; border: 1px solid var(--ow-cyan); background: transparent; color: var(--ow-ink); font: 14px var(--ow-type); letter-spacing: 0.04em; cursor: pointer;
+}
+.ow__books > button:is(:hover, :focus-visible) { box-shadow: 0 0 10px rgba(var(--ow-cyan-rgb), 0.5); }
+.sk-setup .ow .ow__board button:disabled { opacity: 0.55; cursor: default; }
+.ow__board .ow__trouble { margin: 14px 0 0; font-size: 13.5px; }
+
+/* My Business: QuickBooks first, then everything in it. */
+.ow__books { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 20px; padding: 18px 20px; }
+.ow__books > div:not(.ow__sheet) { display: grid; gap: 4px; }
+.ow__books > :is(.ow__sheet, .ow__trouble) { grid-column: 1 / -1; margin-top: 4px; }
+.ow__business dl { display: grid; gap: 14px; margin: 24px 0 0; }
+.ow__business dl > div { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: baseline; }
+.ow__business dt { color: var(--ow-cyan-hot); font-family: var(--ow-type); font-size: 15px; }
+.ow__business dd { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.ow__business dd span { padding: 4px 10px; border: 1px solid var(--ow-guide); color: var(--ow-ink); font-size: 13px; }
+
+/* The rest of Home. */
+.ow__studio { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; margin: 0; padding: 0; list-style: none; }
+.ow__studio li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+.ow__studio svg { width: 20px; height: 20px; color: var(--ow-cyan); }
+.ow__studio span { display: grid; align-content: start; gap: 3px; }
+@media (max-width: 860px) { .ow__studio { grid-template-columns: 1fr; } }
+
+/* The app builder: each part lights up as it is made. */
+.ow__parts { display: grid; margin: 18px 0 0; padding: 0; list-style: none; }
+.ow__parts li { position: relative; display: grid; grid-template-columns: 96px 1fr; align-items: baseline; gap: 14px; padding: 8px 0 8px 28px; animation: ow-made 500ms calc(500ms + var(--n) * 420ms) ease-out both; }
+.ow__parts li::before { content: ''; position: absolute; left: 3px; top: 15px; width: 9px; height: 9px; background: var(--ow-cyan); box-shadow: 0 0 8px rgba(var(--ow-cyan-rgb), 0.8); }
+.ow__parts li:not(:last-child)::after { content: ''; position: absolute; left: 7px; top: 24px; bottom: -15px; width: 1px; background: var(--ow-guide); }
+.ow__parts li:last-child::before { background: var(--ow-green); box-shadow: 0 0 8px rgba(94, 242, 160, 0.8); }
+@keyframes ow-made { from { opacity: 0.12; } }
+.ow__result { margin: 16px 0 0; padding-top: 16px; border-top: 1px dashed var(--ow-guide); color: var(--ow-ink); font: 17px var(--ow-type); }
+@media (prefers-reduced-motion: reduce) { .ow__parts li { animation: none; } }

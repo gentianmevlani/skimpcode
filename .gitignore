@@ -1,0 +1,44 @@
+.DS_Store
+*.o
+node_modules
+node_modules/
+/.pnpm-store/
+.vibecheck/
+.wrangler/
+artifacts/tmp/
+dist/
+dist-islx/
+dist-isl/
+dist-desktop/
+packages/mcp-pkg/dist/
+packages/realizations/rust/target/
+packages/realizations/rust/bin/
+engine/.build/
+meridian-escrow/build/meridian_escrow_rs
+release/ISLX-Commercial-RC/macos/SkimpCode.app/
+release/ISLX-Commercial-RC/macos/*.zip
+release/ISLX-Commercial-RC/.e2e-desktop/
+evals/**/worktrees/
+evals/**/.cache/
+benchmarks/**/out/
+islx-site/.netlify/
+# Ed25519 private signing keys written by islx/engine/evidence.ts and the enterprise CLI (never commit)
+**/signer-ed25519.json
+
+# Local gate state, signing material, and live run output
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/.shipgate-mcp-store/
+/replacement-challenge/laws/authority-keypair.json
+/islx-agent-runtime/executable-intelligence/study/verified-adaptive-execution/live-benchmark/out/
+
+# Nested research worktrees (separate checkouts of research/* branches)
+.worktrees/
+electron/native/skydive-stream-engine/.build/
+.apex-witnesses/
+__pycache__/
+
+# Local agent session strategy scratch files
+.claude-strategies.json
+CLAUDE_STRATEGIES.md

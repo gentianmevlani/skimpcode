@@ -1,0 +1,18 @@
+/* The Canvas toolbar (CanvasToolbar.tsx): one flat frosted row, centred under the title bar. */
+/* Centred with both edges pinned and auto margins. With `left: 50%` and a transform, the row could only ever be half the
+   board wide, and its last tools were cut off on a 1600-wide screen. */
+.cv-toolbar { position: absolute; z-index: 3; top: 12px; left: 14px; right: 14px; width: fit-content; max-width: calc(100% - 28px); margin-inline: auto; pointer-events: none; display: grid; justify-items: center; gap: 8px; }
+.cvb { pointer-events: auto; display: flex; align-items: center; gap: 2px; max-width: 100%; padding: 5px; border-radius: calc(14px * var(--radius-scale, 1)); overflow-x: auto; scrollbar-width: none; background: rgba(var(--stage-rgb), 0.74); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 0.5px rgba(var(--hi-rgb), 0.16), 0 8px 26px -12px rgba(var(--shade-rgb), 0.35); }
+.cvb::-webkit-scrollbar { display: none; }
+.cvb__btn { position: relative; display: grid; flex: none; place-items: center; width: 34px; height: 32px; padding: 0; border: 0; border-radius: calc(9px * var(--radius-scale, 1)); background: transparent; color: var(--fg-2); cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 150ms ease; }
+.cvb__btn:hover:not(:disabled) { background: rgba(var(--hi-rgb), 0.07); color: var(--fg); }
+.cvb__btn:active:not(:disabled) { transform: scale(0.94); }
+.cvb__btn:disabled { opacity: 0.3; cursor: default; }
+.cvb__btn.is-on { background: rgba(var(--hi-rgb), 0.1); color: var(--fg); }
+.cvb__btn svg { position: relative; z-index: 1; }
+.cvb__tool.is-active { color: var(--on-accent, var(--white)); }
+.cvb__tool.is-active:hover:not(:disabled) { background: transparent; color: var(--on-accent, var(--white)); }
+.cvb__pill { position: absolute; inset: 0; border-radius: calc(9px * var(--radius-scale, 1)); background: var(--accent); }
+.cvb__rule { flex: none; width: 1px; height: 18px; margin: 0 4px; border-radius: calc(1px * var(--radius-scale, 1)); background: var(--line); }
+.cvb__note { margin: 0; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .cvb__btn { transition: none; } }
