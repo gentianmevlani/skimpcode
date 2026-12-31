@@ -134,7 +134,8 @@ export function TurnReview({
             <span className="v4-review-group-n">{gi + 1}</span>
             <ul>
               {group.map((path) => {
-                const f = byPath.get(path)!;
+                const f = byPath.get(path);
+                if (!f) return null;
                 const locked = gated && f.role !== 'interface';
                 return (
                   <FileRow
@@ -302,8 +303,8 @@ function Receipts({
       <small>SkimpCode records the process exit status and compares Git snapshots. Exit 0 does not prove the code is correct.</small>
       {detail.receipts.length ? (
         <ul>
-          {detail.receipts.map((r) => (
-            <CheckRecord key={r.sha256} receipt={r} detail={detail} />
+          {detail.receipts.map((r, i) => (
+            <CheckRecord key={`${r.sha256 || r.command}:${r.at}:${i}`} receipt={r} detail={detail} />
           ))}
         </ul>
       ) : null}

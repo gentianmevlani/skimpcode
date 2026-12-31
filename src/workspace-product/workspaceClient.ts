@@ -3860,7 +3860,7 @@ export class WorkspaceHostClient {
                 },
               ],
             }),
-            { activePhaseLabel: `${toolName} ${argPath}`.trim() },
+            { activePhaseLabel: toolName === 'Thought' ? 'Thinking' : `${toolName} ${argPath}`.trim() },
           );
           break;
         }
@@ -3872,8 +3872,8 @@ export class WorkspaceHostClient {
             ok: p.ok !== false,
             ...(typeof p.output === 'string' ? { output: p.output } : {}),
             ...stepPreview(p),
-            // Auto's Model step is corrected when another model ends up answering.
-            ...(p.toolName === 'Model' && p.target ? { label: `Model(${String(p.target)})` } : {}),
+            // Auto's Model step is corrected when another model ends up answering. A thought gets its final words.
+            ...((p.toolName === 'Model' || p.toolName === 'Thought') && p.target ? { label: `${p.toolName}(${String(p.target)})` } : {}),
           };
           updateTurnInConv(ev.conversationId, ev.requestId, (turn) => ({
             ...turn,

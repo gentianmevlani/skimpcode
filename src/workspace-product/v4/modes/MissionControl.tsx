@@ -8,6 +8,7 @@ import { Gauge } from '../home/chart-looks';
 import { Area, compact } from '../home/charts';
 import { accountsFrom, insightsFrom, type AccountUsage } from '../home/usage-insights';
 import { Horizon } from '../horizon';
+import { BanzaiBanner } from '../banzai';
 import { errText, type V4Ctx } from '../model';
 import { threadBusy } from '../projects';
 import { PROVIDER_LOGOS } from '../provider-logos';
@@ -261,6 +262,8 @@ function Dashboard({ ctx, waiting, showWaiting, night, setNight }: Omit<MissionP
       </section>
 
       <IdeaPad ctx={ctx} night={night} setNight={setNight} />
+
+      <BanzaiBanner ctx={ctx} />
 
       {threads.some((c) => c.turns.length) ? (
         <dl className="mc-tape">

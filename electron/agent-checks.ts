@@ -174,6 +174,35 @@ const PROOF_MS = 5 * 60_000;
 
 interface Prover { readonly prover: string | undefined; readonly solvers: string | undefined }
 
+export interface RuleProofSummary {
+  readonly proven: number;
+  readonly broken: readonly string[];
+  readonly weaker: readonly string[];
+  readonly error?: string;
+}
+
+/** Proves `@requires` / `@ensures` rules on files changed between `base` and `candidate` using Z3/cvc5. */
+export async function proveRuleChanges({ prover, solvers, root, base, candidate, signal }: Prover & {
+  readonly root: string;
+  readonly base: string;
+  readonly candidate: string;
+  readonly signal?: AbortSignal;
+}): Promise<RuleProofSummary> {
+  const changed = await changedText(root, base, candidate, SOURCE).catch(() => [] as Awaited<ReturnType<typeof changedText>>);
+  const files = changed.filter((f) => `${f.before}${f.after}`.includes('@ensures'));
+  if (!files.length) return { proven: 0, broken: [], weaker: [] };
+  let results: readonly RuleResult[];
+  try {
+    results = await runProver<RuleResult>({ prover, solvers }, [], files.map((f) => ({ ...f, approved: [] })), signal);
+  } catch (e) {
+    return { proven: 0, broken: [], weaker: [], error: (e as Error).message };
+  }
+  const proven = results.filter((r) => r.status === 'proven').length;
+  const broken = results.filter((r) => r.status === 'broken').map((r) => `${r.path}:${r.line} ${r.name}: ${r.detail}`.trim());
+  const weaker = results.filter((r) => r.weaker).map((r) => `${r.path}:${r.line} ${r.name}: rule was weakened or removed (was: ${r.weaker!.was.join('; ')}; now: ${r.weaker!.is.join('; ') || 'none'})`);
+  return { proven, broken, weaker };
+}
+
 /** Runs the prover on these files. With `--weaker` it only says which rules got weaker, and uses no solver. */
 async function runProver<T>({ prover, solvers }: Prover, args: readonly string[], files: readonly object[], signal?: AbortSignal): Promise<readonly T[]> {
   if (!prover || !existsSync(prover)) throw new Error('This version of SkimpCode has no prover.');

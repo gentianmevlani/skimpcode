@@ -132,10 +132,13 @@ test('sidecar drift after relay readback blocks signing and does not become a ve
     const report = await publish(f.root, 'exact text');
     assert.equal(report.ok, true);
     writeFileSync(join(f.root, file + '.islx'), 'new contract');
-    return { editVerification: report, tokensUsed: 11 };
+    return { text: 'Wrote the file. Run it next.', editVerification: report, tokensUsed: 11 };
   });
   assert.equal(result.code, 'NATIVE_EDIT_UNVERIFIED');
   assert.equal(result.ok, false);
+  // The agent's own answer survives; the reason is the turn's error.
+  assert.equal(result.turn.assistantText, 'Wrote the file. Run it next.');
+  assert.match(result.turn.error, /changed before verification/);
   assert.equal(result.turn.receiptVerified, false);
   assert.equal(result.turn.receipt, undefined);
   assert.equal(result.turn.verification.nativeEdits.unconfirmed, true);

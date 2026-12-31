@@ -76,7 +76,12 @@ export interface AgentTurn {
   readonly total: AgentTotals | null;
   readonly tokensUsed: number;
   readonly cachedTokens: number;
+  /** After a good end: why the work is not done although the agent stopped, or ''. */
+  readonly unfinished: string;
 }
+
+/** A thread's checklist, by item id. `open` marks the items the current job touched. */
+export type AgentTasks = Map<string, { content: string; status: string; open?: boolean }>;
 
 type ClaudeCallUsage = Record<string, number | undefined>;
 
@@ -86,7 +91,7 @@ export function toolTarget(input: unknown, cwd?: string): string;
 export function claudeRunningUsage(perCall: ReadonlyMap<string, ClaudeCallUsage>): AgentUsage;
 export function claudeResultUsage(ev: Record<string, unknown>, perCall: ReadonlyMap<string, ClaudeCallUsage>): AgentUsage;
 /** Reads an agent's output line by line. An agent without a reader prints plain text. */
-export function agentReader(agent: AgentCli | 'text', cwd?: string): (line: string) => AgentLine | null;
+export function agentReader(agent: AgentCli | 'text', cwd?: string, tasks?: AgentTasks): (line: string) => AgentLine | null;
 export function loopGuard(limit?: number): (tool: Partial<AgentStep> & { readonly id: string }) => string | null;
 export function agentTurn(options: {
   readonly agent: AgentCli | 'text';
@@ -103,6 +108,8 @@ export function agentTurn(options: {
   readonly onEdit?: (path: string | null | undefined) => void;
   readonly onUsage?: (usage: AgentUsage) => void;
   readonly onStop?: () => void;
+  /** The checklist this thread already has. It is changed in place, for the next turn. */
+  readonly tasks?: AgentTasks;
 }): {
   readonly turn: AgentTurn;
   /** Takes one line of output. True once the agent says the turn is complete. */

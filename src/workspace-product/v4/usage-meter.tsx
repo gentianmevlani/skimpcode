@@ -104,9 +104,10 @@ export function UsageDonut({
 
 /** "1,848,333 tokens · 98% cached": cached input costs a fraction of new input, so the share matters. */
 export function TokenCount({ metered, cached }: { readonly metered: number; readonly cached: number }) {
-  const pct = cached > 0 ? Math.round((cached / metered) * 100) : 0;
+  const safeCached = Math.min(Math.max(0, cached), Math.max(0, metered));
+  const pct = metered > 0 && safeCached > 0 ? Math.min(100, Math.round((safeCached / metered) * 100)) : 0;
   return (
-    <span title={cached > 0 ? `${cached.toLocaleString()} read from the agent's prompt cache, ${(metered - cached).toLocaleString()} new input and output` : undefined}>
+    <span title={safeCached > 0 ? `${safeCached.toLocaleString()} read from the agent's prompt cache, ${(metered - safeCached).toLocaleString()} new input and output` : undefined}>
       · {metered.toLocaleString()} tokens{pct > 0 ? ` · ${pct}% cached` : ''}
     </span>
   );
@@ -424,7 +425,13 @@ export function PlanMeter({
               <div className="plan-meter-pop__bar">
                 <i className={tone === 'full' ? 'full' : tone === 'high' ? 'high' : ''} style={{ width: `${ctxPct}%` }} />
               </div>
-              <small>{ctxWindow ? `${Math.max(0, 100 - ctxPct)}% remaining in context` : 'No model tokens used yet'}</small>
+              <small>
+                {ctxWindow
+                  ? `${Math.max(0, 100 - ctxPct)}% remaining in context`
+                  : ctxTokens > 0 || totalTokens > 0
+                    ? 'Window size not reported by this provider'
+                    : 'No model tokens used yet'}
+              </small>
             </div>
             {totalTokens > 0 ? (
               <div className="plan-meter-pop__meta">

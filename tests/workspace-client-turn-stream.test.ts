@@ -49,6 +49,20 @@ it('renames a finished step when the host corrects it', () => {
   expect(turn.steps.map((s) => s.label)).toEqual(['Model(GPT-6-Luna · corrected)']);
 });
 
+it('keeps one step for a thought that grows, and gives it its final words', () => {
+  const client = new WorkspaceHostClient();
+  const apply = (batch: WorkspaceStreamEventEnvelope[]) => (client as unknown as { applyStreamBatch(b: WorkspaceStreamEventEnvelope[]): void }).applyStreamBatch(batch);
+  const steps = () => client.getSnapshot().conversations.find((c) => c.conversationId === 'conv_main')!.turns.find((t) => t.requestId === 'req_q')!.steps;
+  apply([
+    ev('request_lifecycle', { state: 'RESOLVING', prompt: 'Add a spinner.' }),
+    ev('tool_activity', { toolId: 'th', toolName: 'Thought', target: 'The spinner', at: 0 }),
+    ev('tool_activity', { toolId: 'th', toolName: 'Thought', target: 'The spinner goes (I think) in', at: 0 }),
+  ]);
+  expect(steps()).toMatchObject([{ label: 'Thought(The spinner goes (I think) in)', detail: 'Running' }]);
+  apply([ev('tool_completion', { toolId: 'th', toolName: 'Thought', target: 'The spinner goes in the button.', at: 0, ok: true })]);
+  expect(steps()).toMatchObject([{ label: 'Thought(The spinner goes in the button.)', ok: true }]);
+});
+
 it("carries a turn's cached tokens to its footer as a share", async () => {
   type Norm = { normalizeTurn(t: Record<string, unknown>, c: string, a: Map<string, never>, b: Map<string, never>, p: never[]): { capital: { meteredTokens: number; cachedTokens?: number } | null } };
   const turn = (new WorkspaceHostClient() as unknown as Norm).normalizeTurn(

@@ -42,6 +42,7 @@ export function SourceControlPanel({ ctx }: { readonly ctx: V4Ctx }) {
   const [shown, setShown] = useState<{ hash: string; text: string } | null>(null);
   const [stashes, setStashes] = useState<readonly GitStash[]>([]);
   const [stashMsg, setStashMsg] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -60,15 +61,24 @@ export function SourceControlPanel({ ctx }: { readonly ctx: V4Ctx }) {
     if (tab === 'stashes') void call<GitStash[]>('stashes').then(setStashes, (e: unknown) => setError(errText(e)));
   }, [tab, state]);
 
-  /** Runs one action, refreshes, and reopens the open diff so hunk buttons stay current. */
+  /** Runs one action, refreshes, and reopens the open diff only if that file still exists on the same side. */
   const act = async (label: string, op: string, payload?: Record<string, unknown>, done?: string) => {
     setBusy(label);
+    setConfirmDiscard(null);
     try {
       const out = await call<unknown>(op, payload);
       if (out === false) return out;
       if (done) ctx.toast(done);
-      await refresh();
-      if (open) setOpen({ ...open, patch: await call<string>('diff', { path: open.path, staged: open.staged }) });
+      const fresh = await refresh();
+      if (open) {
+        const stillOnSide = fresh?.changes.some((c) => c.path === open.path && (open.staged ? isStaged(c) : isUnstaged(c)));
+        if (stillOnSide) {
+          const patch = await call<string>('diff', { path: open.path, staged: open.staged });
+          setOpen(patch ? { ...open, patch } : null);
+        } else {
+          setOpen(null);
+        }
+      }
       return out;
     } catch (err) {
       ctx.toast(`${label} failed: ${errText(err)}`);
@@ -93,8 +103,11 @@ export function SourceControlPanel({ ctx }: { readonly ctx: V4Ctx }) {
   const unstaged = changes.filter(isUnstaged);
   const conflicted = changes.filter((c) => c.conflicted);
   const commitAll = staged.length === 0;
+  const canCommit = !busy && Boolean(message.trim()) && (changes.length > 0 || amend) && conflicted.length === 0;
+  const canCommitAndPush = canCommit && Boolean(state?.hasRemote) && !state?.detached;
 
   const doCommit = async (andPush: boolean) => {
+    if (andPush ? !canCommitAndPush : !canCommit) return;
     const out = await act('Commit', 'commit', { message, amend, all: commitAll }, amend ? 'Commit amended.' : 'Committed.');
     if (out === undefined) return;
     setMessage('');
@@ -142,7 +155,14 @@ export function SourceControlPanel({ ctx }: { readonly ctx: V4Ctx }) {
         </button>
         {side === 'unstaged' ? (
           <>
-            <button type="button" className="icon-btn" title="Discard changes" aria-label={`Discard ${c.path}`} disabled={Boolean(busy)} onClick={() => void act('Discard', 'discard', { paths: [c.path] }, 'Discarded.')}>↺</button>
+            {confirmDiscard === c.path ? (
+              <>
+                <button type="button" className="btn tiny" title="Cancel discard" aria-label={`Cancel discard ${c.path}`} disabled={Boolean(busy)} onClick={() => setConfirmDiscard(null)}>Cancel</button>
+                <button type="button" className="btn tiny" title="Permanently discard changes" aria-label={`Confirm discard ${c.path}`} disabled={Boolean(busy)} onClick={() => void act('Discard', 'discard', { paths: [c.path] }, 'Discarded.')}>Discard?</button>
+              </>
+            ) : (
+              <button type="button" className="icon-btn" title="Discard changes" aria-label={`Discard ${c.path}`} disabled={Boolean(busy)} onClick={() => setConfirmDiscard(c.path)}>↺</button>
+            )}
             <button type="button" className="icon-btn" title="Stage" aria-label={`Stage ${c.path}`} disabled={Boolean(busy)} onClick={() => void act('Stage', 'stage', { paths: [c.path] })}>+</button>
           </>
         ) : (
@@ -216,10 +236,26 @@ export function SourceControlPanel({ ctx }: { readonly ctx: V4Ctx }) {
             <div className="row v4-pr-actions">
               <label className="v4-pr-check"><input type="checkbox" checked={amend} onChange={(e) => setAmend(e.target.checked)} /> Amend last commit</label>
               <button type="button" className="btn small" disabled={Boolean(busy) || !changes.length} onClick={() => void generate()} data-testid="scm-generate">{busy === 'message' ? 'Writing…' : 'Write message'}</button>
-              <button type="submit" className="btn small primary" disabled={Boolean(busy) || !message.trim() || (!changes.length && !amend) || conflicted.length > 0} data-testid="scm-commit">
+              <button type="submit" className="btn small primary" disabled={!canCommit} data-testid="scm-commit">
                 {commitAll && !amend ? 'Commit all' : amend ? 'Amend' : 'Commit'} <kbd>⌘↵</kbd>
               </button>
-              <button type="button" className="btn small" disabled={Boolean(busy) || !message.trim() || !state?.hasRemote || (!changes.length && !amend)} title={state && !state.hasRemote ? LOCAL_ONLY : undefined} onClick={() => void doCommit(true)}>Commit &amp; push</button>
+              <button
+                type="button"
+                className="btn small"
+                disabled={!canCommitAndPush}
+                title={
+                  conflicted.length > 0
+                    ? 'Resolve conflicts before committing'
+                    : state?.detached
+                      ? 'Switch to a branch first'
+                      : state && !state.hasRemote
+                        ? LOCAL_ONLY
+                        : undefined
+                }
+                onClick={() => void doCommit(true)}
+              >
+                Commit &amp; push
+              </button>
             </div>
           </form>
 

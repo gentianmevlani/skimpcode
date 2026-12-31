@@ -164,9 +164,10 @@ export class PlanTakeover {
 
       const original = found.chat.modelConfig;
       const last = found.stopped.at(-1)!;
-      const sameModel = !last.modelId || original?.modelId === last.modelId || original?.modelId === 'auto';
+      const sameModel = !last.modelId || original?.modelId === last.modelId || original?.modelId === 'auto' || original?.modelId === 'default';
       if (original && (original.providerId !== last.providerId || !sameModel)) return this.forget(conversationId, turnId);
-      const next = await this.choose(found.stopped, waited ? this.state.stops[conversationId] : undefined);
+      const pinnedLogin = Boolean((original?.modelId ?? last.modelId)?.startsWith('login:'));
+      const next = await this.choose(found.stopped, waited ? this.state.stops[conversationId] : undefined, pinnedLogin);
       const files = new Set<string>();
       for (const t of found.stopped) for (const f of await host.changedFiles(t).catch(() => [])) files.add(f);
 
@@ -208,18 +209,34 @@ export class PlanTakeover {
   }
 
   /** The first allowed plan that is signed in with usage left; else the one that resets first. */
-  private async choose(stopped: readonly TakeoverTurn[], scheduled?: TakeoverStop): Promise<{ ready: boolean; plan: string | null; at: number | null }> {
+  private async choose(
+    stopped: readonly TakeoverTurn[],
+    scheduled?: TakeoverStop,
+    pinnedLogin = false,
+  ): Promise<{ ready: boolean; plan: string | null; at: number | null }> {
     const order = this.state.order;
     const signedIn = await this.deps.signedIn(order);
     let first: { plan: string; at: number } | null = null;
     for (const plan of order) {
       if (!signedIn.includes(plan)) continue;
-      const failed = stopped.findLast((t) => t.providerId === plan);
-      const spareReady = (this.deps.readyLogins?.(plan) ?? 0) > 0;
-      if (failed && spareReady) return { ready: true, plan, at: null };
-      const usage = this.deps.logins(plan) < 2 ? await this.deps.usage(plan).catch(() => null) : null;
-      const resets = (usage?.limits ?? []).filter((l) => l.usedPercent >= 100).map((l) => Date.parse(l.resetsAt ?? '')).filter((t) => t > this.now());
+      const failedTurns = stopped.filter((t) => t.providerId === plan);
+      const failed = failedTurns.at(-1);
+      const loginCount = Math.max(1, this.deps.logins(plan));
+      const readyCount = this.deps.readyLogins ? this.deps.readyLogins(plan) : null;
+      const canRotateLogin =
+        !scheduled &&
+        !pinnedLogin &&
+        readyCount !== null &&
+        readyCount > 0 &&
+        failedTurns.length < loginCount;
+      if (failed && canRotateLogin) return { ready: true, plan, at: null };
+      if (!failed && loginCount >= 2 && readyCount !== null && readyCount <= 0) continue;
+      const usage = loginCount < 2 ? await this.deps.usage(plan).catch(() => null) : null;
+      const exhaustedLimits = (usage?.limits ?? []).filter((l) => l.usedPercent >= 100);
+      const resets = exhaustedLimits.map((l) => Date.parse(l.resetsAt ?? '')).filter((t) => Number.isFinite(t) && t > this.now());
+      const hasUnknownExhausted = exhaustedLimits.some((l) => !Number.isFinite(Date.parse(l.resetsAt ?? '')));
       const read = resets.length ? Math.max(...resets) : null;
+      if (read === null && hasUnknownExhausted) continue;
       let at: number | null = null;
       if (failed) {
         const completed = Date.parse(failed.completedAt!);

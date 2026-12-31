@@ -41,7 +41,7 @@ export interface ModelPick {
   readonly label: string;
   readonly level: ComplexityLevel;
   /** Raised or calibrated thinking effort; null keeps the model's own default. */
-  readonly effort: 'low' | 'medium' | 'high' | null;
+  readonly effort: 'low' | 'medium' | 'high' | 'xhigh' | null;
   readonly why: string;
   /** The user or host selected an exact level, so a cached thread cannot change it. */
   readonly fixedLevel?: boolean;
@@ -52,17 +52,25 @@ const RANK: Readonly<Record<ComplexityLevel, number>> = { L1: 0, L2: 1, L3: 2, L
 // A conversation keeps the model its agent thread started on: switching models mid-thread throws away the prompt
 // cache (cached input costs a tenth). It only moves up, when a later message needs a bigger model.
 // ponytail: in memory, so a restart re-picks; persist next to the account state if that shows up in costs.
+const MAX_THREADS = 500;
 const threadLevel = new Map<string, ComplexityLevel>();
 
 export function stickToThread(providerId: string, thread: string | null | undefined, pick: ModelPick): ModelPick {
+  const tiers = TIERS[providerId];
   const held = thread ? threadLevel.get(thread) : undefined;
-  if (!held || pick.fixedLevel || RANK[held] <= RANK[pick.level]) return pick;
-  const tier = TIERS[providerId]![held];
+  if (!tiers || !held || pick.fixedLevel || RANK[held] <= RANK[pick.level]) return pick;
+  const tier = tiers[held];
   return { ...pick, ...tier, level: held, why: `kept for this conversation (${LEVEL_WORDS[held]})` };
 }
 
 export function rememberThread(thread: string | null | undefined, level: ComplexityLevel): void {
-  if (thread) threadLevel.set(thread, level);
+  if (!thread) return;
+  threadLevel.delete(thread);
+  threadLevel.set(thread, level);
+  if (threadLevel.size > MAX_THREADS) {
+    const oldest = threadLevel.keys().next().value;
+    if (oldest !== undefined) threadLevel.delete(oldest);
+  }
 }
 
 export interface RepairEvidence {

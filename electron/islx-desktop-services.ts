@@ -60,8 +60,8 @@ let ownName: Promise<string> | undefined;
 
 type VoiceKeyProvider = 'openai' | 'groq';
 /** Keys this module stores itself (OpenRouter and Cerebras live in SmartRouterStore). */
-export type StoredKeyProvider = VoiceKeyProvider | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai';
-const KEY_ENV: Readonly<Record<StoredKeyProvider, string>> = { openai: 'OPENAI_API_KEY', groq: 'GROQ_API_KEY', github: 'GITHUB_TOKEN', anthropic: 'ANTHROPIC_API_KEY', google: 'GEMINI_API_KEY', higgsfield: 'HF_KEY', elevenlabs: 'ELEVENLABS_API_KEY', xai: 'XAI_API_KEY' };
+export type StoredKeyProvider = VoiceKeyProvider | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass';
+const KEY_ENV: Readonly<Record<StoredKeyProvider, string>> = { openai: 'OPENAI_API_KEY', groq: 'GROQ_API_KEY', github: 'GITHUB_TOKEN', anthropic: 'ANTHROPIC_API_KEY', google: 'GEMINI_API_KEY', higgsfield: 'HF_KEY', elevenlabs: 'ELEVENLABS_API_KEY', xai: 'XAI_API_KEY', tokenpass: 'TOKEN_PASS_API_KEY' };
 const VOICE_ENGINES: Readonly<Record<VoiceKeyProvider, { label: string; url: string; model: string; env: string }>> = {
   openai: { label: 'OpenAI', url: 'https://api.openai.com/v1/audio/transcriptions', model: 'gpt-4o-mini-transcribe', env: 'OPENAI_API_KEY' },
   groq: { label: 'Groq', url: 'https://api.groq.com/openai/v1/audio/transcriptions', model: 'whisper-large-v3-turbo', env: 'GROQ_API_KEY' },
@@ -118,6 +118,7 @@ export function registerIslxDesktopServices(opts: {
 }): {
   readonly layoutKey: () => string | null;
   readonly providerKey: (p: StoredKeyProvider | 'openrouter') => string | null;
+  readonly tokenPassModel: () => string;
   /** Opens a new thread for this request in SkimpCode's window; says what it started, or throws why not. */
   readonly startAgentSession: (request: string) => Promise<string>;
 } {
@@ -169,7 +170,7 @@ export function registerIslxDesktopServices(opts: {
   };
 
   const meteredKey = (p: StoredKeyProvider | 'openrouter') =>
-    !router.allowsMeteredApi() ? null : p === 'openrouter' ? router.getOpenRouterApiKey() : readVoiceKey(p).key;
+    !(p === 'tokenpass' ? router.allowsTokenPass() : router.allowsMeteredApi()) ? null : p === 'openrouter' ? router.getOpenRouterApiKey() : readVoiceKey(p).key;
   const providerKeys = () => {
     const snap = router.snapshot();
     const voice = (p: StoredKeyProvider) => ({ configured: readVoiceKey(p).source !== 'none', source: readVoiceKey(p).source });
@@ -184,10 +185,12 @@ export function registerIslxDesktopServices(opts: {
       higgsfield: voice('higgsfield'),
       elevenlabs: voice('elevenlabs'),
       xai: voice('xai'),
+      tokenpass: voice('tokenpass'),
       allowEnvKeyOptIn: router.allowsEnvKeys(),
       zeroApiSpend: snap.config.zeroApiSpend,
       subscriptionsOnly: snap.config.mode === 'subscriptions-only',
       openrouterDefaultModel: snap.config.openrouterDefaultModel,
+      tokenPassModel: router.tokenPassModel(),
       encryptedAtRest: Boolean(protector),
     };
   };
@@ -272,6 +275,7 @@ export function registerIslxDesktopServices(opts: {
   if (!disposable && !process.env.ISLX_STATE_DIR?.trim()) feeds.adoptPulse(join(homedir(), 'Library/Application Support/PulseWidget/config.json'));
   const publicFeeds = createPublicFeedsHost({
     stateDir,
+    ask: (prompt, accept) => askSignedInAgent(prompt, accept, 180_000),
     shrink: (bytes, max = 360) => {
       const img = nativeImage.createFromBuffer(bytes);
       if (img.isEmpty()) return '';
@@ -465,7 +469,7 @@ export function registerIslxDesktopServices(opts: {
       const value = typeof key === 'string' ? key : null;
       if (provider === 'openrouter') router.setOpenRouterApiKey(value, { allowDisposablePlain: disposable });
       else if (provider === 'cerebras') router.setCerebrasApiKey(value, { allowDisposablePlain: disposable });
-      else if (provider === 'openai' || provider === 'groq' || provider === 'github' || provider === 'anthropic' || provider === 'google' || provider === 'higgsfield' || provider === 'elevenlabs' || provider === 'xai') writeVoiceKey(provider, value);
+      else if (provider === 'openai' || provider === 'groq' || provider === 'github' || provider === 'anthropic' || provider === 'google' || provider === 'higgsfield' || provider === 'elevenlabs' || provider === 'xai' || provider === 'tokenpass') writeVoiceKey(provider, value);
       else throw new Error('Unknown provider.');
       return providerKeys();
     },
@@ -572,6 +576,7 @@ export function registerIslxDesktopServices(opts: {
   return {
     layoutKey: () => meteredKey('anthropic'),
     providerKey: meteredKey,
+    tokenPassModel: () => router.tokenPassModel(),
     startAgentSession,
   };
 }

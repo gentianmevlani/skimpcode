@@ -1,5 +1,6 @@
 // One native CLI turn. The CLI owns publication. A passed PreToolUse check
 // only clears a previous refusal after exact readback of every affected file.
+import { resolve } from 'node:path';
 import { readEditText } from './edit-atomic.mjs';
 import { digest } from './edit-versions.mjs';
 import { consumeRejection } from './edit-precheck.mjs';
@@ -16,6 +17,10 @@ export const consumeRepairLimit = limits.consume;
 // denial, a malformed contract or an unavailable verifier cannot buy a retry.
 const repairable = new Set(['NEW_DIAGNOSTICS', 'SMT_COUNTEREXAMPLE_FALSIFIED', 'TARGET_PARITY_OR_SMOKE_FAILURE']);
 
+// Rules about where an edit may go, not about its content. The CLI never writes a refused edit, so the refusal
+// costs that one edit: the job goes on and its answer is kept.
+const declinable = new Set(['CONFIG_EDIT']);
+
 const mismatch = {
   code: 'NATIVE_EDIT_UNVERIFIED',
   reason: 'The workspace does not match the checked native edit. Review the files before continuing.',
@@ -29,6 +34,8 @@ export function editHookTurn(root, onLimit) {
   const locations = new Map();
   const proofs = new Map();
   const refusals = [];
+  const declined = new Set();
+  let added = [];
   const regressions = [];
   let trustedRejections = 0;
   let checks = 0;
@@ -80,13 +87,17 @@ export function editHookTurn(root, onLimit) {
     if (blocked) return blocked;
     lastRequest = undefined;
     checking = true;
+    added = [];
     checks++;
     const format = tool === 'Edit' ? 'edit' : tool === 'Write' ? 'write' : tool === 'MultiEdit' ? 'multi_edit'
       : tool === 'apply_patch' ? 'apply_patch' : 'other';
     protocol = protocol && protocol !== format ? 'mixed' : format;
     for (const { path, before } of edits) {
       const actual = digest(before);
-      if (!initial.has(path)) initial.set(path, actual);
+      if (!initial.has(path)) {
+        initial.set(path, actual);
+        added.push(path);
+      }
       // Avoid crediting an unchecked intervening write as part of a repair.
       const expected = allowed.has(path) ? allowed.get(path) : initial.get(path);
       if (expected !== actual) return stop(mismatch);
@@ -94,10 +105,22 @@ export function editHookTurn(root, onLimit) {
     return null;
   }
 
+  /** Edits refused for where they go. Kept out of the signed report, which must not name paths outside the folder. */
+  function decline(paths) {
+    for (const path of paths) declined.add(path);
+  }
+
   function record(edits, result, request) {
     checking = false;
     if (finished || stopped) return stopped || mismatch;
     if (result.code === mismatch.code) return stop(mismatch);
+    if (declinable.has(result.code)) {
+      // Not this turn's edit, so what happens to the file later is not checked against it.
+      checks--;
+      for (const path of added) initial.delete(path);
+      decline(edits.map(({ path }) => resolve(root, path)));
+      return null;
+    }
     const changes = edits.filter((e) => e.after !== e.before);
     if (result.ok) {
       if (changes.length) lastRequest = request;
@@ -224,6 +247,8 @@ export function editHookTurn(root, onLimit) {
       return true;
     },
     record,
+    decline,
+    declined: () => [...declined],
     stop,
     finish,
     open() {

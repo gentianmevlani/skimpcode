@@ -36,6 +36,7 @@ import {
   type PublicItem,
 } from '../../shared/feeds/public-feeds.js';
 
+import { BRIEFING_SOURCES, MAX_INTERESTS, briefingPrompt, gather, parseEntries, readBriefing, type Briefing } from '../../shared/feeds/briefing.js';
 import { LAUNCHES_URL, PLUGIN_URLS, SKILLS_URL, TRENDING_URL, parseLaunches, parsePlugins, parseSkills, parseTrending } from '../../shared/feeds/latest-feeds.js';
 
 const exec = promisify(execFile);
@@ -65,6 +66,8 @@ export interface PublicFeedsDeps {
   /** A small JPEG data: URL of an image (Electron's nativeImage in the app), or '' when it cannot be read. */
   readonly shrink?: (bytes: Buffer, width?: number) => string;
   readonly fetch?: typeof fetch;
+  /** One question to the person's own signed-in agent (askSignedInAgent). */
+  readonly ask?: <T>(prompt: string, accept: (text: string) => T | null) => Promise<T>;
 }
 
 export function createPublicFeedsHost(deps: PublicFeedsDeps) {
@@ -231,6 +234,29 @@ export function createPublicFeedsHost(deps: PublicFeedsDeps) {
     }
   };
 
+  /* ---------- the daily briefing: read when asked, written only when the person says so (it uses their agent's plan) ---------- */
+  const briefingFile = join(deps.stateDir, 'briefing.json');
+  const isBriefing = (v: unknown): v is Briefing => Array.isArray((v as Briefing | null)?.stories);
+  const briefing = (): Briefing => {
+    const kept = readSaved<Briefing>(briefingFile, 'briefing', isBriefing) ?? { interests: '', at: null, read: 0, stories: [] };
+    for (const s of kept.stories) served.add(s.url);
+    return kept;
+  };
+  let writing: Promise<Briefing> | null = null;
+  const writeBriefing = async (raw: unknown): Promise<Briefing> => {
+    const interests = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, MAX_INTERESTS) : '';
+    const [news, ...feeds] = await Promise.all([
+      load('news').then((items) => items.flatMap((i) => (i.at ? [{ title: i.title, url: i.url, source: 'Hacker News', at: i.at, text: '' }] : [])), () => []),
+      ...BRIEFING_SOURCES.map(([name, url]) => body(url, MAX_BYTES, { 'user-agent': HEADERS['user-agent'], accept: 'application/rss+xml, application/atom+xml, application/xml' }).then((xml) => parseEntries(xml, name), () => [])),
+    ]);
+    const stories = gather([...feeds, news], Date.now());
+    if (!stories.length) throw new Error('The news sources could not be reached. Check your connection and try again.');
+    if (!deps.ask) throw new Error('Sign in to Claude Code or Codex first.');
+    const chosen = await deps.ask(briefingPrompt(stories, interests), (answer) => readBriefing(answer, stories));
+    writeSaved(briefingFile, { interests, at: Date.now(), read: stories.length, stories: chosen });
+    return briefing();
+  };
+
   /* ---------- pinned apps ---------- */
   const file = join(deps.stateDir, 'pinned-apps.json');
   const launchable = (p: unknown): p is string => typeof p === 'string' && isAbsolute(p) && extname(p).toLowerCase() === '.app';
@@ -280,6 +306,8 @@ export function createPublicFeedsHost(deps: PublicFeedsDeps) {
 
   const handlers: Record<string, (event: Electron.IpcMainInvokeEvent, ...args: unknown[]) => unknown> = {
     publicFeed: (_e, id, force) => read(id, force),
+    briefing: async () => briefing(),
+    briefingWrite: (_e, interests) => (writing ??= writeBriefing(interests).finally(() => { writing = null; })),
     publicFeedOpen: async (_e, url) => {
       if (typeof url !== 'string' || !served.has(url)) throw new Error('Refusing a link no feed served.');
       await deps.openExternal(url);

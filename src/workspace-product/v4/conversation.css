@@ -996,6 +996,29 @@
     li:is([data-running], [data-note]) { color: var(--text); }
     li[data-note] { white-space: normal; }
   }
+  .skim-work {
+    margin: 4px 0 10px;
+    .step-thought { white-space: normal; overflow-wrap: anywhere; }
+    .step.thought .step-head { padding-left: 6px; }
+    .step.running .step-thought { color: var(--text); }
+    .step-diff { max-height: 220px; overflow: auto; }
+  }
+  .skim-earlier {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--chat-muted);
+    font: 12.5px/1.5 var(--sans);
+    cursor: pointer;
+    &:hover { color: var(--text); }
+    svg { transition: transform 140ms ease; }
+    &[aria-expanded=true] svg { transform: rotate(90deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .skim-earlier svg { transition: none; } }
   .message.message-assistant .bubble { line-height: 1.62; }
   .activity-panel > small { display: block; color: var(--chat-muted); font-size: 12px; margin-top: 6px; }
   .message-assistant .reply-prose p { margin-block: 0 12px; }

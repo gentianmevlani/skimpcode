@@ -604,6 +604,31 @@ export const LiveSteps = memo(function LiveSteps({ steps }: { readonly steps: re
   );
 });
 
+/** Which login, model or lane took the turn is not the reader's concern. */
+const ROUTING = /^(?:skimmer|model|guidance|account)$/i;
+const LIVE_ROWS = 6;
+
+/** Skim's work, in the reply where it happened: its thinking, each step and each change while it works, one line with the edits after. */
+export const SkimWork = memo(function SkimWork({ steps, working }: { readonly steps: readonly TurnStepTraceItem[]; readonly working: boolean }) {
+  const [all, setAll] = useState(false);
+  const work = steps.filter((s) => !s.todos && s.kind !== 'route' && !ROUTING.test(splitLabel(s.label).name));
+  if (!work.length) return null;
+  if (!working) return <div className="skim-work"><StepList steps={work} working={false} /></div>;
+  const earlier = work.length - LIVE_ROWS;
+  return (
+    <div className="skim-work" data-testid="skim-work">
+      {earlier > 0 ? (
+        <button type="button" className="skim-earlier" aria-expanded={all} onClick={() => setAll(!all)}>
+          <ChevronRight size={13} aria-hidden="true" />{earlier} earlier {earlier === 1 ? 'step' : 'steps'}
+        </button>
+      ) : null}
+      <ul className="tool-steps turn-steps">
+        {(all ? work : work.slice(-LIVE_ROWS)).map((s) => <StepRow key={s.id} step={s} working />)}
+      </ul>
+    </div>
+  );
+});
+
 /** How long the turn has run, once that is worth knowing. */
 function Elapsed({ since }: { readonly since: string }) {
   const [now, setNow] = useState(() => Date.now());

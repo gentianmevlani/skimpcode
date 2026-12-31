@@ -70,7 +70,7 @@ const STUDIO = [
   ['film', 'Editors', 'Photos with layers, brushes and looks. Videos on a timeline with transitions.'],
   ['commons', 'Social', 'Your networks in one place, one tab each.'],
   ['chart', 'Analytics', 'What went up or down this week across the services you connect.'],
-  ['monitor', 'Latest', 'New repositories, skills, plugins and apps, with Hacker News, hackathons and bug bounties.'],
+  ['monitor', 'Latest', 'A daily briefing written by your own agent, then new repositories, skills, plugins and apps, with Hacker News, hackathons and bug bounties.'],
   ['create', 'Tools', 'Live components, a folder for ideas you find, and your app online with Railway.'],
   ['home', 'Dashboard', 'Calendar, music, markets, world clocks and more, arranged your way.'],
   ['moon', 'Night Shift', 'Leave tasks for your agents overnight and read the report in the morning.'],

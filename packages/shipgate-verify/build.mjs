@@ -28,6 +28,7 @@ const REQUIRED_SIBLING_TREES = [
   'packages/prover-smt',
   'packages/codegen-wasm',
   'packages/workspace-host/src/rule-prover.mjs',
+  'packages/workspace-host/src/rule-encode.mjs',
   'packages/compounding-engine/src/internal',
   'packages/crux-engine/src/structured-ts-compiler.mjs',
   'packages/crux-engine/src/candidate-compiler.mjs',

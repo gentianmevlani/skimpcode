@@ -16,7 +16,7 @@ export function sourcePath(path) {
 export function parseCallerQuery(prompt) {
   if (typeof prompt !== 'string') return null;
   const text = prompt.trim().replace(/^\[Execution Mode:[^\]\r\n]+\]\s*/i, '');
-  const explicit = /(?:^|\s)\/(?:callers|definition|references|affected-tests)(?![\w-])/i.test(text);
+  const explicit = /(?:^|\s)\/(?:callers|definition|references|affected-tests)(?![\w/-])/i.test(text);
   const match = explicit ? command.exec(text) : question.exec(text) ?? definition.exec(text);
   if (!match) return explicit ? { valid: false } : null;
   const { symbol, path = null } = match.groups;

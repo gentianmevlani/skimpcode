@@ -101,6 +101,8 @@ export interface SmartRouterConfig {
   readonly zeroApiSpend: boolean;
   readonly cerebrasModel: string;
   readonly openrouterDefaultModel?: string;
+  /** What Agent SKIM1.0 runs on with a Vercel Token Pass (shared/token-pass.ts). */
+  readonly tokenPassModel?: string;
   readonly preferredFrontier: 'auto' | FrontierSubscriptionKey;
   /** Optional cheaper model per provider for turns backed by verified reusable capabilities. */
   readonly verifiedCapabilityModels?: Partial<Record<FrontierSubscriptionKey, string>>;
@@ -206,7 +208,7 @@ const PURE_FAST_EXT_RE = /\.(?:css|scss|less|md|mdx|txt|svg|json|ya?ml)$/i;
 // A security-boundary bug is never a docs tweak, even when its example paths are .txt or .json files.
 const SECURITY_BOUNDARY_RE = /\b(?:symlinks?|path\s+traversal|sandbox|escap(?:e|es|ed|ing)|outside\s+the\s+(?:workspace|repo|project)|containment|injection|privilege)\b/i;
 const ISLX_SIGNAL_RE = /\.islx\b|\bdomain\s+[A-Z][A-Za-z0-9_]*\s*\{|\brequires\b[\s\S]{0,120}\bensures\b/i;
-const PATH_TOKEN_RE = /(?:^|[\s`'"])((?:[a-zA-Z0-9_.-]+\/)+[a-zA-Z0-9_.-]+\.[a-zA-Z0-9]{1,8}|[a-zA-Z0-9_.-]+\.(?:tsx?|jsx?|mjs|cjs|css|md|islx|swift|rs|py|json))(?:$|[\s`'",.:;)])/g;
+const PATH_TOKEN_RE = /(?:^|[\s`'"])((?:[a-zA-Z0-9_.-]+\/)*\.env(?:\.[a-zA-Z0-9_-]+)?|(?:[a-zA-Z0-9_.-]+\/)*FROZEN-[a-zA-Z0-9_.-]+|(?:[a-zA-Z0-9_.-]+\/)+[a-zA-Z0-9_.-]+\.[a-zA-Z0-9]{1,8}|[a-zA-Z0-9_.-]+\.(?:tsx?|jsx?|mjs|cjs|css|md|islx|swift|rs|py|json))(?:$|[\s`'",.:;)])/g;
 
 export function extractReferencedPaths(text: string): string[] {
   const seen = new Set<string>();
@@ -390,16 +392,19 @@ export function classifyTaskForSmartRouting(input: {
   }
 
   // Dimension 5: Fast-tier sweet spot (UI, CSS, docs, copy, read-only Q&A, isolated tweaks)
+  // Tasks already elevated to L3/L4 by security, parser, deep-systems, or multi-file signals must never be demoted here.
+  const hasSecurityBoundary = SECURITY_BOUNDARY_RE.test(cleanedPrompt);
+  const elevatedBeforeFast = score >= 25;
   const onlyFastFiles = allPaths.length > 0 && allPaths.every((p) => PURE_FAST_EXT_RE.test(p));
-  if (onlyFastFiles && score < 40 && !SECURITY_BOUNDARY_RE.test(cleanedPrompt)) {
+  if (onlyFastFiles && !elevatedBeforeFast && !hasSecurityBoundary) {
     score -= 22;
     signals.push({ id: 'static-or-style-files', weight: -22, detail: 'Restricted to styling, docs, or config files' });
   }
-  if (FAST_UI_DOCS_QA_RE.test(cleanedPrompt) && score < 40) {
+  if (FAST_UI_DOCS_QA_RE.test(cleanedPrompt) && !elevatedBeforeFast && !hasSecurityBoundary) {
     score -= 18;
     signals.push({ id: 'fast-ui-docs-qa', weight: -18, detail: 'UI polish, documentation, or quick explanation' });
   }
-  if (cleanedPrompt.length <= 280 && allPaths.length <= 1 && score < 25) {
+  if (cleanedPrompt.length <= 280 && allPaths.length <= 1 && !elevatedBeforeFast && score < 25) {
     score -= 8;
     signals.push({ id: 'compact-focused-ask', weight: -8, detail: 'Focused single-concern prompt' });
   }
@@ -504,7 +509,9 @@ export function decideSmartModelRoute(opts: {
 
   // A selected model pins its provider. Do not interpret a prompt override,
   // missing key or spending lock as permission to send the task elsewhere.
-  const pinned = opts.config.mode === 'pinned' || Boolean(opts.userSelection?.model && opts.userSelection.model !== 'auto');
+  const selectedModel = opts.userSelection?.model?.trim();
+  const explicitModel = selectedModel && selectedModel !== 'auto' ? selectedModel : undefined;
+  const pinned = opts.config.mode === 'pinned' || Boolean(explicitModel);
   const blocked = (reason: string): SmartRouteDecision => ({
     selectedProvider: null, selectedLane: null, fallbackFrontierProvider: null,
     reasoningEffort: classification.recommendedEffort, escalateOnFailure: false,
@@ -518,7 +525,7 @@ export function decideSmartModelRoute(opts: {
   const inCooldown = typeof opts.providers.cerebrasCooldownUntilMs === 'number' && opts.providers.cerebrasCooldownUntilMs > nowMs;
   const subscriptionsOnly = opts.config.zeroApiSpend || opts.config.mode === 'subscriptions-only';
   if (opts.currentRoom === 'openrouter' && (pinned || !classification.explicitOverride)) {
-    const orModel = opts.userSelection?.model || opts.config.openrouterDefaultModel || 'z-ai/glm-5.3:free';
+    const orModel = explicitModel || opts.config.openrouterDefaultModel?.trim() || 'z-ai/glm-5.3:free';
     const isFree = /:free$/i.test(orModel);
     const effort = (opts.userSelection?.reasoningEffort as ReasoningEffortLevel | undefined) ?? classification.recommendedEffort;
     const lockedOut = subscriptionsOnly && !isFree;
@@ -546,7 +553,10 @@ export function decideSmartModelRoute(opts: {
     return blocked(lockedOut ? 'API spending is disabled for this OpenRouter model.' : 'OpenRouter is unavailable.');
   }
 
-  if (opts.currentRoom === 'cerebras' || (!pinned && classification.explicitOverride === 'cerebras')) {
+  if (
+    (opts.currentRoom === 'cerebras' && (pinned || classification.explicitOverride !== 'frontier')) ||
+    (!pinned && classification.explicitOverride === 'cerebras')
+  ) {
     if (subscriptionsOnly) return blocked('API spending is disabled for Cerebras.');
     if (!opts.providers.cerebras || inCooldown) return blocked('Cerebras is unavailable.');
   }
@@ -567,7 +577,7 @@ export function decideSmartModelRoute(opts: {
       selectedProvider: opts.currentRoom,
       selectedLane,
       fallbackFrontierProvider: null,
-      ...(opts.userSelection?.model ? { model: opts.userSelection.model } : selectedLane === 'cerebras' ? { model: opts.config.cerebrasModel } : {}),
+      ...(explicitModel ? { model: explicitModel } : selectedLane === 'cerebras' ? { model: opts.config.cerebrasModel } : {}),
       reasoningEffort: effort,
       escalateOnFailure: false,
       bypassedCerebrasReason: null,

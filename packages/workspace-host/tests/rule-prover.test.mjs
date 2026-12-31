@@ -180,7 +180,7 @@ test('says why it cannot prove something, and never calls that proven or broken'
     [rule('a >= 0', 'result / 2 >= 0', 'return a;'), /`result \/ 2 >= 0`/],
     [rule('a >= 0', 'result', 'return a;'), /`result`/],
     [rule('a >= 0', 'result >= 0', 'return a;', 'a: string'), /whole numbers/],
-    [rule('a >= 0', 'result >= 0', 'return a;', 'a = 3'), /parameters/],
+    [rule('a >= 0', 'result >= 0', 'return a;', 'a?: number'), /parameters/],
     [rule('a >= 0', 'result >= 0', 'return a;', '{ a }'), /parameters/],
   ];
   const results = await checkRules(cases.map(([text], i) => ({ path: `${i}.ts`, before: text, after: text.replace('return ', 'return 0 + ') })));
@@ -258,5 +258,166 @@ test('finds rules that got weaker or are gone without any solver, and exactly th
   const program = fileURLToPath(new URL('../src/rule-prover.mjs', import.meta.url));
   const said = spawnSync(process.execPath, [program, '--weaker'], { input: JSON.stringify(cases['a weaker @ensures']), encoding: 'utf8', env: { ...process.env, Z3_PATH: '/usr/bin/false', CVC5_PATH: '/usr/bin/false' } });
   assert.deepEqual(JSON.parse(said.stdout), findWeakenedRules(cases['a weaker @ensures']), said.stderr);
+});
+const fnWith = (rules, code) => `/**\n${rules.map((r) => ` * ${r}`).join('\n')}\n */\n${code}\n`;
+const A = '@requires a >= 0 && a <= 100000';
+const alone = (rules, code, more = '') => one('', more + fnWith(rules, code), 'src/f.ts');
+const proven = async (...on) => { const r = await alone(...on); assert.equal(r.status, 'proven', r.detail); };
+const breaks = async (says, ...on) => { const r = await alone(...on); assert.equal(r.status, 'broken', r.detail); assert.match(r.detail, says); };
+const declined = async (says, ...on) => { const r = await alone(...on); assert.equal(r.status, 'not-proven', r.detail); assert.match(r.detail, says); };
+
+test('yes/no parameters, results and variables', async () => {
+  await proven([A, '@ensures result === (a > 10)'], 'export function f(a: number): boolean { return a > 10; }');
+  await proven([A, '@ensures !pro || result === a * 2', '@ensures pro || result === a'], 'export function f(a: number, pro: boolean): number { const twice = pro && a > 0; return twice ? a * 2 : a; }');
+  await breaks(/With a = 10 it returns true, which breaks/, [A, '@ensures result === (a > 10)'], 'export function f(a: number): boolean { return a >= 10; }');
+  await breaks(/a = 1, pro = false it returns 2/, [A, '@ensures pro || result === a'], 'export function f(a: number, pro: boolean): number { return pro ? a : a * 2; }');
+  // Always false in JavaScript, although 1 stands for yes in the proof.
+  await declined(/pro === 1/, [A, '@ensures result === a'], 'export function f(a: number, pro: boolean): number { return pro === 1 ? a * 2 : a; }');
+  await declined(/cannot be read/, [A, '@ensures pro === 1 || result === a'], 'export function f(a: number, pro: boolean): number { return pro ? a * 2 : a; }');
+});
+
+test('fixed text options, written in place or as a type of the file', async () => {
+  const rules = [A, "@ensures tier !== 'pro' || result === a * 2", "@ensures tier === 'pro' || result === a"];
+  const code = "export function f(a: number, tier: 'free' | 'pro'): number { return tier === 'pro' ? a * 2 : a; }";
+  await proven(rules, code);
+  await proven(rules, code.replace("'free' | 'pro'", 'Tier'), "type Tier = 'free' | 'pro';\n");
+  await breaks(/With a = 1, tier = 'free' it returns 2/, rules, code.replace("=== 'pro'", "!== 'none'"));
+  await proven([A, "@ensures result !== 'low' || a < 10"], "export function f(a: number): 'low' | 'high' { return a < 10 ? 'low' : 'high'; }");
+  await declined(/string/, [A, '@ensures result === a'], 'export function f(a: number, tier: string): number { return a; }');
+  await declined(/switch/i, [A, '@ensures result >= a'], "export function f(a: number, tier: 'free' | 'pro'): number { switch (tier) { case 'pro': return a * 2; default: return a; } }");
+});
+
+test('throwing breaks a rule, unless @throws says when it may', async () => {
+  const code = "export function f(a: number): number { if (a < 1) throw new RangeError('too small'); return a; }";
+  await breaks(/With a = 0 it throws.*@throws/, [A, '@ensures result >= 1'], code);
+  await breaks(/With a = 0 it throws/, [A, '@ensures result >= 1', '@throws {RangeError} if it is too small'], code);
+  await proven([A, '@ensures result >= 1', '@throws a < 1'], code);
+  await breaks(/With a = 1 it throws/, [A, '@ensures result >= 1', '@throws a < 1'], code.replace('a < 1', 'a < 5'));
+  await declined(/throw/, [A, '@ensures result >= 1', '@throws a < 1'], code.replace("new RangeError('too small')", 'a'));
+  await declined(/try/i, [A, '@ensures result >= 0'], 'export function f(a: number): number { try { return a; } catch { return 0; } }');
+});
+
+test('an agent cannot get out of a rule by throwing, and allowing it needs a yes', async () => {
+  const thrown = GOOD.replace('  return price', "  if (off > price) throw new Error('no');\n  return price");
+  assert.equal((await one(GOOD, thrown)).status, 'broken');
+  const allowed = thrown.replace(' * @ensures result >= 0', ' * @throws off > price\n * @ensures result >= 0');
+  const asked = await one(GOOD, allowed);
+  assert.equal(asked.status, 'broken');
+  assert.ok(asked.weaker.is.includes('@throws off > price'));
+  assert.deepEqual(findWeakenedRules([{ path: 'src/price.ts', before: GOOD, after: allowed }]).map((r) => r.weaker.key), [asked.weaker.key]);
+  const [agreed] = await checkRules([{ path: 'src/price.ts', before: GOOD, after: allowed, approved: [asked.weaker.key] }]);
+  assert.equal(agreed.status, 'proven', agreed.detail);
+  // Words for people allow nothing, so they need no yes.
+  for (const words of ['{Error} if off is wrong', 'when off is wrong']) {
+    assert.deepEqual(await checkRules([{ path: 'a.ts', before: GOOD, after: GOOD.replace(' * @ensures result >= 0', ` * @throws ${words}\n * @ensures result >= 0`) }]), []);
+  }
+});
+
+test('literal defaults, when the rules allow them', async () => {
+  const code = 'export function f(a: number, b: number = 0): number { return a + b; }';
+  await proven([A, '@requires b >= 0 && b <= 9', '@ensures result >= a'], code);
+  await proven([A, '@ensures !up || result === a + 1'], 'export function f(a: number, up = true): number { return up ? a + 1 : a; }');
+  await breaks(/b = -1/, [A, '@requires b >= -1 && b <= 9', '@ensures result >= a'], code);
+  await declined(/`b`.*0.*`b >= 1`/, ['@requires a >= 0 && a <= 9 && b >= 1 && b <= 9', '@ensures result > a'], code);
+  await declined(/default/, [A, '@ensures result >= a'], code.replace('= 0', '= a'));
+});
+
+test('fields of an object that it reads', async () => {
+  const rules = ['@requires order.total >= 0 && order.total <= 1000', '@ensures order.member || result === order.total', '@ensures result >= 0'];
+  const code = 'export function f(order: Order): number { return order.member ? Math.floor(order.total / 2) : order.total; }';
+  const type = 'interface Order { id: string; readonly total: number; member: boolean; note?: string }\n';
+  await proven(rules, code, type);
+  await proven(rules, code.replace('Order', '{ total: number; member: boolean }'));
+  await breaks(/order\.total = 1, order\.member = false it returns 0/, rules, code.replace('order.member ?', '!order.member ?'), type);
+  for (const [says, body] of [
+    [/order\.id/, 'return order.id === order.id ? 1 : 0;'], [/order\.note/, 'return order.note ? 1 : 0;'], [/order/, 'order.total = 3; return order.total;'],
+    [/total/, 'const { total } = order; return total;'], [/order/, 'return g(order);'], [/order\?\.total/, 'return order?.total;'],
+  ]) await declined(says, rules, `export function f(order: Order): number { ${body} }`, `${type}function g(o: Order): number { return o.total; }\n`);
+});
+
+test('helpers of the file that are one return', async () => {
+  const half = 'const half = (x: number): number => (x > 10 ? Math.floor(x / 2) : x);\n';
+  const code = 'export function f(a: number): number { return Math.max(half(a), 1) + 1; }';
+  await proven([A, '@ensures result >= 2 && result <= a + 2'], code, half);
+  await breaks(/a = 11 it returns 6/, [A, '@ensures result >= a'], code, half);
+  await proven([A, '@ensures result === big(a)'.replace('big(a)', '(a > 10)')], 'export function f(a: number): boolean { return big(a); }', 'function big(x: number) { return x > 10; }\n');
+  await declined(/`g`/, [A, '@ensures result >= 0'], 'export function f(a: number): number { return g(a); }', 'function g(x: number): number { const y = x; return y; }\n');
+  await declined(/itself/, [A, '@ensures result >= 0'], 'export function f(a: number): number { return g(a); }', 'function g(x: number): number { return x > 0 ? g(x - 1) : 0; }\n');
+  await declined(/`g`/, [A, '@ensures result >= 0'], 'export function f(a: number): number { return g(a); }', "import { g } from './g';\n");
+});
+
+test('a change to a helper or a type is a change to the functions that use it', async () => {
+  const text = `const twice = (x: number): number => x * 2;\ntype Tier = 'free' | 'pro';\n${fnWith([A, '@ensures result >= a'], "export function f(a: number, tier: Tier): number { return tier === 'pro' ? twice(a) : a; }")}`;
+  assert.equal((await one(text, text.replace('x * 2', 'x - 2'))).status, 'broken');
+  assert.equal((await one(text, text.replace('x * 2', 'x + x'))).status, 'proven');
+  assert.deepEqual(await checkRules([{ path: 'a.ts', before: text, after: `${text}export const other = 1;\n` }]), []);
+  // More options: the rule now covers more. Fewer: it promises less, so that takes a yes.
+  assert.equal((await one(text, text.replace("'free' |", "'free' | 'team' |"))).weaker, undefined);
+  const fewer = text.replace("'free' | ", '');
+  const asked = await one(text, fewer);
+  assert.ok(asked.weaker);
+  assert.deepEqual(findWeakenedRules([{ path: 'a.ts', before: text, after: fewer }]).map((r) => r.weaker.key), [asked.weaker.key]);
+  assert.equal((await checkRules([{ path: 'a.ts', before: text, after: fewer, approved: [asked.weaker.key] }]))[0].weaker, undefined);
+});
+
+test('text inside a rule is compared as it is written', () => {
+  const text = (option, name = 'tier') => fnWith([`@ensures ${name} !== '${option}' || result > 0`], `export function f(${name}: 'a b' | 'ab' | 'tier' | 'x'): number { return 1; }`);
+  const weaker = (before, after) => findWeakenedRules([{ path: 'a.ts', before, after }]).length;
+  assert.equal(weaker(text('a b'), text('ab')), 1);
+  assert.equal(weaker(text('tier'), text('x', 'x')), 1); // Not the parameters of those names.
+  assert.equal(weaker(text('ab'), text('ab', 'plan')), 0);
+  assert.equal(weaker(text('ab'), text('ab').replace("tier !== 'ab'", "tier  !==  'ab'")), 0);
+});
+
+test('the rules are about what was passed in, and names mean what they mean in JavaScript', async () => {
+  await breaks(/a = 0, pro = false it returns 1/, [A, '@ensures result === a'], 'export function f(a: number, pro: boolean): number { a = a + 1; return a; }');
+  await breaks(/returns 5/, [A, '@ensures result === a'], 'export function f(a: number, pro: boolean): number { if (pro) { const a = 5; return a; } return a; }');
+  await declined(/`g`/, [A, '@ensures result === a'], 'export function f(a: number, g: boolean): number { return g(a); }', 'const g = (x: number): number => x;\n');
+  await declined(/return/, [A, '@ensures result === a'], 'export function f(a: number, pro: boolean): number { if (pro) { return a; } }');
+});
+
+test('runs nothing of a helper, an error text or a default that reaches outside', async () => {
+  const reach = "Math.constructor.constructor('globalThis.reached = true')()";
+  globalThis.reached = false;
+  for (const [code, more] of [
+    ['export function f(a: number): number { return g(a); }', `const g = (x: number): number => ${reach};\n`],
+    [`export function f(a: number): number { if (a < 1) throw new Error(${reach}); return a; }`],
+    [`export function f(a: number, b: number = ${reach}): number { return a; }`],
+  ]) assert.equal((await alone([A, '@ensures result >= 0'], code, more)).status, 'not-proven');
+  assert.equal(globalThis.reached, false);
+  delete globalThis.reached;
+});
+
+test('refuses a parameter named result so @ensures result can never silently check an input', async () => {
+  // Without this guard, `slotOf("result")` resolves the parameter instead of the return value
+  // and proves `return -999` against `@ensures result >= 0`.
+  await declined(/`result`/, ['@requires result >= 0 && result <= 10', '@ensures result >= 0'], 'export function f(result: number, ok: boolean): number { return -999; }');
+  await declined(/`result`/, ['@requires result >= 0 && result <= 10', '@ensures result >= 0'], 'export function f(result: number): number { return -999; }');
+});
+
+test('handles untyped string defaults without crashing and proves ISLX-reserved parameter and function names', async () => {
+  // Untyped string default has TS type `string`, not a closed union; must return not-proven, never throw TypeError.
+  await declined(/mode/, [A, '@ensures result >= a'], "export function f(a: number, mode = 'fast'): number { return mode === 'fast' ? a : a + 1; }");
+  // Common JS/TS names like `input` and `state` collide with ISLX keywords in plain mode and must still prove or refute cleanly.
+  await proven(['@requires input >= 0 && input <= 100', '@ensures result === input * 2'], 'export function double(input: number): number { return input * 2; }');
+  await proven(['@requires state >= 0 && state <= 100', '@ensures result === state + 1'], 'export function state(state: number): number { return state + 1; }');
+  await breaks(/With state = 0 it returns -1/, ['@requires state >= 0 && state <= 100', '@ensures result >= 0'], 'export function state(state: number): number { return state - 1; }');
+});
+
+test('preserves short-circuit evaluation for && and || when the right-hand side contains ternaries or helpers', async () => {
+  // At a = 0, JS short-circuits `a > 0 && ...` and never evaluates division by a.
+  await proven(
+    [A, '@ensures result === 0 || result === 1'],
+    'export function f(a: number, flag: boolean): number { if (a > 0 && (flag ? Math.floor(100 / a) : Math.floor(50 / a)) > 5) return 1; return 0; }',
+  );
+  await proven(
+    [A, '@ensures result === 0 || result === 1'],
+    'export function f(a: number, flag: boolean): number { if (a === 0 || (flag ? Math.floor(100 / a) : Math.floor(50 / a)) > 5) return 1; return 0; }',
+  );
+  await proven(
+    [A, '@ensures result === 0 || result === 1'],
+    'export function f(a: number): number { const ok = a > 0 && scaled(a) > 5; return ok ? 1 : 0; }',
+    'const scaled = (x: number): number => (x === 1 ? 10 : Math.floor(100 / x));\n',
+  );
 });
 });

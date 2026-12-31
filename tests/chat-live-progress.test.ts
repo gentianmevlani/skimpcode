@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agentTurn } from '../shared/agent-runtime/turn.mjs';
 import { WorkspaceHostClient, type TurnStepTraceItem } from '../src/workspace-product/workspaceClient';
-import { LiveSteps, TurnActivity } from '../src/workspace-product/v4/turn-timeline';
+import { LiveSteps, SkimWork, TurnActivity } from '../src/workspace-product/v4/turn-timeline';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -102,6 +102,29 @@ describe('the chat while the agent works', () => {
     expect(lines).toEqual(['Read cart.ts', 'Totals ignore the discount.', 'Edited total.ts · failed', 'Running tests']);
     expect(host.textContent).not.toContain('secret');
     expect(host.querySelector('li:last-child')!.hasAttribute('data-running')).toBe(true);
+  });
+
+  it('shows Skim thinking and working in the reply, newest last, without its internal routing', async () => {
+    const many = Array.from({ length: 9 }, (_, i) => step(`r${i}`, `Read(src/f${i}.ts)`));
+    const host = await draw(createElement(SkimWork, { working: true, steps: [
+      step('lane', 'Skimmer(Claude Code)'), step('m', 'Model(Claude Haiku)'), ...many,
+      step('e', 'Edit(src/total.ts)', { diff: '-a\n+b' }),
+      step('t', 'Thought(The discount is applied twice)', { detail: 'Running', ok: undefined }),
+    ] }));
+    expect(host.textContent).not.toMatch(/Claude|route/i);
+    expect(host.querySelector('.step-thought')!.textContent).toBe('The discount is applied twice');
+    expect(host.querySelector('[data-testid="step-diff"]')).not.toBeNull();
+    expect(host.textContent).not.toContain('f0.ts');
+    await act(async () => { host.querySelector('button')!.click(); });
+    expect(host.textContent).toContain('f0.ts');
+  });
+
+  it('folds that work into one line, with its edits, when Skim is done', async () => {
+    const host = await draw(createElement(SkimWork, { working: false, steps: [
+      step('r', 'Read(src/a.ts)', { durationMs: 2000 }), step('e', 'Edit(src/total.ts)', { diff: '-a\n+b' }),
+    ] }));
+    expect(host.querySelector('.turn-activity summary')!.textContent).toBe('Worked for 2sread 1 file');
+    expect(host.querySelector('.diff-stats')!.textContent).toBe('+1 −1');
   });
 
   it('shows how long a turn has run once it takes a while, outside what a screen reader repeats', async () => {

@@ -7,6 +7,7 @@
 import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useAccountSources } from './account-sources';
+import { islxDesktop } from './desktop';
 import { AccountConnections } from './home/hero-board';
 import { BrandTile, KeyForm, useFeedCatalog } from './home/service-widgets';
 import { EXOSKILL_STAGES } from './abilities';
@@ -55,7 +56,7 @@ function Mascots() {
 /** Turn a page with the browser's view transition when it has one. */
 function turn(back: boolean, change: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  if (!doc.startViewTransition || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return change();
   document.documentElement.dataset.turn = back ? 'back' : 'forward';
   doc.startViewTransition(() => flushSync(change));
 }
@@ -73,11 +74,15 @@ export function Introduction({ ctx, close }: { ctx: V4Ctx; close: () => void }) 
   const words = useMemo(() => [...current.headline.split(' '), ...current.lede.split(' ')], [current]);
   const headlineWords = current.headline.split(' ').length;
 
-  useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal();
+    return () => { if (el?.open) el.close(); };
+  }, []);
   useEffect(() => { try { localStorage.setItem(STEP, PAGES[step].id); } catch { /* Starts at the first page next time. */ } }, [step]);
   // Say the words in, about as fast as they are read; the controls arrive with the headline's last word.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setSaid(words.length); return; }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { setSaid(words.length); return; }
     setSaid(0);
     let n = 0;
     const t = window.setInterval(() => { n += 1; setSaid(n); if (n >= words.length) window.clearInterval(t); }, 70);
@@ -108,9 +113,18 @@ export function Introduction({ ctx, close }: { ctx: V4Ctx; close: () => void }) 
   const ready = said >= headlineWords || undefined;
   const word = (text: string, i: number) => <span key={i} className="ow__word" data-said={i < said || undefined}>{text}{' '}</span>;
 
-  // Enter moves on, as on the intro, unless it belongs to a field or button.
+  // Enter moves on, as on the intro, unless it belongs to a field, button or link; arrows step between pages.
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing || (e.target as HTMLElement).closest('input, textarea, select, button, form, summary')) return;
+    if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (target?.closest('input, textarea, select, [contenteditable], .ow__sheet')) return;
+      e.preventDefault();
+      if (e.key === 'ArrowRight' && step < PAGES.length - 1) go(step + 1);
+      else if (e.key === 'ArrowLeft' && step > 0) go(step - 1);
+      return;
+    }
+    if (e.key !== 'Enter' || target?.closest('input, textarea, select, button, a, form, summary, [contenteditable]')) return;
     e.preventDefault();
     if (step === PAGES.length - 1) done('all'); else go(step + 1);
   };
@@ -120,7 +134,7 @@ export function Introduction({ ctx, close }: { ctx: V4Ctx; close: () => void }) 
       {current.id === 'skills' && <CircuitTraces />}
       <header className="ow__top">
         <ol className="ow__progress" aria-label={`Step ${step + 1} of ${PAGES.length}`}>
-          {PAGES.map((p, i) => <li key={p.id} data-state={i < step ? 'done' : i === step ? 'current' : undefined} />)}
+          {PAGES.map((p, i) => <li key={p.id} aria-current={i === step ? 'step' : undefined} data-state={i < step ? 'done' : i === step ? 'current' : undefined} />)}
         </ol>
         <button type="button" className="ow__quiet" onClick={() => done('skipped')}><Sketch />Skip</button>
       </header>
@@ -155,15 +169,29 @@ function AiBoard() {
 }
 
 function AppsBoard() {
+  const canConnect = Boolean(islxDesktop()?.feedsCatalog);
   const [catalog, publish] = useFeedCatalog();
   const [open, setOpen] = useState<FeedId | null>(null);
+  const tileRefs = useRef<Partial<Record<FeedId, HTMLButtonElement | null>>>({});
+  if (!canConnect) return <p className="ow__note">Apps connect in the desktop app. Add them later from Home → Customize.</p>;
   if (!catalog) return <p className="ow__note">Loading your apps…</p>;
   const apps = APPS.map(id => catalog.find(c => c.id === id)).filter(c => c !== undefined);
   if (!apps.length) return <p className="ow__note">Apps connect in the desktop app. Add them later from Home → Customize.</p>;
   const entry = apps.find(c => c.id === open);
-  return <>
+  const closeSheet = () => {
+    const id = open;
+    setOpen(null);
+    if (id) requestAnimationFrame(() => tileRefs.current[id]?.focus());
+  };
+  return <div onKeyDown={(e) => {
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeSheet();
+    }
+  }}>
     <div className="ow__apps">
-      {apps.map((app, i) => <button key={app.id} type="button" className="ow__app" aria-pressed={open === app.id} data-connected={app.connected || undefined}
+      {apps.map((app, i) => <button key={app.id} ref={(el) => { tileRefs.current[app.id] = el; }} type="button" className="ow__app" aria-pressed={open === app.id} data-connected={app.connected || undefined}
         style={{ '--power': apps.length - 1 - i } as CSSProperties} onClick={() => setOpen(open === app.id ? null : app.id)}>
         <Sketch />
         <BrandTile id={app.id} size={34} />
@@ -175,9 +203,9 @@ function AppsBoard() {
     </div>
     {entry && <div className="ow__sheet">
       <Sketch />
-      <KeyForm key={entry.id} entry={entry} note={null} onCancel={() => setOpen(null)} onDone={next => { publish(next); setOpen(null); }} />
+      <KeyForm key={entry.id} entry={entry} note={null} onCancel={closeSheet} onDone={next => { publish(next); closeSheet(); }} />
     </div>}
-  </>;
+  </div>;
 }
 
 /** The grid's spare slot: a wall outlet a plug pushes into; on contact the light comes on and power runs out to every app. */
@@ -230,7 +258,7 @@ function SkillsBoard() {
     <ul>
       {EXO_SKILLS.slice(0, SHOWN_SKILLS).map(s => <SkillRow key={s.id} title={s.title} summary={s.summary} stages={EXOSKILL_STAGES[s.id]} token={`/${s.id}`} />)}
     </ul>
-    <p className="ow__note"><Icon name="spark" /> Type / in the composer to run one, or press + → Abilities for every ExoSkill, 0-token skill and reflex.</p>
+    <p className="ow__note"><Icon name="spark" /> Type / in the prompt box to run one, or type /abilities for every ExoSkill, 0-token skill and reflex.</p>
   </div>;
 }
 

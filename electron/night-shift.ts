@@ -18,7 +18,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { binaries } from './agent-accounts.js';
 import { checksAllowed, checkWork, findings } from './agent-checks.js';
-import { adoptAgent, agentBinary, commitAll, loginsFor, runAgentCli, type Logins } from './background-agents.js';
+import { adoptAgent, agentBinary, commitAll, loginsFor, runAgentCli, type AgentRunUsage, type Logins } from './background-agents.js';
 import type { PlanUsage } from './codex-usage.js';
 import { git } from './workspace-repo.js';
 import { designContract } from './design-contract.js';
@@ -37,7 +37,7 @@ import {
 } from '../shared/night-shift.js';
 
 const MINUTE = 60_000;
-const SAFE_GIT = ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false'];
+export const SAFE_GIT = ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false'];
 const RUN_MINUTES = 60;
 const RETRY_MINUTES = 45;
 const TEST_MINUTES = 5;
@@ -62,6 +62,10 @@ export interface NightAgentRequest {
   readonly signal: AbortSignal;
   readonly onActivity?: (line: string) => void;
   readonly gate?: RulesGate;
+  /** Whose work a question about it names. */
+  readonly title?: string;
+  /** Strip unused CLI plugins, apps, skills and dynamic prompt sections to stretch token budgets. */
+  readonly lean?: boolean;
 }
 export interface NightAgentResult {
   readonly ok: boolean;
@@ -70,14 +74,17 @@ export interface NightAgentResult {
   readonly resetsAt?: number | null;
   /** No login works until its owner signs in again, so trying more is pointless. */
   readonly signedOut?: boolean;
+  /** It was still working when `timeoutMs` was up. */
+  readonly timedOut?: boolean;
   readonly error?: string;
+  readonly usage?: AgentRunUsage;
 }
 
 /** What of an agent's own folder would change later, unsandboxed sessions: never writable at night. */
 export const AGENT_SETTINGS = ['settings.json', 'settings.local.json', 'CLAUDE.md', 'hooks', 'plugins', 'skills', 'agents', 'commands'];
 
 /** The same for Antigravity: its settings, and what would give it more hands at night (MCP servers, plugins, its browser). */
-const AGY_CLOSED = ['settings.json', 'GEMINI.md', 'trustedFolders.json', 'extensions', 'skills', 'antigravity', 'antigravity-ide', 'antigravity-browser-profile',
+export const AGY_CLOSED = ['settings.json', 'GEMINI.md', 'trustedFolders.json', 'extensions', 'skills', 'antigravity', 'antigravity-ide', 'antigravity-browser-profile',
   'config/config.json', 'config/hooks.json', 'config/mcp_config.json', 'config/plugins', 'config/sidecars', 'config/skills',
   'antigravity-cli/settings.json', 'antigravity-cli/mcp', 'antigravity-cli/plugin_data', 'antigravity-cli/plugin_bin'];
 
@@ -86,13 +93,14 @@ export const nightBinary = (p: NightProvider): string | null => (p === 'antigrav
 /** Choosing the night's work reads text others may have written, so it is only for agents whose tools can all be turned off. */
 const canPick = (p: NightProvider) => p !== 'antigravity';
 
-export function nightCommand(provider: NightProvider, bin: string, r: Pick<NightAgentRequest, 'dir' | 'prompt' | 'readOnly'>, configDir = join(os.homedir(), '.claude'), rules?: Pick<GateHook, 'command' | 'lockedPaths'>): { command: string; args: string[] } {
+export function nightCommand(provider: NightProvider, bin: string, r: Pick<NightAgentRequest, 'dir' | 'prompt' | 'readOnly' | 'lean'>, configDir = join(os.homedir(), '.claude'), rules?: Pick<GateHook, 'command' | 'lockedPaths'>): { command: string; args: string[] } {
   const readOnlyPaths = rules?.lockedPaths ?? [];
   if (provider === 'codex') {
+    const lean = r.lean ? ['--disable', 'plugins', '--disable', 'apps', '--disable', 'multi_agent', '--disable', 'multi_agent_v2', '-c', 'skills.include_instructions=false'] : [];
     // Codex brings its own sandbox. Its config is skipped because the user's MCP servers would run outside it.
     return {
       command: bin,
-      args: ['exec', '--json', '--skip-git-repo-check', '--ignore-user-config', '-C', r.dir, '-s', r.readOnly ? 'read-only' : 'workspace-write',
+      args: ['exec', '--json', '--skip-git-repo-check', '--ignore-user-config', ...lean, '-C', r.dir, '-s', r.readOnly ? 'read-only' : 'workspace-write',
         ...(r.readOnly ? [] : ['-c', 'sandbox_workspace_write.network_access=true']),
         ...(rules ? codexHookArgs(bin, [{ matcher: '.*', command: rules.command, timeout: 660 }]) : []), r.prompt],
     };
@@ -114,8 +122,12 @@ export function nightCommand(provider: NightProvider, bin: string, r: Pick<Night
     ? ['--disallowedTools', 'AskUserQuestion', 'Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Agent', 'Task']
     : ['--permission-mode', 'acceptEdits', '--allowedTools', 'Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'TodoWrite',
       '--disallowedTools', 'AskUserQuestion', 'Bash(git push:*)', 'Bash(gh:*)', 'Bash(npm publish:*)', 'Bash(pnpm publish:*)', 'Bash(yarn publish:*)', 'Bash(cargo publish:*)'];
+  const leanClaude = r.lean
+    ? ['--exclude-dynamic-system-prompt-sections', '--no-session-persistence',
+      ...(existsSync(join(r.dir, '.claude/skills')) || existsSync(join(r.dir, '.claude/commands')) ? [] : ['--disable-slash-commands'])]
+    : [];
   // strict: without an OS sandbox Claude Code would have a free shell all night, so it does not run at all.
-  const wrapped = wrapSpawnWithSandbox(bin, ['-p', r.prompt, '--output-format', 'stream-json', '--verbose', ...tools, ...claudeProjectArgs(r.dir), '--strict-mcp-config',
+  const wrapped = wrapSpawnWithSandbox(bin, ['-p', r.prompt, '--output-format', 'stream-json', '--verbose', ...leanClaude, ...tools, ...claudeProjectArgs(r.dir), '--strict-mcp-config',
     ...(rules ? ['--settings', JSON.stringify(claudeSettings(rules.command))] : [])], {
     workspaceRoot: r.dir, cwd: r.dir, mode: r.readOnly ? 'read-only' : 'workspace-write', allowNetwork: true, strict: true,
     statePaths: [configDir], denyPaths: AGENT_SETTINGS.map((f) => join(configDir, f)), readOnlyPaths,
@@ -127,7 +139,7 @@ export function nightCommand(provider: NightProvider, bin: string, r: Pick<Night
 }
 
 /** Package managers cache in the home folder, which the sandbox keeps read-only. */
-const cacheEnv = () => {
+export const cacheEnv = () => {
   const dir = join(os.tmpdir(), 'skimpcode-night-cache');
   return { npm_config_cache: join(dir, 'npm'), YARN_CACHE_FOLDER: join(dir, 'yarn'), XDG_CACHE_HOME: dir, PIP_CACHE_DIR: join(dir, 'pip') };
 };
@@ -165,13 +177,14 @@ export async function runNightAgent(r: NightAgentRequest, bin = nightBinary(r.pr
     const account = queue.shift()!;
     const env = logins.env(account);
     // Choosing the night's work has no tools, so there is nothing to check.
-    const hook = r.readOnly ? undefined : await r.gate?.hook({ agent: r.provider, root: r.dir, title: 'Night Shift', ownCopy: true, alone: true, internet: true, mayAllow: true });
+    const hook = r.readOnly ? undefined : await r.gate?.hook({ agent: r.provider, root: r.dir, title: r.title ?? 'Night Shift', ownCopy: true, alone: true, internet: true, mayAllow: true });
     let start: ReturnType<typeof nightCommand>;
     try {
       start = nightCommand(r.provider, bin, r, env.CLAUDE_CONFIG_DIR, hook);
     } catch (e) { hook?.release(); throw e; }
     let summary = '';
     let failed = '';
+    let usage: AgentRunUsage | undefined;
     let child: ChildProcess | undefined;
     const stop = () => { if (child) void stopTree(child, 4_000); };
     signal.addEventListener('abort', stop, { once: true });
@@ -183,17 +196,20 @@ export async function runNightAgent(r: NightAgentRequest, bin = nightBinary(r.pr
         if (ev.activity) r.onActivity?.(ev.activity);
         if (ev.summary) summary = ev.summary;
         if (ev.failed) failed = ev.failed;
+        if (ev.usage) usage = usage
+          ? { input: usage.input + ev.usage.input, cached: usage.cached + ev.usage.cached, output: usage.output + ev.usage.output, ...(usage.costUsd !== undefined || ev.usage.costUsd !== undefined ? { costUsd: (usage.costUsd ?? 0) + (ev.usage.costUsd ?? 0) } : {}) }
+          : ev.usage;
       },
     });
     signal.removeEventListener('abort', stop);
     hook?.release();
     stop(); // a dev server the agent left running
-    if (signal.aborted) return { ok: false, summary, error: r.signal.aborted ? 'Stopped.' : 'Ran out of time for this step.' };
+    if (signal.aborted) return { ok: false, summary, error: r.signal.aborted ? 'Stopped.' : 'Ran out of time for this step.', timedOut: !r.signal.aborted, ...(usage ? { usage } : {}) };
     const why = failed || (out.code === 0 ? '' : out.spawnError?.message || out.stderr.trim().split('\n').pop() || `Exited with code ${out.code}.`);
-    if (!why) { logins.good(account.id); return { ok: true, summary }; }
+    if (!why) { logins.good(account.id); return { ok: true, summary, ...(usage ? { usage } : {}) }; }
     const limited = usageLimit(`${failed}\n${out.stderr}`).limited;
     const signedOut = SIGNED_OUT.test(why);
-    last = { ok: false, summary, error: why.slice(0, 500), limited, signedOut: !limited && signedOut };
+    last = { ok: false, summary, error: why.slice(0, 500), limited, signedOut: !limited && signedOut, ...(usage ? { usage } : {}) };
     if (limited) {
       outOfUsage = last;
       logins.out(account.id);
@@ -620,6 +636,7 @@ export class NightShift {
     const realNotes = this.notesOf(t);
     // A repository inside the folder would bring its own config, which git reads (and may run) while adding files.
     await promisify(execFile)('find', [t.dir!, '-mindepth', '2', '-name', '.git', '-prune', '-exec', 'rm', '-rf', '{}', '+']).catch(() => undefined);
+    let fencedViolation: readonly string[] = [];
     await commitAll(t.dir!, `Night Shift: ${t.title} (${t.phase}, ${NAME[me]})`, { flags: [...SAFE_GIT, '--git-dir', t.gitDir!, '--work-tree', t.dir!], skip: NOTES }).catch(() => undefined);
     if (r.summary) t.summary = r.summary.slice(0, 2000);
     if (r.limited) {
@@ -634,7 +651,10 @@ export class NightShift {
       else await this.writeHandoff(t, me, realNotes, r.summary, r.error);
     }
 
-    if (t.phase === 'spec' && existsSync(join(notes, 'SPEC.md'))) {
+    if (fencedViolation.length > 0) {
+      const msg = `File fence blocked and reverted unauthorized edit to protected path(s): ${fencedViolation.join(', ')}. Solve the task without editing fenced paths.`;
+      if (!this.sendBack(t, msg)) Object.assign(t, { status: 'needs-you', error: msg });
+    } else if (t.phase === 'spec' && existsSync(join(notes, 'SPEC.md'))) {
       t.phase = 'build';
       t.guesses = guessesIn(join(notes, 'QUESTIONS.md'));
       t.status = 'queued';

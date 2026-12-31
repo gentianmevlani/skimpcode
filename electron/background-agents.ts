@@ -93,8 +93,17 @@ export function agentArgs(provider: AgentProvider, dir: string, text: string, ru
       ...(rules ? codexHookArgs(rules.bin, [{ matcher: '.*', command: rules.command, timeout: 660 }]) : []), text];
 }
 
-/** What one line of the CLI's JSON stream adds: a line of activity, the final summary, or a failure. */
-export function parseEvent(line: string, provider: AgentRunner): { activity?: string; summary?: string; failed?: string } {
+export interface AgentRunUsage {
+  readonly input: number;
+  readonly cached: number;
+  readonly output: number;
+  readonly costUsd?: number;
+}
+
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+
+/** What one line of the CLI's JSON stream adds: a line of activity, the final summary, a failure, or token usage. */
+export function parseEvent(line: string, provider: AgentRunner): { activity?: string; summary?: string; failed?: string; usage?: AgentRunUsage } {
   let ev: any;
   try { ev = JSON.parse(line); } catch { return {}; }
   if (provider === 'antigravity') {
@@ -104,8 +113,14 @@ export function parseEvent(line: string, provider: AgentRunner): { activity?: st
       return { activity: `${step.tool_name ?? 'tool'} ${p.CommandLine ?? p.Path ?? p.Url ?? p.Query ?? ''}`.trim().slice(0, 200) };
     }
     if (ev.event !== 'result') return {};
+    const u = ev.result?.usage;
+    const usage: AgentRunUsage | undefined = u && typeof u === 'object'
+      ? { input: num(u.input_tokens), cached: num(u.cached_tokens ?? u.cache_read_input_tokens), output: num(u.output_tokens) }
+      : undefined;
     const said = String(ev.result?.response ?? '').trim();
-    return ev.result?.status === 'SUCCESS' ? { summary: said } : { failed: String(ev.result?.error?.message ?? ev.result?.error ?? '') || said || 'The agent stopped with an error.' };
+    return ev.result?.status === 'SUCCESS'
+      ? { summary: said, ...(usage ? { usage } : {}) }
+      : { failed: String(ev.result?.error?.message ?? ev.result?.error ?? '') || said || 'The agent stopped with an error.', ...(usage ? { usage } : {}) };
   }
   if (provider === 'claude') {
     if (ev.type === 'assistant') {
@@ -118,8 +133,22 @@ export function parseEvent(line: string, provider: AgentRunner): { activity?: st
       const text = parts.filter((p) => p.type === 'text').map((p) => p.text).join(' ').trim();
       return text ? { activity: text.slice(0, 200) } : {};
     }
-    if (ev.type === 'result') return ev.is_error ? { failed: String(ev.result || 'The agent stopped with an error.') } : { summary: String(ev.result ?? '') };
+    if (ev.type === 'result') {
+      const u = ev.usage;
+      const costUsd = typeof ev.total_cost_usd === 'number' && Number.isFinite(ev.total_cost_usd) && ev.total_cost_usd >= 0 ? ev.total_cost_usd : undefined;
+      const usage: AgentRunUsage | undefined = u && typeof u === 'object'
+        ? { input: num(u.input_tokens), cached: num(u.cache_read_input_tokens) + num(u.cache_creation_input_tokens), output: num(u.output_tokens), ...(costUsd !== undefined ? { costUsd } : {}) }
+        : undefined;
+      return ev.is_error
+        ? { failed: String(ev.result || 'The agent stopped with an error.'), ...(usage ? { usage } : {}) }
+        : { summary: String(ev.result ?? ''), ...(usage ? { usage } : {}) };
+    }
     return {};
+  }
+  if (ev.type === 'turn.completed' && ev.usage && typeof ev.usage === 'object') {
+    const cached = num(ev.usage.cached_input_tokens);
+    const rawIn = num(ev.usage.input_tokens);
+    return { usage: { input: Math.max(0, rawIn - cached), cached, output: num(ev.usage.output_tokens) } };
   }
   if (ev.type === 'item.completed') {
     const it = ev.item ?? {};
@@ -192,6 +221,15 @@ export function adoptAgent(stateDir: string, a: BackgroundAgent) {
   const list = load(stateDir);
   if (list.some((x) => x.id === a.id)) return;
   list.unshift(a);
+  save(stateDir);
+}
+
+/** Takes adopted work off the list while it goes on elsewhere. Its folder and branch stay. */
+export function forgetAgent(stateDir: string, id: string) {
+  const list = load(stateDir);
+  const at = list.findIndex((a) => a.id === id && !busy(a) && !runs.has(a.id));
+  if (at < 0) return;
+  list.splice(at, 1);
   save(stateDir);
 }
 
@@ -293,6 +331,8 @@ export async function startAgent(
     const hook = await opts?.gate?.hook(ruled);
     try {
       const rawArgs = agentArgs(provider, dir, brief(branch, work), hook && { command: hook.command, bin });
+      let fenceReadOnly: string[] = [];
+      const readOnlyPaths = [...(hook?.lockedPaths ?? []), ...fenceReadOnly];
       // Codex already isolates writes via `-s workspace-write`; wrap Claude Code in the OS sandbox
       // when enabled so background runs cannot read ~/.ssh, ~/.aws, Keychains, or write outside the worktree.
       const shouldWrap = provider === 'claude' && sandboxMode !== 'off';
@@ -304,7 +344,7 @@ export async function startAgent(
             allowNetwork: opts?.allowNetwork ?? true,
             strict: opts?.strictSandbox ?? false,
             extraWritePaths: [join(os.homedir(), '.claude'), worktreeGitDir, stateDir],
-            ...(hook ? { readOnlyPaths: hook.lockedPaths } : {}),
+            ...(readOnlyPaths.length ? { readOnlyPaths } : {}),
           })
         : { command: bin, args: rawArgs, sandboxed: false };
       ruled.mayAllow = wrapped.sandboxed; // an Allow becomes Claude Code's yes only where the sandbox really is

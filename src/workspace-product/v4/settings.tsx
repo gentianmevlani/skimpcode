@@ -143,7 +143,7 @@ function ProvidersSection({ ctx, info }: { readonly ctx: V4Ctx; readonly info: D
     <Section id="providers" title="Models & keys" desc="The agents and models SkimpCode can use. They are separate from your SkimpCode account.">
       <AccountConnections sources={sources} />
       <PlanTakeoverRows ctx={ctx} />
-      <Row label="Zero API spend" desc={keys?.subscriptionsOnly ? 'On, because SkimpCode was started in subscriptions-only mode.' : 'Never uses anything billed by the call. Your plans, local models and free OpenRouter models still work.'}>
+      <Row label="Zero API spend" desc={keys?.subscriptionsOnly ? 'On, because SkimpCode was started in subscriptions-only mode.' : 'Never uses anything billed by the call. Your plans, Token Pass, local models and free OpenRouter models still work.'}>
         <Switch on={Boolean(keys?.zeroApiSpend || keys?.subscriptionsOnly)} label="Zero API spend" disabled={!keys || keys.subscriptionsOnly} onToggle={() => void configure({ zeroApiSpend: !keys?.zeroApiSpend })} />
       </Row>
       <Fold label="Advanced" desc="The OpenRouter default, and keys from your shell.">

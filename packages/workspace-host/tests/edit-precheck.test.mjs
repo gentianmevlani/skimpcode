@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, realpathSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, realpathSync, rmSync, readFileSync, existsSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -591,4 +591,23 @@ test('initializer reuse checks authority, publishes exact bytes and retires the 
   assert.equal(duplicate.status, 'REJECTED');
   assert.ok(duplicate.diagnostics.some(d => d.code === 2451));
   assert.equal(f.read('api.ts'), again);
+});
+
+test('needsWarmup resolves symlinked workspace paths identically to warmWorkspace', async (t) => {
+  const realDir = realpathSync(mkdtempSync(join(tmpdir(), 'skimp-real-')));
+  const linkBase = realpathSync(mkdtempSync(join(tmpdir(), 'skimp-link-')));
+  const linkDir = join(linkBase, 'alias');
+  symlinkSync(realDir, linkDir);
+  writeFileSync(join(realDir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, skipLibCheck: true } }));
+  writeFileSync(join(realDir, 'api.ts'), api);
+  const service = createEditPrecheck();
+  t.after(async () => {
+    await service.closeWorkspace(realDir);
+    rmSync(linkBase, { recursive: true, force: true });
+    rmSync(realDir, { recursive: true, force: true });
+  });
+  assert.equal(service.needsWarmup(linkDir, ['api.ts']), true);
+  assert.equal((await service.warmWorkspace(linkDir)).status, 'READY');
+  assert.equal(service.needsWarmup(realDir, ['api.ts']), false);
+  assert.equal(service.needsWarmup(linkDir, ['api.ts']), false);
 });

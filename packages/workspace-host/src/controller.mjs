@@ -3524,6 +3524,9 @@ export class IslxWorkspaceController {
         // An agent failure is the turn's error, shown once; it is not a reply the next agent should read back.
         ...(interactiveRes.code === 'PROVIDER_FAILED'
           ? { error: interactiveRes.reason, assistantText: '', ...(interactiveRes.partialText ? { partialText: interactiveRes.partialText } : {}) }
+          // The agent did answer; only the check of its edits failed. Keep what it said next to the reason.
+          : interactiveRes.verification?.nativeEdits && (interactiveRes.partialText || interactiveRes.text)
+            ? { error: interactiveRes.reason, assistantText: interactiveRes.partialText || interactiveRes.text }
           : { assistantText: interactiveRes.reason || 'Interactive turn blocked.' }),
         tokensUsed: interactiveRes.tokensUsed || 0,
         timingsMs: lc.timingsMs,

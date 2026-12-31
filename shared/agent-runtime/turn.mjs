@@ -90,14 +90,42 @@ const usageOf = (input, cached, output, more) => {
 
 const CLAUDE_EDITS = new Set(['Edit', 'Write', 'MultiEdit']);
 
+/**
+ * Claude Code keeps its checklist with one call per item. This makes them one plan, as the other agents report it.
+ * `tasks` is the conversation's list, by item id. It changes here, so that the next turn on the thread still knows it.
+ * The plan is what the job touched (`open`): items of an earlier job, left undone, are not this one's to finish.
+ */
+function claudeTasks(tasks) {
+  const waiting = new Map(); // calls that have no result yet, by call id
+  return {
+    takes: (c) => /^Task(?:Create|Update)$/.test(c.name) && Boolean(waiting.set(String(c.id), object(c.input))),
+    /** Undefined when the result is another tool's, null when it changed nothing. */
+    result: (c) => {
+      const id = String(c.tool_use_id);
+      const input = waiting.get(id);
+      if (!input) return undefined;
+      waiting.delete(id);
+      const made = text(clipToolOutput(c.content)).match(/^Task #(\S+) created/)?.[1];
+      const task = tasks.get(String(input.taskId));
+      if (c.is_error || (!made && !task)) return null;
+      if (made) tasks.set(made, { content: text(input.subject), status: 'pending', open: true });
+      else if (input.status === 'deleted') tasks.delete(String(input.taskId));
+      else Object.assign(task, { open: true, ...(input.status ? { status: input.status } : {}), ...(input.subject ? { content: input.subject } : {}) });
+      return { id, name: 'Plan', target: '', input: { todos: [...tasks.values()].filter((t) => t.open).map(({ content, status }) => ({ content, status })) }, done: true, ok: true };
+    },
+  };
+}
+
 /** `claude -p --output-format stream-json --verbose`, with or without `--include-partial-messages`. */
-function claudeReader(cwd) {
+function claudeReader(cwd, tasks) {
   const perCall = new Map();
+  const checklist = claudeTasks(tasks);
   const writing = new Map(); // tool calls whose input is still arriving, by content block
   return (ev) => {
     const out = ev.session_id && typeof ev.session_id === 'string' ? { sessionId: ev.session_id } : {};
     const content = list(ev.message?.content);
     if (ev.type === 'stream_event' && ev.event?.type === 'content_block_start' && ev.event.content_block?.type === 'tool_use') {
+      if (/^Task(?:Create|Update)$/.test(ev.event.content_block.name)) return out;
       const { id, name } = ev.event.content_block;
       const step = { id: String(id), name: String(name || 'Tool').replace(/^mcp__islx__/, ''), target: '', done: false, ok: true };
       writing.set(ev.event.index, { step, json: '' });
@@ -126,7 +154,7 @@ function claudeReader(cwd) {
       const of = (type) => content.filter((c) => c?.type === type);
       out.message = of('text').map((c) => text(c.text)).join(' ').trim();
       out.thinking = of('thinking').map((c) => plain(c.thinking)).filter(Boolean).join(' ');
-      out.tools = of('tool_use').map((c) => ({
+      out.tools = of('tool_use').filter((c) => !checklist.takes(c)).map((c) => ({
         id: String(c.id),
         name: String(c.name || 'Tool').replace(/^mcp__islx__/, ''),
         target: toolTarget(c.input, cwd),
@@ -136,7 +164,9 @@ function claudeReader(cwd) {
       }));
       out.edits = of('tool_use').filter((c) => CLAUDE_EDITS.has(c.name)).map((c) => c.input?.file_path);
     } else if (ev.type === 'user') {
-      out.tools = content.filter((c) => c?.type === 'tool_result').map((c) => {
+      out.tools = content.filter((c) => c?.type === 'tool_result').flatMap((c) => {
+        const plan = checklist.result(c);
+        if (plan !== undefined) return plan ?? [];
         const output = clipToolOutput(c.content);
         return { id: String(c.tool_use_id), done: true, ok: c.is_error !== true, summary: c.is_error ? failureReason(output) : 'Done', output };
       });
@@ -258,8 +288,8 @@ const READERS = { claude: claudeReader, codex: codexReader, agy: agyReader, open
 const SAYS_WHEN_DONE = new Set(['claude', 'codex', 'agy']);
 
 /** Reads an agent's output line by line. Lines that say nothing about the turn give null. An agent without a reader prints plain text. */
-export function agentReader(agent, cwd = '') {
-  const read = READERS[agent]?.(cwd);
+export function agentReader(agent, cwd = '', tasks = new Map()) {
+  const read = READERS[agent]?.(cwd, tasks);
   return (line) => {
     if (!read) return { delta: `${line}\n` };
     let ev;
@@ -301,6 +331,26 @@ export function loopGuard(limit = 3) {
   };
 }
 
+const squash = (s) => s.replace(/\s+/g, '');
+
+/** A last line that promises work instead of reporting it: "Now let me fix cart.ts." It is no promise once it waits for the user. */
+const ANNOUNCES = /^(?:(?:ok(?:ay)?|now|next|then|first|great|good)\b[,.!:]?\s+)*(?:let me|i['’]ll|i will|i['’]m going to|i am going to)\s+(?:(?:now|then|next|also|first|quickly|just)\s+)*(?:look|check|read|run|start|fix|update|add|create|write|edit|open|search|find|implement|test|verify|build|inspect|explore|examine|investigate|trace|continue|proceed|make|remove|replace|refactor|move|apply|install)\b/i;
+const WAITS = /\b(?:you|your|once|when|if|after|until|whenever|unless)\b/i;
+
+/**
+ * Why a turn that ended well is not finished, in a few words, or ''. Agents say "done" at the end of every turn, also one
+ * that stops between two steps. Only what the turn shows counts here, not what the agent says about it.
+ */
+function whatIsLeft(said, endedOnStep, plan) {
+  const last = said.trim().split(/\n\s*\n/).at(-1) ?? '';
+  if (/\?|```\w*choices/.test(last)) return ''; // it is the user's move
+  if (endedOnStep) return 'the last step ended without a word about the outcome';
+  const open = plan.filter((t) => t.status !== 'completed' && t.completed !== true).map((t) => text(t.content) || text(t.text) || text(t.step)).filter(Boolean);
+  if (open.length) return `still open: ${cut(open.join('; '), 300)}`;
+  const line = last.split(/(?<=[.!])\s+|\n/).at(-1).trim();
+  return ANNOUNCES.test(line) && !WAITS.test(line) ? `it announced a next step and stopped: “${cut(line, 160)}”` : '';
+}
+
 /** Codex's own words, on stderr, for a tool call that never reached its tool. */
 const LOST_CALL = /\bERROR codex_core::tools::router: error=(.+)/g;
 
@@ -312,12 +362,13 @@ const SIGNED_OUT = /^(?:error:\s*)?(?:not (?:signed|logged) in\b|please run \/lo
  *
  * `resumeId` is the conversation that must answer. `before` is what that conversation had used already, since agents
  * report running totals. `onStart` hears of a step while the agent is still writing it, before `onTool` does. `onNote`
- * gets progress notes meant for the user; without it they count as thinking. `onStop` asks for the process to be stopped, after which `end()` says why.
+ * gets progress notes meant for the user; without it they count as thinking. `tasks` is the thread's checklist, kept by the
+ * caller between turns. After a good `end()`, `turn.unfinished` says why the work is not done, or is ''. `onStop` asks for the process to be stopped, after which `end()` says why.
  */
-export function agentTurn({ agent, name = agent, cwd = '', resumeId = null, before = null, onDelta, onThinking, onNote, onStart, onTool, onEdit, onUsage, onStop }) {
-  const read = agentReader(agent, cwd);
+export function agentTurn({ agent, name = agent, cwd = '', resumeId = null, before = null, onDelta, onThinking, onNote, onStart, onTool, onEdit, onUsage, onStop, tasks }) {
+  const read = agentReader(agent, cwd, tasks);
   const stuck = loopGuard();
-  const turn = { text: '', sessionId: null, steps: 0, started: false, done: false, usage: null, total: null, tokensUsed: 0, cachedTokens: 0 };
+  const turn = { text: '', sessionId: null, steps: 0, started: false, done: false, usage: null, total: null, tokensUsed: 0, cachedTokens: 0, unfinished: '' };
   let finalText = '';
   let failure = '';
   let warning = '';
@@ -325,10 +376,13 @@ export function agentTurn({ agent, name = agent, cwd = '', resumeId = null, befo
   let calls = 0; // tool calls Codex made
   let ran = 0; // steps that really ran: a plan is not one
   let newPart = false; // a step ran since the last text, so what comes next is a new paragraph
+  let endedOnStep = false; // the same, for steps that really ran
+  let plan = []; // the checklist as this turn last changed it
 
   const say = (delta) => {
     const part = newPart && turn.text && !turn.text.endsWith('\n\n') ? `\n\n${delta.trimStart()}` : delta;
     newPart = false;
+    if (delta.trim()) endedOnStep = false;
     turn.text += part;
     onDelta?.(part);
   };
@@ -356,7 +410,11 @@ export function agentTurn({ agent, name = agent, cwd = '', resumeId = null, befo
 
   const step = (tool) => {
     turn.steps += 1;
-    if (tool.name !== 'Plan') ran += 1;
+    if (tool.name === 'Plan') plan = list(object(tool.input).todos);
+    else {
+      ran += 1;
+      endedOnStep = true;
+    }
     newPart = true;
     onTool?.(tool);
     const why = looped ? null : stuck(tool);
@@ -413,7 +471,10 @@ export function agentTurn({ agent, name = agent, cwd = '', resumeId = null, befo
       if (!said && !turn.steps) return fail(`${name} finished without a reply${diagnostic ? `: ${diagnostic.slice(0, 240)}` : '.'}`);
       const lost = calls && !ran ? [...stderr.matchAll(LOST_CALL)] : [];
       if (calls && lost.length >= calls) return fail(`${name} could not run any of its steps: ${lost[0][1].trim().slice(0, 240)}`);
-      if (!turn.text.trim() && finalText) say(finalText);
+      // Some answers only come with the end of the turn.
+      const [shown, whole] = [squash(turn.text), squash(finalText)];
+      if (whole && (!shown || (endedOnStep && !shown.includes(whole) && !whole.startsWith(shown)))) say(finalText);
+      turn.unfinished = whatIsLeft(turn.text, endedOnStep && !(shown && whole.length > shown.length && whole.startsWith(shown)), plan);
       return { ok: true, error: '' };
     },
   };

@@ -2,8 +2,8 @@
 // (Claude Code: CLAUDE_CONFIG_DIR, Codex: CODEX_HOME). Your normal login is always the first account.
 // When a turn hits a usage limit, the next account takes the same turn before SkimpCode moves to another agent.
 // Which login takes a turn, and what is known about each, is shared with the terminal: shared/agent-runtime/logins.mjs.
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { chmodSync, lstatSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { writeSaved } from '../shared/saved-data.mjs';
 import {
   accountKey,
@@ -83,6 +83,21 @@ export function removeSavedEmail(rawEmail: string, file = accountsFile()): strin
 }
 
 /** Makes a fresh profile folder for a new login and returns the command that signs it in. */
+function isManagedProfileDir(file: string, dir: string): boolean {
+  const accountsRoot = resolve(dirname(file), 'accounts');
+  const candidate = resolve(dir);
+  if (!candidate.startsWith(accountsRoot + sep)) return false;
+  const stat = lstatSync(candidate, { throwIfNoEntry: false });
+  if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) return false;
+  try {
+    const realRoot = realpathSync(accountsRoot);
+    const realCandidate = realpathSync(candidate);
+    return realCandidate.startsWith(realRoot + sep);
+  } catch {
+    return false;
+  }
+}
+
 export function addAccount(
   agent: string,
   label: string,
@@ -92,7 +107,10 @@ export function addAccount(
   if (!isSupportedAgent(agent)) throw new Error(`${agent} has no separate accounts`);
   const store = readStore(file);
   const list = store.accounts[agent] ?? [];
-  const id = `acct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  let id = `acct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  while (list.some((a) => a.id === id)) {
+    id = `acct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  }
   const dir = join(dirname(file), 'accounts', `${agent}-${id}`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const email = normalizeEmail(opts?.email) ?? normalizeEmail(label);
@@ -135,7 +153,7 @@ export function removeAccount(
   }
   writeState(file, state, Date.now());
 
-  if (deleteProfileDir && target.dir) {
+  if (deleteProfileDir && target.dir && isManagedProfileDir(file, target.dir)) {
     rmSync(target.dir, { recursive: true, force: true });
   }
 }

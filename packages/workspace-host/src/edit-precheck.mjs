@@ -230,7 +230,11 @@ export function createEditPrecheck({
 
   /** Whether an edit to these files would have to build the project's baseline first. */
   function needsWarmup(root, paths) {
-    return !workspaces.get(root)?.ready && paths.some((p) => source.test(p));
+    let canonical = root;
+    try {
+      canonical = realpathSync(root);
+    } catch {}
+    return !workspaces.get(canonical)?.ready && paths.some((p) => source.test(p));
   }
 
   async function findWorkspaceCallers({ workspaceRoot, symbol, path = null, mode = 'callers', timeoutMs = 25_000, signal }) {
@@ -251,17 +255,23 @@ export function createEditPrecheck({
         return callerFailure('INVALID_CALLER_QUERY');
       const key = digest(JSON.stringify([mode, symbol, path]));
       slot = acquire(root);
-      // Coalesce identical requests. Never read an in-flight edit overlay.
+      // Coalesce identical requests and serialize distinct queries within the deadline.
+      // Never read an in-flight edit overlay.
       if (slot.writing) return busy();
-      if (slot.task && slot.task.key !== key) {
-        await bounded(slot.task.result, deadline - performance.now(), signal);
-        if (slot.closed) return callerFailure('LANGUAGE_UNAVAILABLE');
-      }
-      if (signal?.aborted) return callerFailure('CANCELLED');
-      if (slot.writing || performance.now() >= deadline) return busy();
       const query = { symbol, path, mode };
-      const task = request(slot, [], path ? [path] : [], key, query);
-      if (!task) return busy();
+      let task;
+      for (;;) {
+        if (signal?.aborted) return callerFailure('CANCELLED');
+        if (slot.closed) return callerFailure('LANGUAGE_UNAVAILABLE');
+        if (slot.writing || performance.now() >= deadline) return busy();
+        if (slot.task && slot.task.key !== key) {
+          await bounded(slot.task.result, deadline - performance.now(), signal);
+          continue;
+        }
+        task = request(slot, [], path ? [path] : [], key, query);
+        if (task) break;
+        return busy();
+      }
       const response = await bounded(task, deadline - performance.now(), signal);
       if (signal?.aborted) return callerFailure('CANCELLED');
       if (slot.closed) return callerFailure('LANGUAGE_UNAVAILABLE');

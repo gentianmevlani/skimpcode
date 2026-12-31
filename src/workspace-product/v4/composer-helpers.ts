@@ -1,23 +1,49 @@
 /* Pure helpers behind the composer's paste, history and "send failure to chat" conveniences. */
 
-const FILE_LOC = /(?:^|[\s("'`:/])((?:\.{0,2}\/)?(?:[\w@.-]+\/)*[\w.-]+\.(?:tsx?|jsx?|mjs|cjs|py|rs|go|sol|islx?|json|sql|css|md|rb|java|kt|swift))(?::(\d+)(?::\d+)?|\((\d+),\d+\))/g;
+const EXT = 'tsx?|jsx?|mjs|cjs|mts|cts|py|rs|go|sol|islx?|json|sql|css|scss|html|vue|svelte|md|rb|java|kt|swift|yml|yaml|toml|sh|zsh|prisma|graphql';
+const FILE_LOC = new RegExp(`(?:^|[\\s("'\`:/])((?:\\.{0,2}\\/)?(?:(?:[\\w@.-]+|\\[+[\\w@.-]+\\]+|\\([\\w@.-]+\\))\\/)*[\\w.-]+\\.(?:${EXT}))(?::(\\d+)(?::\\d+)?|\\((\\d+),\\d+\\))`, 'g');
+const PY_LOC = /File\s+"([^"\n]+?\.py)",\s+line\s+(\d+)/g;
+
+function normalizeFileRef(rawPath: string, line: string, base: string): string | null {
+  let path = rawPath.replace(/^\/*\.\//, ''); // ./a.ts, and webpack-internal:///./a.ts
+  if (base && path.startsWith(`${base}/`)) path = path.slice(base.length + 1);
+  if (
+    path.startsWith('/') ||
+    path.split('/').includes('..') ||
+    /(?:^|\/)(?:node_modules|site-packages|dist-packages)\//.test(path)
+  ) return null;
+  return `${path}:${line}`;
+}
 
 /**
- * File references in pasted text (`src/a.ts:142:9`, `pkg/b.tsx(48,12)`, `./c.py:3`), as `path:line`, each once,
- * in order. Frames under node_modules, absolute paths outside `root`, and URLs' hosts are dropped.
- * `header` is the first line that is not a stack frame (the error message itself).
+ * File references in pasted text (`src/a.ts:142:9`, `pkg/b.tsx(48,12)`, `./c.py:3`, `File "a.py", line 42`), as `path:line`, each once,
+ * in order. Frames under node_modules / site-packages, absolute paths outside `root`, and external http(s) URLs are dropped.
+ * `header` is the first line that is not a stack frame (or the trailing exception line for Python tracebacks).
  */
 export function extractFileRefs(text: string, root = ''): { readonly refs: readonly string[]; readonly header: string } {
-  const refs: string[] = [];
   const base = root.replace(/\/+$/, '');
-  for (const m of text.matchAll(FILE_LOC)) {
-    let path = m[1]!.replace(/^\/*\.\//, ''); // ./a.ts, and webpack-internal:///./a.ts
-    if (base && path.startsWith(`${base}/`)) path = path.slice(base.length + 1);
-    if (path.startsWith('/') || path.startsWith('../') || path.includes('node_modules/')) continue;
-    const ref = `${path}:${m[2] ?? m[3]}`;
-    if (!refs.includes(ref)) refs.push(ref);
+  // Drop external http(s) URLs before scanning so CDN frames never become bogus local file refs.
+  const scannable = text.replace(/https?:\/\/[^\s)"'`]+/gi, ' ');
+  const found: Array<{ index: number; ref: string }> = [];
+  for (const m of scannable.matchAll(FILE_LOC)) {
+    const ref = normalizeFileRef(m[1]!, m[2] ?? m[3]!, base);
+    if (ref) found.push({ index: m.index ?? 0, ref });
   }
-  const header = text.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !/^at\s|^File "|^\d+\s*\|/.test(l)) ?? '';
+  for (const m of scannable.matchAll(PY_LOC)) {
+    const ref = normalizeFileRef(m[1]!, m[2]!, base);
+    if (ref) found.push({ index: m.index ?? 0, ref });
+  }
+  found.sort((a, b) => a.index - b.index);
+  const refs: string[] = [];
+  for (const item of found) {
+    if (!refs.includes(item.ref)) refs.push(item.ref);
+  }
+  const trimmedLines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const isTraceback = /^Traceback \(most recent call last\):/i.test(trimmedLines[0] ?? '');
+  const pyError = isTraceback
+    ? [...trimmedLines].reverse().find((l) => /^[A-Z][\w.]*(?:Error|Exception|Warning|Interrupt|Exit)(?::|\b)/.test(l))
+    : undefined;
+  const header = pyError ?? trimmedLines.find((l) => !/^at\s|^File "|^\d+\s*\|/.test(l)) ?? '';
   return { refs, header };
 }
 
@@ -35,7 +61,7 @@ export function smartPaste(text: string, root = ''): string | null {
 
 // eslint-disable-next-line no-control-regex
 const ANSI = /\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])/g;
-const FAILURE = /^\s*(?:FAIL\b|✕|×|❯ .*\.test\.)|error\s+TS\d+:|error\[E\d+\]|Traceback \(most recent call last\)|AssertionError|\bpanic:|panicked at|ERR_PNPM_|npm ERR!|^\s*Error:|\berror:/i;
+const FAILURE = /^\s*(?:FAIL\b|✕|×|❯ .*\.test\.)|error\s+TS\d+:|error\[E\d+\]|Traceback \(most recent call last\)|AssertionError|\b(?:Type|Reference|Syntax|Range|URI|Eval|Aggregate|Import|ModuleNotFound|Attribute|Key|Value|Index|ZeroDivision|Runtime|Permission|FileNotFound|Name)Error:|Cannot find module\b|\b(?:ENOENT|EACCES|EADDRINUSE|ECONNREFUSED)\b|\bpanic:|panicked at|ERR_PNPM_|npm ERR!|^\s*Error:|\berror:/i;
 const PASSING = /^\s*(?:PASS\b|✓|✔|Compiling\s|Downloading\s)/;
 
 /**
@@ -43,11 +69,17 @@ const PASSING = /^\s*(?:PASS\b|✓|✔|Compiling\s|Downloading\s)/;
  * first failure marker (or the tail when there is none), at most `max` lines.
  */
 export function failureSpan(output: readonly string[], max = 45): { readonly title: string; readonly log: string; readonly omitted: number } {
+  const limit = Math.max(1, max);
   const lines = output.map((l) => l.replace(ANSI, '').replace(/\r/g, '')).filter((l) => !PASSING.test(l));
   const hit = lines.findIndex((l) => FAILURE.test(l));
-  const start = hit >= 0 ? Math.max(0, hit - 2) : Math.max(0, lines.length - max);
-  const slice = lines.slice(start, start + max);
-  return { title: (hit >= 0 ? lines[hit]! : slice.find((l) => l.trim()) ?? '').trim().slice(0, 110), log: slice.join('\n').trim(), omitted: lines.length - slice.length };
+  const start = hit >= 0 ? Math.max(0, hit - 2) : Math.max(0, lines.length - limit);
+  const slice = lines.slice(start, start + limit);
+  const hitLine = hit >= 0 ? lines[hit]! : '';
+  const pyException = /^Traceback \(most recent call last\):/i.test(hitLine.trim())
+    ? [...slice].reverse().find((l) => /^\s*[A-Z][\w.]*(?:Error|Exception|Interrupt|Exit)(?::|\s*$)/.test(l))
+    : undefined;
+  const title = (pyException ?? (hit >= 0 ? hitLine : slice.find((l) => l.trim()) ?? '')).trim().slice(0, 110);
+  return { title, log: slice.join('\n').trim(), omitted: lines.length - slice.length };
 }
 
 const HISTORY_KEY = 'islx:prompt-history';
@@ -82,8 +114,9 @@ export function readDraft(conversationId: string | undefined): string {
 
 /** When the unsent words were kept, if that was before this launch. */
 export function draftFrom(conversationId: string | undefined, launched = performance.timeOrigin): string {
+  if (!conversationId) return '';
   let at = 0;
-  try { at = Number(localStorage.getItem(draftAtKey(conversationId ?? ''))); } catch { /* see rememberPrompt */ }
+  try { at = Number(localStorage.getItem(draftAtKey(conversationId))); } catch { /* see rememberPrompt */ }
   if (!at || at >= launched) return '';
   return new Date(at).toLocaleString(undefined, { ...(new Date(at).toDateString() !== new Date().toDateString() && { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' });
 }

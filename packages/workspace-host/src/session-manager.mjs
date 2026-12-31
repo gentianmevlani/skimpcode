@@ -1449,8 +1449,8 @@ export class PersistentSessionManager {
                 };
                 providerToolsById.set(tool.id, rec);
                 toolCalls.push(rec);
-              } else if (rec && tool.target && (!rec.target || rec.name === 'Model')) {
-                // Auto's Model step is corrected when another model ends up answering.
+              } else if (rec && tool.target && (!rec.target || rec.name === 'Model' || rec.name === 'Thought')) {
+                // Auto's Model step is corrected when another model ends up answering. A thought grows while the agent thinks.
                 rec.target = tool.target;
               }
               const preview = {
@@ -1489,7 +1489,7 @@ export class PersistentSessionManager {
                   },
                   { requestId, conversationId },
                 );
-                emitStatus('tool', `${tool.name || rec?.name || 'tool'}${tool.target ? ` ${tool.target}` : ''}`);
+                if (rec?.name !== 'Thought') emitStatus('tool', `${tool.name || rec?.name || 'tool'}${tool.target ? ` ${tool.target}` : ''}`);
               }
             },
             onUsage: (live) => {

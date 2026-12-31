@@ -29,23 +29,38 @@ export function useLogin(): 'checking' | 'in' | 'out' {
 
 export function SignInGate() {
   const view = useCloudAccount();
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<'signIn' | 'signOut' | null>(null);
   const [tried, setTried] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failedAction, setFailedAction] = useState<'signIn' | 'signOut' | null>(null);
+  const [copied, setCopied] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const code = view?.userCode;
   const checking = !view;
+  const busy = busyAction !== null;
   // The button takes the focus itself, so Enter goes on from the film's Enter.
   useEffect(() => { if (checking || code) title.current?.focus(); }, [checking, code]);
+  useEffect(() => { setCopied(false); }, [code]);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const t = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [copied]);
 
   const act = async (type: 'signIn' | 'signOut') => {
-    setBusy(true);
-    setFailed(false);
+    setBusyAction(type);
+    setFailedAction(null);
     setTried(type === 'signIn');
-    try { await cloudAccount({ type }); } catch { setFailed(true); } finally { setBusy(false); }
+    try { await cloudAccount({ type }); } catch { setFailedAction(type); } finally { setBusyAction(null); }
   };
-  const trouble = failed ? 'Could not reach SkimpCode. Check your internet connection and try again.'
-    : busy ? undefined : (tried ? view?.error : undefined) ?? (code ? undefined : view?.notice);
+  const copyCode = () => {
+    if (!code || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard.writeText(code).then(() => setCopied(true), () => undefined);
+  };
+  const trouble = failedAction === 'signIn'
+    ? 'Could not reach SkimpCode. Check your internet connection and try again.'
+    : failedAction === 'signOut'
+      ? 'Could not cancel sign-in right now. Try again.'
+      : busy ? undefined : (tried ? view?.error : undefined) ?? (code ? undefined : view?.notice);
 
   return <div className="sk-setup">
     <div className={`ow ow--login ${checking ? 'ow--checking' : ''}`} data-testid="sign-in-gate">
@@ -57,11 +72,12 @@ export function SignInGate() {
             <p className="ow__lede" role="status">The page should show this code. The app opens by itself once you finish there.</p>
             <p className="ow__code">{code}</p>
             <div className="ow__pair">
-              <button type="button" className="ow__back" data-testid="gate-again" disabled={busy} onClick={() => void act('signIn')}><Sketch />Open browser again</button>
-              <button type="button" className="ow__back" data-testid="gate-cancel" disabled={busy} onClick={() => void act('signOut')}><Sketch />Cancel sign-in</button>
+              <button type="button" className="ow__back" data-testid="gate-copy" aria-label={copied ? 'Code copied' : 'Copy sign-in code'} onClick={copyCode}><Sketch />{copied ? 'Copied' : 'Copy code'}</button>
+              <button type="button" className="ow__back" data-testid="gate-again" disabled={busy} onClick={() => void act('signIn')}><Sketch />{busyAction === 'signIn' ? 'Opening browser…' : 'Open browser again'}</button>
+              <button type="button" className="ow__back" data-testid="gate-cancel" disabled={busy} onClick={() => void act('signOut')}><Sketch />{busyAction === 'signOut' ? 'Cancelling…' : 'Cancel sign-in'}</button>
             </div>
           </> : <>
-            <p className="ow__lede">Use Google, GitHub or a code sent to your email. There is no password. SkimpCode is free. Only Agent SKIM1.0 needs a paid seat. It runs on your own Claude Code, Codex or Antigravity subscription.</p>
+            <p className="ow__lede">Use Google, GitHub or a code sent to your email. There is no password. SkimpCode is free. Only Agent SKIM1.0 needs a paid seat. It runs on your own Claude Code, Codex or Antigravity subscription or Vercel Token Pass.</p>
             <button type="button" className="ow__go" data-testid="gate-signin" autoFocus disabled={busy} onClick={() => void act('signIn')}><Sketch />{busy ? 'opening…' : 'sign in'}<kbd aria-hidden="true">↵</kbd></button>
             <p className="ow__fine">Opens your browser. Need help? <a href="mailto:support@skimpcode.com" target="_blank" rel="noreferrer">support@skimpcode.com</a></p>
           </>}

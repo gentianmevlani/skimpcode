@@ -17,12 +17,12 @@ export function InspectionAnswer({
       : mode === 'affected-tests'
         ? files + ' test file' + (files === 1 ? '' : 's') + ' referencing '
         : total + ' ' + noun + (total === 1 ? '' : 's') + ' to ';
-  function location({ path, line, column }: typeof declaration, label: string) {
+  function location({ path, line, column }: typeof declaration, label: string, key: string) {
     const address = path + ':' + line + ':' + column;
     return (
       <button
         type="button"
-        key={address}
+        key={key}
         className="inspection-file"
         title={'Open ' + address}
         onClick={() => openFile(path, line)}
@@ -46,14 +46,14 @@ export function InspectionAnswer({
         <code>{symbol}</code>
       </p>
       <div className="inspection-list">
-        {location(declaration, 'Definition')}
-        {calls.slice(0, 4).map((c) => location(c, c.caller || ''))}
+        {location(declaration, 'Definition', `decl:${declaration.path}:${declaration.line}:${declaration.column}`)}
+        {calls.slice(0, 4).map((c, i) => location(c, c.caller || '', `call:${i}:${c.path}:${c.line}:${c.column}`))}
         {calls.length > 4 && (
           <details>
             <summary>
               Show {calls.length - 4} more {calls.length === 5 ? 'location' : 'locations'}
             </summary>
-            {calls.slice(4).map((c) => location(c, c.caller || ''))}
+            {calls.slice(4).map((c, i) => location(c, c.caller || '', `call:${i + 4}:${c.path}:${c.line}:${c.column}`))}
           </details>
         )}
       </div>

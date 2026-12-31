@@ -1,7 +1,8 @@
-/** Home › Latest: the week's repositories, skills and plugins, then Product Hunt beside Hugging Face, Hacker News, hackathons and bounties. */
+/** Home › Latest: today's briefing, then the week's repositories, skills and plugins, then Product Hunt beside Hugging Face, Hacker News, hackathons and bounties. */
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SpaceInfo } from '../../../../shared/tools';
 import { PUBLIC_FEED_HOME, type PublicFeedId, type PublicItem } from '../../../../shared/feeds/public-feeds';
+import { MAX_INTERESTS, type Briefing } from '../../../../shared/feeds/briefing';
 import { compact } from '../home/charts';
 import { islxDesktop } from '../desktop';
 import { errText } from '../model';
@@ -103,9 +104,53 @@ function Spaces() {
   );
 }
 
+/** What is worth reading today, chosen and summed up by the person's own agent. Written only when they ask, since it uses their plan. */
+function Brief() {
+  const desk = islxDesktop();
+  const [brief, setBrief] = useState<Briefing | null>(null);
+  const [interests, setInterests] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  useEffect(() => { void desk?.briefing?.().then((b) => { setBrief(b); setInterests(b.interests); }, (e) => setProblem(errText(e))); }, [desk]);
+  if (!desk?.briefingWrite) return null;
+  const write = async () => {
+    setBusy(true); setProblem('');
+    try { setBrief(await desk.briefingWrite!(interests)); } catch (e) { setProblem(errText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <section className="hp-card nf-brief" aria-label="Daily briefing" aria-busy={busy}>
+      <header>
+        <h2>Daily briefing</h2>
+        <p>{brief?.at ? `${brief.stories.length} of ${brief.read} stories · written ${ago(brief.at)} ago` : 'The stories worth reading, picked and summed up by your own agent'}</p>
+      </header>
+      <form onSubmit={(e) => { e.preventDefault(); if (!busy) void write(); }}>
+        <input type="text" aria-label="What you follow" placeholder="What do you follow? For example: local models, Rust, web security" maxLength={MAX_INTERESTS} value={interests} onChange={(e) => setInterests(e.target.value)} />
+        <button type="submit" className="hp-btn is-main" disabled={busy}>{busy ? 'Writing…' : brief?.at ? 'Write a new one' : 'Write today’s briefing'}</button>
+      </form>
+      {problem ? <p className="hp-none" role="alert">{problem}</p>
+        : busy ? <p className="hp-none" role="status">Reading the sources, then asking your agent. This can take a minute or two.</p> : null}
+      {brief?.at && !brief.stories.length ? <p className="hp-none">Nothing scored high enough this time.</p> : null}
+      {brief?.stories.length ? (
+        <ol>{brief.stories.map((s) => (
+          <li key={s.url}>
+            <b aria-label={`Score ${s.score} out of 10`}>{s.score}</b>
+            <button type="button" onClick={() => openStory(s.url)}>
+              <strong>{s.title}</strong>
+              <span>{s.summary}</span>
+              {s.why ? <span>{s.why}</span> : null}
+              <small>{[[s.source, ...s.also].join(', '), ago(s.at)].filter(Boolean).join(' · ')}</small>
+            </button>
+          </li>
+        ))}</ol>
+      ) : null}
+    </section>
+  );
+}
+
 export function Latest() {
   return (
     <div className="hp nf" data-testid="home-latest">
+      <Brief />
       <Section id="repos" title="Top repositories this week" note="By new stars on GitHub" className="nf-front">
         {(items) => (
           <>

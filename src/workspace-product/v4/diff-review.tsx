@@ -26,23 +26,41 @@ const LINE = 'var(--dr-line)';
 /* ---------------- adapters for the workspace diff format ---------------- */
 
 /**
- * A hunk whose changed lines are only imports, type re-exports, comments or blank lines, or whose added and removed
- * lines are equal once whitespace and ; , are dropped (pure formatting). Review starts with these folded away.
+ * A hunk whose changed lines are only imports (excluding side-effect `import '...'`), type re-exports, comments or blank
+ * lines, or whose added and removed lines are equal once non-string whitespace and ; , are dropped (pure formatting).
+ * Review starts with these folded away.
  */
+const STR_OR_WS = /(['"`])(?:\\.|(?!\1)[^\\])*\1|[\s;,]+/g;
+const normFormatting = (xs: string[]) => xs.join('\n').replace(STR_OR_WS, (m) => (m[0] === "'" || m[0] === '"' || m[0] === '`' ? m : ''));
+
 export function isMechanicalHunk(h: Hunk): boolean {
   const add = h.lines.filter(([k]) => k === 'add').map(([, t]) => t);
   const del = h.lines.filter(([k]) => k === 'del').map(([, t]) => t);
   const changed = [...add, ...del].map((t) => t.trim()).filter(Boolean);
   if (!changed.length) return true;
-  if (changed.every((t) => /^(import\b|export\s+type\b|export\s+\{[^}]*\}\s+from\b|\/\/|\/\*|\*)/.test(t))) return true;
-  const norm = (xs: string[]) => xs.join('').replace(/[\s;,]/g, '');
-  return norm(add) === norm(del);
+  const isImportOrComment = (t: string) => {
+    if (/^import\s+['"`]/.test(t)) return false; // side-effect import changes runtime execution
+    if (/^(?:import\b|export\s+type\b|export\s+\{[^}]*\}\s+from\b|\/\/|\/\*|\*\/)/.test(t)) return true;
+    // JSDoc continuation line (`* ...` where next char is space, tab, end, or `/`), never arithmetic `* factor`
+    if (/^\*(?:\s*$|\/|\s+@|\s+[A-Z]|\s+[a-z]+\s+\w+)/.test(t)) {
+      return !/^\*\s*[a-z_$][\w$]*\s*(?:[;,)}\]]|$)/.test(t);
+    }
+    return false;
+  };
+  if (changed.every(isImportOrComment)) return true;
+  return normFormatting(add) === normFormatting(del);
 }
 
 /** StructuredFileDiff (host format) → review hunks. */
 export function toReviewHunks(diff: StructuredFileDiff): Hunk[] {
   return diff.hunks.map((h, i) => {
-    const scope = h.header.replace(/^@@[^@]*@@\s*/, '').trim() || `Lines ${h.newStart}–${h.newStart + Math.max(0, h.newLines - 1)}`;
+    const fallbackRange =
+      h.newLines > 0
+        ? `Lines ${h.newStart}–${h.newStart + h.newLines - 1}`
+        : h.oldLines > 0
+          ? `Lines ${h.oldStart}–${h.oldStart + h.oldLines - 1}`
+          : `Line ${h.newStart || h.oldStart || 1}`;
+    const scope = h.header.replace(/^@@[^@]*@@\s*/, '').trim() || fallbackRange;
     return {
       id: `${diff.relPath}:${i}`,
       scope,
@@ -58,12 +76,16 @@ export function toReviewHunks(diff: StructuredFileDiff): Hunk[] {
  * `side: 'old'` starts from the pre-change text (unsaved edits); `side: 'new'` from the post-change text (applied changes).
  */
 export function composeReviewed(text: string, hunks: readonly StructuredDiffHunk[], keep: (i: number) => boolean, side: 'old' | 'new'): string {
-  const src = text.split('\n');
+  const trailingNl = text.endsWith('\n');
+  const src = text === '' ? [] : (trailingNl ? text.slice(0, -1) : text).split('\n');
   const out: string[] = [];
   let at = 0;
   hunks.forEach((h, i) => {
-    const start = Math.max(0, (side === 'old' ? h.oldStart : h.newStart) - 1);
+    const rawStart = side === 'old' ? h.oldStart : h.newStart;
     const count = side === 'old' ? h.oldLines : h.newLines;
+    // Unified diff convention: when a side has 0 lines (pure insertion/deletion), `start` is the 1-based line
+    // *after which* the empty region sits (0 means before line 1).
+    const start = Math.min(src.length, Math.max(0, count === 0 ? rawStart : rawStart - 1));
     out.push(...src.slice(at, start));
     const useNew = keep(i);
     for (const l of h.lines) {
@@ -72,7 +94,8 @@ export function composeReviewed(text: string, hunks: readonly StructuredDiffHunk
     at = start + count;
   });
   out.push(...src.slice(at));
-  return out.join('\n');
+  if (out.length === 0) return '';
+  return out.join('\n') + (trailingNl ? '\n' : '');
 }
 
 /* ---------------- component ---------------- */
@@ -148,7 +171,11 @@ export function DiffReview({
     if (!h || verdict(h) !== 'pending') return;
     setVerdicts((m) => ({ ...m, [h.id]: v }));
     const order = [...hunks.slice(focus + 1), ...hunks.slice(0, focus)];
-    const nextUp = order.find((x) => x.id !== h.id && verdict(x) === 'pending' && !folded(x));
+    // Prefer the next unfolded pending hunk; once all unfolded hunks are decided, land on any remaining folded hunk
+    // so keyboard reviewers can inspect/decide every hunk without grabbing the mouse.
+    const nextUp =
+      order.find((x) => x.id !== h.id && verdict(x) === 'pending' && !folded(x)) ??
+      order.find((x) => x.id !== h.id && verdict(x) === 'pending');
     if (nextUp) setFocus(hunks.indexOf(nextUp));
   };
   const undo = (i = focus) => {
@@ -168,11 +195,11 @@ export function DiffReview({
       setBusy(false);
     }
   };
-  // j / k step over folded mechanical hunks; z unfolds or folds the one in focus.
+  // j / k step across every hunk (including folded mechanical hunks) so z can unfold or fold any hunk from the keyboard.
   const move = (d: number) =>
     setFocus((f) => {
-      for (let i = f + d; i >= 0 && i < hunks.length; i += d) if (!folded(hunks[i]!)) return i;
-      return f;
+      const next = f + d;
+      return next >= 0 && next < hunks.length ? next : f;
     });
   const toggleFold = (h: Hunk | undefined = hunks[focus]) => {
     if (!h || !mechanical.has(h.id)) return;
@@ -253,9 +280,10 @@ export function DiffReview({
               key={h.id}
               type="button"
               data-hunk={i}
+              aria-expanded={false}
               className={`dr-folded ${focus === i && !applied ? 'focused' : ''}`}
               title="Only imports, comments or formatting change here. Click (or z) to show."
-              onClick={() => { setFocus(i); toggleFold(h); }}
+              onClick={() => { setFocus(i); toggleFold(h); root.current?.focus({ preventScroll: true }); }}
             >
               {h.lines.filter(([k]) => k !== 'ctx').length} import / formatting lines · {verdict(h) === 'pending' ? 'not reviewed' : verdict(h)} · show
             </button>

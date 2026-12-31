@@ -1,0 +1,13 @@
+/* On Home, in the same card as Agents. */
+.mc .mc-banzai { display: flex; align-items: center; gap: 12px; padding: 14px 20px; }
+.mc .mc-banzai img { flex: none; }
+.mc .mc-banzai > div { flex: 1; min-width: 0; }
+.mc .mc-banzai h2 { font-size: 15px; font-weight: 500; }
+.mc .mc-banzai p { margin: 2px 0 0; max-width: 86ch; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.mc .mc-banzai :is(.btn, .mc-quiet) { flex: none; }
+.mc .mc-banzai a.btn { color: inherit; text-decoration: none; }
+.mc .mc-banzai .mc-quiet { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0; }
+@container mission (max-width: 760px) {
+  .mc .mc-banzai { flex-wrap: wrap; }
+  .mc .mc-banzai > div { flex-basis: calc(100% - 64px); }
+}

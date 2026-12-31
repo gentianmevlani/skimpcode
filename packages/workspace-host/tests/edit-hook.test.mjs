@@ -368,14 +368,42 @@ test('a multi-target denial remains unresolved if only part of the proposal is r
   assert.equal(result.repaired, 0);
 });
 
-test('unsafe targets fail closed without disclosing the requested path', async (t) => {
-  const { acquire } = await turnFixture(t);
+test('an edit outside the folder is refused without failing the rest of the job or disclosing the path', async (t) => {
+  const { acquire, root, valid, write } = await turnFixture(t);
   const hook = await acquire();
   assert.equal((await hook.propose('../outside.txt', 'no')).permissionDecision, 'deny');
+  assert.equal((await hook.propose('.git/config', 'no')).permissionDecision, 'deny');
+  assert.equal(await hook.propose('api.ts', valid), undefined);
+  write('api.ts', valid);
+  assert.deepEqual(hook.declined(), [join(root, '..', 'outside.txt'), join(root, '.git/config')]);
   const result = hook.finish();
-  assert.equal(result.ok, false);
-  assert.equal(result.code, 'UNSAFE_PATH');
-  assert.deepEqual(result.paths, []);
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.paths, ['api.ts']);
+  assert.equal(JSON.stringify(result).includes('outside'), false);
+  assert.equal(existsSync(join(root, '..', 'outside.txt')), false);
+
+  const only = await acquire();
+  assert.equal((await only.propose('../outside.txt', 'no')).permissionDecision, 'deny');
+  assert.deepEqual([only.finish().ok, only.finish().checks], [true, 0]);
+});
+
+test('a refused configuration edit does not block the next file or fail the job', async (t) => {
+  const { acquire, valid, write } = await turnFixture(t);
+  const hook = await acquire();
+  assert.match((await hook.propose('package.json', '{}')).permissionDecisionReason, /CONFIG_EDIT/);
+  assert.equal(await hook.propose('api.ts', valid), undefined);
+  write('api.ts', valid);
+  const result = hook.finish();
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual([result.checks, result.paths], [1, ['api.ts']]);
+});
+
+test('a refused edit outside the folder does not excuse an unresolved type error', async (t) => {
+  const { acquire, invalid } = await turnFixture(t);
+  const hook = await acquire();
+  assert.equal((await hook.propose('../outside.txt', 'no')).permissionDecision, 'deny');
+  assert.equal((await hook.propose('api.ts', invalid)).permissionDecision, 'deny');
+  assert.equal(hook.finish().code, 'NEW_DIAGNOSTICS');
 });
 
 test('pending and stale responses have a separate bound and cannot trigger deterministic escalation', async (t) => {
@@ -598,8 +626,6 @@ test('stale, malformed and uncheckable proposals cannot become verification-driv
   for (const [tool, input, code] of [
     ['apply_patch', { command: '*** Begin Patch\n*** Update File: missing.txt\n@@\n-x\n+y\n*** End Patch' }, 'STALE'],
     ['apply_patch', { command: 'invalid' }, 'EDIT_CHECK_UNAVAILABLE'],
-    ['Write', { file_path: 'tsconfig.json', content: '{}' }, 'CONFIG_EDIT'],
-    ['Write', { file_path: '../outside.txt', content: 'no' }, 'UNSAFE_PATH'],
     ['Unsupported', {}, 'EDIT_CHECK_UNAVAILABLE'],
   ]) {
     const signals = [];

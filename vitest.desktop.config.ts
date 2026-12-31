@@ -39,7 +39,10 @@ export default defineConfig({
     onConsoleLog(log, type) {
       if (type === 'stderr' && log.includes('Iframe page loading is disabled.')) return false;
     },
-    // Agent turns in tests must never use, or record usage against, the logins set up on this Mac.
-    env: { ISLX_ACCOUNTS_FILE: join(tmpdir(), `islx-test-accounts-${process.pid}`, 'agent-accounts.json') },
+    // Agent turns in tests must never use, or record usage/state against, the logins or ISLX memory on this Mac.
+    env: {
+      ISLX_ACCOUNTS_FILE: join(tmpdir(), `islx-test-accounts-${process.pid}`, 'agent-accounts.json'),
+      SKIMPCODE_ISLX_STATE_DIR: join(tmpdir(), `islx-test-engines-${process.pid}`),
+    },
   },
 });

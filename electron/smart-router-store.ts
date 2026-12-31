@@ -21,6 +21,7 @@ import {
   type SmartRouterStateSnapshot,
   type WorkspaceAgentKey,
 } from '../shared/smart-model-router.js';
+import { isTokenPassModel, TOKEN_PASS_MODELS } from '../shared/token-pass.js';
 
 export interface KeyProtector {
   readonly wrap: (plain: string) => string;
@@ -245,6 +246,16 @@ export class SmartRouterStore {
     return Boolean(config && !config.zeroApiSpend && config.mode !== 'subscriptions-only');
   }
 
+  /** A Token Pass is paid by the month and its requests stop when it runs out, so Zero API spend leaves it on. */
+  allowsTokenPass(): boolean {
+    return this.readState() !== null;
+  }
+
+  tokenPassModel(): string {
+    const picked = this.readState()?.config.tokenPassModel;
+    return isTokenPassModel(picked) ? picked : TOKEN_PASS_MODELS[0][0];
+  }
+
   isCerebrasDisabledByPolicy(): { disabled: boolean; reason?: string } {
     const state = this.readState();
     if (!state) return { disabled: true, reason: POLICY_UNAVAILABLE };
@@ -285,6 +296,7 @@ export class SmartRouterStore {
       openrouterDefaultModel: isValidOpenRouterModelId(patch.openrouterDefaultModel)
         ? patch.openrouterDefaultModel
         : state.config.openrouterDefaultModel,
+      tokenPassModel: isTokenPassModel(patch.tokenPassModel) ? patch.tokenPassModel : state.config.tokenPassModel,
       preferredFrontier: patch.preferredFrontier && VALID_FRONTIERS.has(patch.preferredFrontier) ? patch.preferredFrontier : state.config.preferredFrontier,
       allowEnvKeyOptIn: typeof patch.allowEnvKeyOptIn === 'boolean' ? patch.allowEnvKeyOptIn : state.config.allowEnvKeyOptIn,
     };

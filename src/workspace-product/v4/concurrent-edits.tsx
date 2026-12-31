@@ -21,12 +21,24 @@ export interface ConcurrentEdits {
 
 const WINDOW_MS = 30 * 60_000;
 
-function recentEdits(thread: ConversationThread, now: number, windowMs: number): Map<string, string> {
+function normalizeRelPath(raw: string, root: string | null | undefined): string {
+  let p = raw.trim().replace(/\\/g, '/');
+  if (root && root !== '.') {
+    const base = root.replace(/\\/g, '/').replace(/\/+$/, '');
+    if (base && p.startsWith(`${base}/`)) p = p.slice(base.length + 1);
+  }
+  while (p.startsWith('./')) p = p.slice(2);
+  return p;
+}
+
+function recentEdits(thread: ConversationThread, now: number, windowMs: number, projectRoot: string | null | undefined): Map<string, string> {
   const out = new Map<string, string>();
+  const root = thread.checkoutPath || thread.projectRoot || projectRoot;
   for (const turn of thread.turns) {
     const at = turn.completedAt ?? turn.createdAt;
     if (now - (Date.parse(at) || 0) > windowMs) continue;
-    for (const file of turnProof(turn.steps)?.changedFiles ?? []) {
+    for (const rawFile of turnProof(turn.steps)?.changedFiles ?? []) {
+      const file = normalizeRelPath(rawFile, root);
       const prev = out.get(file);
       if (!prev || prev < at) out.set(file, at);
     }
@@ -37,16 +49,18 @@ function recentEdits(thread: ConversationThread, now: number, windowMs: number):
 export function concurrentEdits(active: ConversationThread, all: readonly ConversationThread[], now = Date.now(), windowMs = WINDOW_MS): ConcurrentEdits {
   const sameProject = all.filter((t) => t.conversationId !== active.conversationId && !t.archivedAt && (t.projectRoot ?? null) === (active.projectRoot ?? null));
   const working = sameProject.filter((t) => t.activeRequestId).map((t) => t.title);
-  const mine = recentEdits(active, now, windowMs);
-  const shared: SharedFile[] = [];
+  const mine = recentEdits(active, now, windowMs, active.projectRoot);
+  const byFile = new Map<string, SharedFile>();
   if (mine.size) {
     for (const other of sameProject) {
-      for (const [file, at] of recentEdits(other, now, windowMs)) {
-        if (mine.has(file) && !shared.some((s) => s.file === file)) shared.push({ file, otherTitle: other.title, at });
+      for (const [file, at] of recentEdits(other, now, windowMs, active.projectRoot)) {
+        if (!mine.has(file)) continue;
+        const prev = byFile.get(file);
+        if (!prev || prev.at < at) byFile.set(file, { file, otherTitle: other.title, at });
       }
     }
   }
-  return { working, shared };
+  return { working, shared: [...byFile.values()] };
 }
 
 const ago = (iso: string, now: number): string => {
@@ -77,6 +91,17 @@ export function ConcurrentEditsNotice({ thread, all, openFile }: { readonly thre
   const { working, shared } = concurrentEdits(thread, all, now);
   if (!working.length && !shared.length) return null;
   const names = (list: readonly string[]) => list.map((t) => `“${t}”`).join(', ');
+  const shown = shared.slice(0, 4);
+  const baseCounts = new Map<string, number>();
+  for (const s of shown) {
+    const base = s.file.split('/').pop() ?? s.file;
+    baseCounts.set(base, (baseCounts.get(base) ?? 0) + 1);
+  }
+  const shortLabel = (file: string) => {
+    const parts = file.split('/');
+    const base = parts[parts.length - 1] ?? file;
+    return (baseCounts.get(base) ?? 0) > 1 && parts.length > 1 ? `${parts[parts.length - 2]}/${base}` : base;
+  };
   return (
     <div className="v4-concurrent" role="status" data-testid="concurrent-edits">
       {working.length ? (
@@ -88,11 +113,11 @@ export function ConcurrentEditsNotice({ thread, all, openFile }: { readonly thre
       {shared.length ? (
         <span>
           Also changed by another conversation:{' '}
-          {shared.slice(0, 4).map((s, i) => (
+          {shown.map((s, i) => (
             <span key={s.file}>
               {i ? ', ' : ''}
               <button type="button" className="v4-link" onClick={() => openFile?.(s.file)} title={`${s.file} · “${s.otherTitle}”, ${ago(s.at, now)}`}>
-                {s.file.split('/').pop()}
+                {shortLabel(s.file)}
               </button>
             </span>
           ))}

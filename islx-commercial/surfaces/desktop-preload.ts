@@ -308,6 +308,8 @@ const islxBridge = {
     ipcRenderer.invoke('islx:feedsRead', id, options, force === true),
   feedsOpen: (id: string, url: string) => ipcRenderer.invoke('islx:feedsOpen', id, url),
   publicFeed: (id: string, force?: boolean) => ipcRenderer.invoke('islx:publicFeed', id, force === true),
+  briefing: () => ipcRenderer.invoke('islx:briefing'),
+  briefingWrite: (interests: string) => ipcRenderer.invoke('islx:briefingWrite', interests),
   publicFeedOpen: (url: string) => ipcRenderer.invoke('islx:publicFeedOpen', url),
   appsList: () => ipcRenderer.invoke('islx:appsList'),
   appsAdd: () => ipcRenderer.invoke('islx:appsAdd'),

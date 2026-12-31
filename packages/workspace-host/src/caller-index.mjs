@@ -19,6 +19,21 @@ function enclosingName(ts, name) {
 }
 
 function scan(ts, sf) {
+  const implementedFunctions = new Map();
+  for (const statement of sf.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name && ts.isIdentifier(statement.name) && statement.body) {
+      implementedFunctions.set(statement.name.text, (implementedFunctions.get(statement.name.text) ?? 0) + 1);
+    }
+  }
+  const overloads = new Map();
+  for (const statement of sf.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name && ts.isIdentifier(statement.name) && !statement.body &&
+        implementedFunctions.get(statement.name.text) === 1) {
+      const list = overloads.get(statement.name.text) ?? [];
+      list.push(statement.name);
+      overloads.set(statement.name.text, list);
+    }
+  }
   const declarations = [];
   for (const statement of sf.statements) {
     if (ts.isVariableStatement(statement)) {
@@ -31,7 +46,9 @@ function scan(ts, sf) {
         declarations.push({ node, supported, self: supported && value.name });
       }
     } else if (statement.name && ts.isIdentifier(statement.name) && !ts.isImportEqualsDeclaration(statement)) {
-      declarations.push({ node: statement, supported: ts.isFunctionDeclaration(statement) && !!statement.body });
+      if (ts.isFunctionDeclaration(statement) && !statement.body && overloads.has(statement.name.text)) continue;
+      const supported = ts.isFunctionDeclaration(statement) && !!statement.body;
+      declarations.push({ node: statement, supported, extraNames: supported ? overloads.get(statement.name.text) ?? null : null });
     }
   }
   const sites = [];
@@ -77,13 +94,13 @@ export function createCallerIndex(ts, source) {
     for (const { sf, path, safe } of files) {
       const test = /(?:^|\/)(?:__tests__|tests?|specs?)\/|\.(?:test|spec)\.[cm]?tsx?$/i.test(path);
       function visit(node) {
-        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isImportEqualsDeclaration(node)) return;
+        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isImportEqualsDeclaration(node) || ts.isJsxClosingElement(node)) return;
         if (ts.isIdentifier(node)) {
           const target = ts.isShorthandPropertyAssignment(node.parent)
             ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node);
           const symbol = target?.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(target) : target;
           const entry = symbols.get(symbol);
-          if (!entry || entry.name === node || entry.self === node) return;
+          if (!entry || entry.name === node || entry.self === node || entry.extraNames?.has(node)) return;
           if (!references.has(entry)) references.set(entry, {});
           const group = references.get(entry);
           for (const mode of test ? ['references', 'affected-tests'] : ['references']) {
@@ -118,23 +135,33 @@ export function createCallerIndex(ts, source) {
         syntax.set(sf, file);
       }
       files.push(file);
-      for (const { node, supported, self } of file.declarations) {
+      for (const { node, supported, self, extraNames } of file.declarations) {
         const key = node.name.text;
         if (!byName.has(key)) byName.set(key, []);
-        const entry = { path: file.path, safe: file.safe, name: node.name, self };
+        const entry = { path: file.path, safe: file.safe, name: node.name, self, extraNames: extraNames ? new Set(extraNames) : null };
         byName.get(key).push(entry);
         const symbol = checker.getSymbolAtLocation(node.name);
-        if (symbol?.declarations?.length !== 1 || symbol.declarations[0] !== node) continue;
+        const overloaded = Boolean(
+          supported &&
+          symbol?.declarations?.length > 1 &&
+          symbol.declarations.includes(node) &&
+          symbol.declarations.every((d) => ts.isFunctionDeclaration(d) && d.getSourceFile() === sf && (d === node || !d.body)),
+        );
+        const validDecls = symbol?.declarations?.length === 1 ? symbol.declarations[0] === node : overloaded;
+        if (!validDecls) continue;
         entry.declaration = position(sf, file.path, node.name);
         symbols.set(symbol, entry);
-        if (!supported || symbol.valueDeclaration !== node) continue;
+        if (!supported || (!overloaded && symbol.valueDeclaration !== node)) continue;
         entry.report = {
           symbol: key, declaration: position(sf, file.path, node.name), calls: [], total: 0, files: 0,
         };
         bySymbol.set(symbol, entry);
         if (self) {
           const inner = checker.getSymbolAtLocation(self);
-          if (inner) bySymbol.set(inner, entry);
+          if (inner) {
+            bySymbol.set(inner, entry);
+            symbols.set(inner, entry);
+          }
         }
       }
     }

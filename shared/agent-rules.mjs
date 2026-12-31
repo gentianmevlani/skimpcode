@@ -16,13 +16,13 @@ export const AGENT_NAMES = Object.freeze({
 export const RULES = Object.freeze([
   { action: 'read_file', label: 'Read workspace files', description: 'Read source, config, and documentation files inside the active project.', category: 'files', mode: 'allow' },
   { action: 'edit_file', label: 'Edit & create code files', description: 'Create or modify project source files within unlocked workspace paths.', category: 'files', mode: 'allow' },
-  { action: 'delete_recursive', label: 'Delete folders or throw away changes', description: 'rm -r, git clean and git reset --hard. An agent may always do this inside its own copy of the project.', category: 'files', mode: 'ask' },
+  { action: 'delete_recursive', label: 'Delete folders or throw away changes', description: 'rm -r, git clean, git reset --hard, and deleting branches or git history. An agent may always throw away files inside its own copy of the project.', category: 'files', mode: 'ask' },
   { action: 'run_command', label: 'Run ordinary shell commands', description: 'Execute build, lint, test, and read-only inspection commands.', category: 'shell', mode: 'allow' },
   { action: 'system_command', label: 'Commands that change the Mac', description: 'sudo, chown, shutdown, disk tools, and stopping other programs.', category: 'shell', mode: 'ask' },
   { action: 'run_migration', label: 'Run database migrations', description: 'Apply schema changes or state migrations against local or remote stores.', category: 'shell', mode: 'ask' },
-  { action: 'deploy', label: 'Deploy to an environment', description: 'Trigger preview or production deployments.', category: 'shell', mode: 'ask' },
+  { action: 'deploy', label: 'Deploy to an environment', description: 'Trigger deployments, or change cloud infrastructure and clusters (Terraform, Pulumi, kubectl, Helm, aws, gcloud, az).', category: 'shell', mode: 'ask' },
   { action: 'git_push', label: 'Push commits to remote branches', description: 'Push local commits, or open and merge pull requests.', category: 'git', mode: 'ask' },
-  { action: 'publish_package', label: 'Publish packages or releases', description: 'Publish npm or crate packages, or create a GitHub release.', category: 'git', mode: 'ask' },
+  { action: 'publish_package', label: 'Publish packages or releases', description: 'Publish npm, PyPI, gem, crate, Maven, NuGet or container packages, or create a GitHub release.', category: 'git', mode: 'ask' },
   { action: 'force_push', label: 'Force-push or delete remote history', description: 'Rewrite or destroy remote Git branch history.', category: 'git', mode: 'block' },
   { action: 'read_secret_file', label: 'Read secrets (.env, keys, credentials)', description: 'Inspect .env files, SSH keys, tokens, or credential manifests.', category: 'secrets', mode: 'ask' },
   { action: 'network_egress', label: 'Outbound network & API requests', description: 'Reach websites or third-party APIs. Addresses on this Mac do not count.', category: 'secrets', mode: 'ask' },
@@ -340,11 +340,15 @@ const VALUE_FLAGS = new Set(['-n', '-I', '-P', '-L', '-s', '-d', '-E', '-u', '-k
 const READERS = new Set(['cat', 'less', 'more', 'head', 'tail', 'ls', 'rg', 'grep', 'stat', 'wc', 'file', 'jq', 'diff', 'bat', 'test', '[', 'cd', 'pwd', 'echo', 'printf', 'realpath', 'shasum']);
 const DB_CLIENTS = new Set(['psql', 'mysql', 'mariadb', 'sqlite3', 'sqlcmd', 'duckdb', 'mongosh', 'mongo', 'redis-cli', 'clickhouse-client', 'wrangler', 'prisma', 'supabase', 'turso']);
 const SYSTEM = /^(?:su|chown|shutdown|reboot|halt|dd|mkfs(?:\..*)?|diskutil|killall|pkill|launchctl|csrutil)$/;
+/** Programs that change cloud infrastructure, clusters or registries. */
+const CLOUD = ['terraform', 'tofu', 'terragrunt', 'pulumi', 'helm', 'cdk', 'serverless', 'sls', 'aws', 'gcloud', 'az'];
+const REGISTRIES = ['twine', 'gem', 'hatch', 'flit', 'mvn', 'mvnw', 'gradle', 'gradlew', 'dotnet'];
 const SOCKETS = new Set(['nc', 'ncat', 'netcat', 'socat']);
 const FETCHERS = new Set(['curl', 'wget', 'http', 'https', 'xh', 'ssh', 'scp', 'sftp', 'telnet', 'ftp']);
 /** Programs the rules below know. Found behind a flag nobody listed here, one of these is what really runs. */
 const KNOWN = new Set([...SHELLS, ...WRAPPERS, ...Object.keys(RUNNERS), ...DB_CLIENTS, ...SOCKETS, ...FETCHERS, 'npx', 'bunx', 'pnpx', 'git', 'gh', 'cargo', 'rm', 'find', 'kill', 'dropdb',
-  'vercel', 'netlify', 'railway', 'fly', 'flyctl', 'firebase', 'drizzle-kit', 'knex', 'alembic', 'rails', 'rake', 'php', 'python', 'python3', 'manage.py', 'openssl', 'ssh-keygen', 'mkcert']);
+  'vercel', 'netlify', 'railway', 'fly', 'flyctl', 'firebase', 'drizzle-kit', 'knex', 'alembic', 'rails', 'rake', 'php', 'python', 'python3', 'manage.py', 'openssl', 'ssh-keygen', 'mkcert',
+  ...CLOUD, ...REGISTRIES, 'kubectl', 'docker', 'podman', 'crontab']);
 const isKnown = (word) => KNOWN.has(baseName(word)) || SYSTEM.test(baseName(word));
 
 /** The program a simple command really starts, without what stands in front of it. `sudo` is reported and looked through. */
@@ -442,6 +446,12 @@ function gitCall(args, ctx) {
 }
 
 function gitAction({ cwd, sub, rest }, ctx) {
+  // Branches, refs and the reflog belong to every worktree of the repository: an own copy does not make losing them safe.
+  if ((sub === 'branch' && (flagged(rest, 'D') || (flagged(rest, 'd', '--delete') && flagged(rest, 'f', '--force'))))
+    || (sub === 'worktree' && rest[0] === 'remove' && flagged(rest.slice(1), 'f', '--force'))
+    || sub === 'filter-branch' || sub === 'filter-repo'
+    || (sub === 'update-ref' && flagged(rest, 'd', '--delete'))
+    || (sub === 'reflog' && (rest[0] === 'expire' || rest[0] === 'delete'))) return 'delete_recursive';
   if (sub === 'push') {
     const forced = flagged(rest, 'fd', '--force', '--force-with-lease', '--force-if-includes', '--delete', '--mirror', '--prune');
     return forced || rest.some((a) => /^\+|^:./.test(a)) ? 'force_push' : 'git_push';
@@ -460,7 +470,7 @@ function ghAction(args) {
   const [group, verb] = plainWords('gh', args);
   if (group === 'repo' && verb === 'delete') return 'force_push';
   if (group === 'pr' && (verb === 'merge' || verb === 'create')) return 'git_push';
-  if (group === 'release' && verb === 'create') return 'publish_package';
+  if (group === 'release' && (verb === 'create' || verb === 'upload')) return 'publish_package';
   if (group === 'api') {
     const method = /(?:^| )(?:-X|--method)[ =]?([A-Za-z]+)/.exec(args.join(' '))?.[1]?.toUpperCase() ?? 'GET';
     if (/^(?:DELETE|PATCH)$/.test(method) && /\/git\/refs\/|^\/?repos\/[^/]+\/[^/]+\/?$/.test(verb ?? '')) return 'force_push';
@@ -485,6 +495,113 @@ function databaseAction(name, args) {
   if (tasks.some((t) => /^(?:db:(?:drop|reset|purge|truncate_all|migrate:reset|wipe)|migrate:(?:fresh|refresh|reset)|flush|reset_db)(?::|$)/.test(t ?? ''))) return 'destroy_database';
   if (tasks.some((t) => /^(?:db:(?:migrate|rollback)|migrate)(?::|$)/.test(t ?? ''))) return 'run_migration';
   return (name === 'drizzle-kit' && (sub === 'push' || sub === 'migrate')) || (name === 'knex' && sub?.startsWith('migrate')) || (name === 'alembic' && sub === 'upgrade') ? 'run_migration' : null;
+}
+
+/** Flags in front of a subcommand whose value is a word of its own, so that value is not taken for the subcommand. */
+const LEAD_VALUES = Object.fromEntries(Object.entries({
+  twine: '-r --repository --repository-url -u --username -p --password --comment --config-file --cert --client-cert --sign-with -i --identity',
+  kubectl: '-n --namespace --context --cluster --user --kubeconfig -s --server --token --as --as-group --as-uid --cache-dir --certificate-authority --client-certificate --client-key --request-timeout -v --v',
+  helm: '-n --namespace --kube-context --kubeconfig --kube-apiserver --kube-token --kube-as-user --kube-as-group --kube-ca-file --registry-config --repository-cache --repository-config --burst-limit --qps',
+  terragrunt: '--terragrunt-working-dir --terragrunt-config --terragrunt-tfpath --working-dir --config',
+  pulumi: '-C --cwd -s --stack --color --tracing --profiling',
+  poetry: '-C --directory -P --project',
+  uv: '--directory --project --config-file --cache-dir --python -p --color --index-url --default-index',
+  hatch: '-e --env -p --project --data-dir --cache-dir --config',
+  pdm: '-p --project -c --config',
+  flit: '--ini',
+  docker: '-c --context -H --host --config -l --log-level --tlscacert --tlscert --tlskey',
+  podman: '-c --connection --url --identity --root --runroot --log-level --storage-driver --cgroup-manager --config --module',
+  cdk: '-a --app -c --context -o --output --profile --role-arn -p --plugin --ca-bundle-path --proxy',
+  serverless: '-c --config -s --stage -r --region --aws-profile',
+  sls: '-c --config -s --stage -r --region --aws-profile',
+  aws: '--profile --region --output --endpoint-url --query --cli-read-timeout --cli-connect-timeout --cli-binary-format --ca-bundle --color'
+    + ' --acl --include --exclude --storage-class --sse --sse-kms-key-id --sse-c --sse-c-key --sse-c-copy-source --sse-c-copy-source-key'
+    + ' --content-type --cache-control --expires --expires-in --metadata --metadata-directive --grants --website-redirect'
+    + ' --content-disposition --content-encoding --content-language --page-size --source-region --expected-size --request-payer'
+    + ' --checksum-algorithm --checksum-mode --index-document --error-document --copy-props',
+}).map(([name, flags]) => [name, new Set(flags.split(' '))]));
+
+/** The words that are neither flags nor the values of flags this program is known to take. A flag it does not know stays a flag. */
+function positionals(name, args) {
+  const valued = LEAD_VALUES[name] ?? new Set();
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!args[i].startsWith('-') || args[i] === '-') out.push(args[i]);
+    else if (valued.has(args[i])) i++;
+  }
+  return out;
+}
+
+/** The module `python -m` runs and the words after it, or null when it runs a script or `-c`. */
+function pythonModule(args) {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    const m = /^-[bBdEiIOqsSuvx]*m(.*)$/.exec(a);
+    if (m) return m[1] ? { module: m[1], rest: args.slice(i + 1) } : { module: args[i + 1], rest: args.slice(i + 2) };
+    if (!a.startsWith('-') || /^-[a-zA-Z]*c/.test(a)) return null;
+    if (a === '-W' || a === '-X') i++;
+  }
+  return null;
+}
+
+/** Packages sent to a registry other than npm's or crates.io, where everyone can install them. */
+function publishAction(name, args) {
+  const ops = operands(args);
+  const [sub, second] = positionals(name, args);
+  if (['npm', 'pnpm', 'yarn', 'bun', 'cargo'].includes(name) && ops.some((o) => o === 'publish' || o === 'unpublish' || o === 'deprecate')) return 'publish_package';
+  const module = /^python[\d.]*$/.test(name) ? pythonModule(args) : null;
+  if ((name === 'twine' && sub === 'upload') || (module?.module === 'twine' && positionals('twine', module.rest)[0] === 'upload')) return 'publish_package';
+  if (['poetry', 'uv', 'hatch', 'flit', 'pdm'].includes(name) && sub === 'publish') return 'publish_package';
+  if (name === 'gem' && sub === 'push') return 'publish_package';
+  if ((name === 'docker' || name === 'podman') && (sub === 'push' || ((sub === 'image' || sub === 'manifest') && second === 'push'))) return 'publish_package';
+  if (name === 'dotnet' && sub === 'nuget' && second === 'push') return 'publish_package';
+  if ((name === 'mvn' || name === 'mvnw') && ops.includes('deploy')) return 'publish_package';
+  if ((name === 'gradle' || name === 'gradlew') && ops.some((o) => /(?:^|:)publish(?!ToMavenLocal$)\w*$/.test(o))) return 'publish_package';
+  return null;
+}
+
+const KUBE_WRITES = new Set(['apply', 'create', 'delete', 'replace', 'patch', 'scale', 'drain', 'cordon', 'uncordon', 'edit', 'set', 'label', 'annotate', 'taint', 'autoscale', 'expose', 'run']);
+const KUBE_READS = new Set(['get', 'describe', 'logs', 'diff', 'top', 'explain', 'config', 'version', 'api-resources', 'api-versions', 'cluster-info', 'port-forward', 'auth', 'wait', 'events', 'exec', 'cp', 'attach', 'proxy', 'kustomize', 'completion', 'plugin']);
+const HELM_WRITES = new Set(['install', 'upgrade', 'uninstall', 'delete', 'rollback']);
+const HELM_READS = new Set(['template', 'lint', 'list', 'ls', 'status', 'get', 'show', 'inspect', 'repo', 'dependency', 'dep', 'search', 'package', 'pull', 'fetch', 'version', 'history', 'env', 'plugin', 'registry', 'verify', 'create', 'completion', 'test']);
+const AWS_CHANGES = /^(?:delete|terminate|deregister|remove|put|create|update|modify|deploy|reboot|stop|start|run|attach|detach|revoke|authorize|restore|disable|enable|reset|replace|associate|disassociate|import|register|tag|untag|cancel|purge)-/;
+const GCLOUD_CHANGES = new Set(['delete', 'deploy', 'create', 'update', 'apply', 'patch', 'resize', 'stop', 'start', 'reset', 'suspend', 'resume', 'undelete', 'set-iam-policy', 'add-iam-policy-binding', 'remove-iam-policy-binding', 'import']);
+const AZ_CHANGES = new Set(['delete', 'create', 'update', 'deploy', 'start', 'stop', 'restart', 'purge', 'scale', 'deallocate', 'redeploy', 'swap']);
+
+/** Commands that change cloud infrastructure or a cluster. Plans, previews and reads are ordinary work. */
+function infraAction(name, args) {
+  const ops = operands(args);
+  const pos = positionals(name, args);
+  const [sub, second] = pos;
+  if (name === 'terraform' || name === 'tofu' || name === 'terragrunt') {
+    if (/^(?:apply|destroy|import|taint|untaint|force-unlock|run-all)$/.test(sub ?? '') || (sub === 'state' && /^(?:rm|mv|push|replace-provider)$/.test(second ?? ''))) return 'deploy';
+    return null;
+  }
+  if (name === 'pulumi') return /^(?:up|update|destroy|import|cancel)$/.test(sub ?? '') || (sub === 'stack' && second === 'rm') ? 'deploy' : null;
+  if (name === 'kubectl') {
+    const at = pos.findIndex((o) => KUBE_WRITES.has(o) || KUBE_READS.has(o) || o === 'rollout');
+    const verb = pos[at];
+    if (verb === 'rollout') return /^(?:restart|undo|pause|resume)$/.test(pos[at + 1] ?? '') ? 'deploy' : null;
+    return KUBE_WRITES.has(verb) ? 'deploy' : null;
+  }
+  if (name === 'helm') return HELM_WRITES.has(pos.find((o) => HELM_WRITES.has(o) || HELM_READS.has(o))) ? 'deploy' : null;
+  if (name === 'cdk') return sub === 'deploy' || sub === 'destroy' ? 'deploy' : null;
+  if (name === 'serverless' || name === 'sls') return sub === 'deploy' || sub === 'remove' ? 'deploy' : null;
+  if (name === 'aws') {
+    if (sub === 's3') {
+      const [, verb, ...paths] = pos;
+      if (/^(?:rm|rb|mb|website)$/.test(verb ?? '')) return 'deploy';
+      // A flag that is not known to take a value leaves an extra word, and then either word could be the destination.
+      if (/^(?:cp|sync)$/.test(verb ?? '') && (paths.length !== 2 || /^s3:\/\//i.test(paths[1]))) return 'deploy';
+      // Moving out of S3 deletes it there.
+      if (verb === 'mv' && (paths.length !== 2 || paths.some((p) => /^s3:\/\//i.test(p)))) return 'deploy';
+      return null;
+    }
+    return ops.some((o) => AWS_CHANGES.test(o)) ? 'deploy' : null;
+  }
+  if (name === 'gcloud') return ops.some((o) => GCLOUD_CHANGES.has(o)) ? 'deploy' : null;
+  if (name === 'az') return ops.some((o) => AZ_CHANGES.has(o)) ? 'deploy' : null;
+  return null;
 }
 
 function flagValues(args, flags, { attached = false } = {}) {
@@ -547,13 +664,16 @@ function commandActions(cmd, ctx) {
   const call = name === 'git' ? gitCall(args, ctx) : null;
   if (call) { const a = gitAction(call, ctx); if (a) found.push(a); }
   if (name === 'gh') { const a = ghAction(args); if (a) found.push(a); }
-  if (['npm', 'pnpm', 'yarn', 'bun', 'cargo'].includes(name) && operands(args).includes('publish')) found.push('publish_package');
+  const published = publishAction(name, args);
+  if (published) found.push(published);
+  const onCloud = infraAction(name, args);
+  if (onCloud) found.push(onCloud);
 
   const sub = operands(args)[0];
   if ((name === 'vercel' && (!sub || sub === 'deploy' || args.includes('--prod')) && !flagged(args, 'hv', '--help', '--version'))
     || (name === 'netlify' && sub === 'deploy') || (name === 'railway' && sub === 'up') || (name === 'wrangler' && (sub === 'deploy' || sub === 'publish'))
     || ((name === 'fly' || name === 'flyctl' || name === 'firebase') && sub === 'deploy')) found.push('deploy');
-  if (SYSTEM.test(name) || (name === 'kill' && !(operands(args).length && operands(args).every((a) => /^(?:%\d*|\$!)$/.test(a) || ctx.jobs.has(a.replace(/[${}]/g, '')))))) found.push('system_command');
+  if (SYSTEM.test(name) || (name === 'crontab' && flagged(args, 'r')) || (name === 'kill' && !(operands(args).length && operands(args).every((a) => /^(?:%\d*|\$!)$/.test(a) || ctx.jobs.has(a.replace(/[${}]/g, '')))))) found.push('system_command');
   if (name === 'rm' && flagged(args, 'rR', '--recursive')) {
     const own = ctx.ownCopy && operands(args).length && operands(args).every((a) => inside(ctx.root, resolvePath(ctx.cwd, a, ctx.home)));
     found.push(own ? 'edit_file' : 'delete_recursive');

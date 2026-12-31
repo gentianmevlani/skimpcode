@@ -132,7 +132,7 @@ Claude hits its limit halfway through a fix. Codex takes the next turn in the sa
 | **Agents** | Claude Code, Codex, Antigravity, OpenRouter and Ollama, on your own accounts | Everything in Workspace, plus SKIM1.0 |
 | **Building** | My Business, Night Shift, file fences, two panes and saved functions that answer for 0 tokens | 5 new full-stack apps a month, each from one sentence |
 
-SKIM1.0 runs on your own Claude Code, Codex or Antigravity subscription, so you need one of them. The seat doesn't include model usage. No overage, ever. Add the seat in the app. Tax is extra.
+SKIM1.0 runs on your own Claude Code, Codex or Antigravity subscription or your own Vercel Token Pass, so you need one of them. The seat doesn't include model usage. No overage, ever. Add the seat in the app. Tax is extra.
 
 <br>
 

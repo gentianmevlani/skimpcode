@@ -52,6 +52,14 @@ function proposed(root, { tool_name: tool, tool_input: input }) {
   return [{ path, before, after }];
 }
 
+/** Full paths a refused call names. */
+function targets(root, { tool_name: tool, tool_input: input }) {
+  const paths = tool === 'apply_patch'
+    ? [...String(input.command).matchAll(/^\*\*\* (?:(?:Add|Delete|Update) File|Move to): (.+)$/gm)].map((m) => m[1])
+    : [input.file_path];
+  return paths.map((path) => resolve(root, path));
+}
+
 // A large project needs well over ten seconds before its first check. The relay, the socket and the CLI's own
 // hook timeout (workspace-host-ipc.ts) each allow a little longer than this, in that order.
 const WARMUP_MS = 60_000;
@@ -95,12 +103,15 @@ export async function checkTool(root, input, turn) {
     );
     return deny([result.code, result.reason, ...errors].join('\n'));
   } catch (error) {
+    if (error.code === 'UNSAFE_PATH') {
+      turn?.decline(targets(root, input));
+      return deny('This file is outside the open folder or protected, so it was not changed. Do not retry it. ' +
+        'Finish the rest of the job, then tell the user which file was left and that opening its folder allows the edit.');
+    }
     const reason =
-      error.code === 'UNSAFE_PATH'
-        ? { code: 'UNSAFE_PATH', reason: 'Edit target is not permitted.' }
-        : error.code === 'STALE'
-          ? { code: 'STALE', reason: 'Read the current file and retry this edit.' }
-          : unavailable;
+      error.code === 'STALE'
+        ? { code: 'STALE', reason: 'Read the current file and retry this edit.' }
+        : unavailable;
     turn?.stop(reason);
     return deny(reason.reason);
   }
@@ -228,6 +239,7 @@ export async function acquireEditHook(workspaceRoot, idleMs = 600_000, onLimit) 
       reported = true;
       return report;
     },
+    declined: turn.declined,
     env: { SKIMPCODE_EDIT_SOCKET: entry.path },
     /** The same check without the relay, for a caller that asks something else first. Returns why not, or null. */
     async check(input) {

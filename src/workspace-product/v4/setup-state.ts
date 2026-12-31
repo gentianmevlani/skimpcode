@@ -63,7 +63,8 @@ export function readMorfLayout(text: string) {
   if (text.length > 262144) throw Error('Choose a layout under 256 KB.');
   let data;
   try { data = JSON.parse(text); } catch { throw Error('Choose a Morf layout JSON file.'); }
-  const keys = Object.keys(data ?? {}).filter(key => boardKeys.some(base => key === base || key.startsWith(base + '@')));
+  if (!data || typeof data !== 'object') throw Error('This JSON file does not contain a Morf layout.');
+  const keys = Object.keys(data).filter(key => boardKeys.some(base => key === base || key.startsWith(base + '@')));
   if (keys.length > 1) throw Error('Choose one Morf board at a time.');
   const board = keys.length ? data[keys[0]!] : data;
   const kinds = new Set<WidgetKind>();
@@ -71,7 +72,8 @@ export function readMorfLayout(text: string) {
   const unsupported = new Set<string>();
   let count = 0;
   const collect = (rows: unknown, display?: string) => {
-    if (!Array.isArray(rows) || (count += rows.length) > 256) throw Error('Expected up to 256 Morf widgets.');
+    if (!Array.isArray(rows)) throw Error('This JSON file does not contain a Morf layout.');
+    if ((count += rows.length) > 256) throw Error('Expected up to 256 Morf widgets.');
     for (const row of rows) {
       const raw = display === undefined ? row?.kind : row?.widgetId;
       if (typeof raw !== 'string') continue;
@@ -91,7 +93,9 @@ export function readMorfLayout(text: string) {
   const canvas = board?.version === 1 && Array.isArray(board.pages);
   if (canvas) {
     for (const page of board.pages) {
-      for (const [display, rows] of Object.entries(page?.placements ?? {})) collect(rows, display);
+      const placements = page?.placements;
+      if (!placements || typeof placements !== 'object' || Array.isArray(placements)) continue;
+      for (const [display, rows] of Object.entries(placements)) collect(rows, display);
     }
   } else collect(Array.isArray(data) ? data : data?.[morfLayoutKey]);
   if (!kinds.size) throw Error('No compatible widgets in this layout.');
@@ -106,7 +110,7 @@ export function mergeWidgets(layout: HomeWidget[], additions: readonly WidgetKin
   const placed = [...layout];
   const pending: WidgetKind[] = [];
   for (const kind of new Set(additions)) {
-    if (layout.some(item => item.kind === kind)) continue;
+    if (!Object.hasOwn(WIDGET_CATALOG, kind) || layout.some(item => item.kind === kind)) continue;
     const box = boxes?.get(kind);
     if (box && canPlace(placed, box)) placed.push({ id: kind, kind, label: WIDGET_CATALOG[kind].label, ...box });
     else pending.push(kind);

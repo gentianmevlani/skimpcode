@@ -23,7 +23,7 @@ import {
 } from '../workspaceClient';
 import { markdownTable } from './chat-data';
 import { ChatTable, ChatWidget, WIDGET_FENCES, offerChoices, splitFences } from './chat-widgets';
-import { LiveSteps, TurnActivity, PlanChecklist, SkimmerPulseStrip, StepList, foldNarration, formatSubSecond, latestPlan, segmentTurn } from './turn-timeline';
+import { LiveSteps, SkimWork, TurnActivity, PlanChecklist, SkimmerPulseStrip, StepList, foldNarration, formatSubSecond, latestPlan, segmentTurn } from './turn-timeline';
 import { ProofStrip } from './turn-proof';
 import { ConcurrentEditsNotice, OfflineNotice } from './concurrent-edits';
 import { PlanMeter, TurnBenefit, TurnUsage } from './usage-meter';
@@ -1972,6 +1972,7 @@ const TurnView = memo(function TurnView({
   const toggle = useCallback(() => setExpanded(value => !value), []);
   const activity = useMemo(() => turn.steps.filter(s => s.kind !== 'route' && !s.todos), [turn.steps]);
   const segments = useMemo(() => foldNarration(segmentTurn(turn.assistantText, activity)), [turn.assistantText, activity]);
+  const lastSteps = segments.findLastIndex((seg) => seg.kind === 'steps');
   const offer = useMemo(() => (latest && turn.completedAt && !turn.error && !turn.inspection ? offerChoices(turn.assistantText) : null),
     [latest, turn.completedAt, turn.error, turn.inspection, turn.assistantText]);
   const skimmer = provider === 'skimmer';
@@ -2060,7 +2061,10 @@ const TurnView = memo(function TurnView({
           <PlanChangeLine turn={turn} />
           {plan ? <PlanChecklist items={plan} working={isLiveWorking} /> : null}
           {turn.inspection ? <InspectionAnswer inspection={turn.inspection} openFile={openFile} /> : segments.map((seg, i) =>
-            seg.kind === 'steps' ? null : (
+            seg.kind === 'steps' ? (
+              // Everyone else's steps stay in the panel and the live lines below.
+              skimmer && !expanded ? <SkimWork key={seg.key} steps={seg.steps} working={working && i === lastSteps} /> : null
+            ) : (
               <div key={seg.key} className="reply-prose">
                 <Prose
                   text={seg.text}
@@ -2078,7 +2082,7 @@ const TurnView = memo(function TurnView({
               </div>
             ),
           )}
-          {working && !expanded ? <LiveSteps steps={segments.flatMap((seg) => (seg.kind === 'steps' ? seg.steps : []))} /> : null}
+          {working && !expanded && !skimmer ? <LiveSteps steps={segments.flatMap((seg) => (seg.kind === 'steps' ? seg.steps : []))} /> : null}
           {offer ? <ChatWidget raw={offer} streaming={false} ctx={ctx} conversationId={thread.conversationId} /> : null}
           {!isLiveWorking && !card ? proof : null}
           {turn.error ? <div className="turn-error" role="alert"><Icon name="warning" /><span>{errText(turn.error)}</span></div> : null}
@@ -3367,7 +3371,7 @@ export function Composer({
               );
             })() : null}
             {buildApp ? null : <PlanModeButton active={planOn} onToggle={togglePlan} />}
-            {isSkimmer && seatLocked ? <UpgradeButton toast={ctx.toast} title="Agent SKIM1.0 needs a paid seat and your own Claude Code, Codex or Antigravity subscription. Opens the secure Stripe checkout in your browser" />
+            {isSkimmer && seatLocked ? <UpgradeButton toast={ctx.toast} title="Agent SKIM1.0 needs a paid seat and your own Claude Code, Codex or Antigravity subscription or Vercel Token Pass. Opens the secure Stripe checkout in your browser" />
               : isSkimmer && !buildApp ? <TestAppButton root={testRoot} onFix={fixTested} /> : null}
             {/* Off, Ultracode lives in the Effort menu; the toggle shows only while it is on. */}
             {ULTRACODE_PROVIDERS.has(providerId) && effort === 'ultra' ? (

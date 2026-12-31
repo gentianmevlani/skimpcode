@@ -7,6 +7,7 @@ import { normalizeSigningKeyPair, sha256Hex, verifyExecutionReceipt } from '../.
 import { createEditPrecheck, createWorkspaceHost } from '../src/index.mjs';
 import { callerResultCurrent } from '../src/caller-result.mjs';
 import { signedInspection } from '../src/caller-inspection.mjs';
+import { parseCallerQuery } from '../src/caller-query.mjs';
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'skimp-callers-'));
@@ -202,4 +203,40 @@ test('mixed requests, malformed selectors, steering and denied reads cannot disp
   assert.equal(denied.code, 'AUTHORITY_DENIED');
   assert.equal(denied.receipt, undefined);
   assert.ok(!JSON.stringify(denied).includes('gross'));
+});
+
+test('route and file paths like /references/v2 are not intercepted as caller slash commands', () => {
+  for (const prose of [
+    'Fix the /references/v2 endpoint handler',
+    'Open /definition/schema.json and validate it',
+    'Check /callers/index.ts for typos',
+    'List /affected-tests/report.xml artifacts',
+  ]) {
+    assert.equal(parseCallerQuery(prose), null, prose);
+  }
+  // Explicit commands with whitespace, EOL, or non-path punctuation remain reserved.
+  for (const reserved of ['/references', '/references ../bad.ts#x', 'Explain /callers x', '/callers:private']) {
+    assert.deepEqual(parseCallerQuery(reserved), { valid: false }, reserved);
+  }
+});
+
+test('concurrent distinct caller queries serialize cleanly within their deadline instead of failing pending', async (t) => {
+  const { root, write } = fixture(t);
+  write('math.ts', 'export function triple(x: number) { return x * 3; }');
+  write('use.ts', "import { triple } from './math'; export const out = () => triple(4);");
+  const service = createEditPrecheck();
+  t.after(() => service.closeWorkspace(root));
+  const [warm, a, b, c] = await Promise.all([
+    service.warmWorkspace(root),
+    service.findWorkspaceCallers({ workspaceRoot: root, symbol: 'double' }),
+    service.findWorkspaceCallers({ workspaceRoot: root, symbol: 'triple' }),
+    service.findWorkspaceCallers({ workspaceRoot: root, symbol: 'gross' }),
+  ]);
+  assert.equal(warm.status, 'READY');
+  assert.equal(a.ok, true, a.reason);
+  assert.equal(b.ok, true, b.reason);
+  assert.equal(c.ok, true, c.reason);
+  assert.equal(a.report.total, 1);
+  assert.equal(b.report.total, 1);
+  assert.equal(c.report.total, 0);
 });

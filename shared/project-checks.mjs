@@ -29,9 +29,9 @@ const NAMES = { typecheck: 'the type check', lint: 'lint', test: 'tests', build:
 const MANAGERS = [['pnpm-lock.yaml', 'pnpm'], ['bun.lock', 'bun'], ['bun.lockb', 'bun'], ['yarn.lock', 'yarn'], ['package-lock.json', 'npm']];
 
 /** Files that say which packages a project needs. */
-const PACKAGES = /(^|\/)(pnpm-lock\.yaml|bun\.lockb?|yarn\.lock|package-lock\.json|npm-shrinkwrap\.json|Cargo\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|requirements[^/]*\.txt)$/;
+const PACKAGES = /(^|\/)(pnpm-lock\.yaml|bun\.lockb?|yarn\.lock|package-lock\.json|npm-shrinkwrap\.json|Cargo\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|requirements[^/]*\.txt|go\.sum|Gemfile\.lock)$/;
 /** Files that decide what a check looks at and how strict it is. */
-const SETTINGS = /(^|\/)((vite|vitest|jest|playwright|cypress|karma|ava|babel|eslint|stylelint|prettier|biome)(\.[\w-]+)*\.([cm]?[jt]s|jsonc?|ya?ml|toml)|\.(eslintrc|eslintignore|mocharc|nycrc|c8rc|stylelintrc|prettierrc|babelrc|swcrc)(\.\w+)*|[tj]sconfig[^/]*\.json|pytest\.ini|tox\.ini|setup\.cfg|pyproject\.toml|conftest\.py|\.coveragerc|mypy\.ini|ruff\.toml|[Mm]akefile)$/;
+const SETTINGS = /(^|\/)((vite|vitest|jest|playwright|cypress|karma|ava|babel|eslint|stylelint|prettier|biome)(\.[\w-]+)*\.([cm]?[jt]s|jsonc?|ya?ml|toml)|\.(eslintrc|eslintignore|mocharc|nycrc|c8rc|stylelintrc|prettierrc|babelrc|swcrc)(\.\w+)*|[tj]sconfig[^/]*\.json|pytest\.ini|tox\.ini|setup\.cfg|pyproject\.toml|conftest\.py|\.coveragerc|mypy\.ini|ruff\.toml|[Mm]akefile|\.rspec|\.golangci\.(ya?ml|toml|json))$/;
 /** The same, inside package.json. */
 const SETTINGS_FIELDS = ['jest', 'mocha', 'ava', 'nyc', 'c8', 'eslintConfig', 'eslintIgnore', 'babel'];
 
@@ -69,6 +69,13 @@ export async function findChecks(files, read, folder = '') {
     }
   }
   if (has('Cargo.toml')) checks.push({ kind: 'test', command: 'cargo test' });
+  // `go vet` compiles every package and its tests and flags suspicious code; `go test` then runs them.
+  if (has('go.mod')) checks.push({ kind: 'lint', command: 'go vet ./...' }, { kind: 'test', command: 'go test ./...' });
+  const inFolder = (pattern) => files.some((file) => file.startsWith(folder) && pattern.test(file.slice(folder.length)));
+  if (has('Gemfile')) {
+    if (inFolder(/^spec\/(?:.*\/)?[^/]*_spec\.rb$/)) checks.push({ kind: 'test', command: 'bundle exec rspec' });
+    else if (has('Rakefile') && inFolder(/^test\/(?:.*\/)?(?:test_[^/]*|[^/]*_test)\.rb$/)) checks.push({ kind: 'test', command: 'bundle exec rake test' });
+  }
   if (['pyproject.toml', 'setup.py', 'setup.cfg', 'pytest.ini', 'tox.ini', 'conftest.py', 'requirements.txt'].some(has)
     && files.some((file) => file.startsWith(folder) && /(^|\/)(test_[^/]*|[^/]*_test)\.py$/.test(file))) {
     checks.push({ kind: 'test', command: 'python3 -m pytest' });
@@ -290,6 +297,11 @@ function runInBox(shellCommand, { cwd, box, temp }, project, { timeoutMs, signal
       NO_COLOR: '1',
       TERM: 'dumb',
       CARGO_NET_OFFLINE: 'true',
+      // Go keeps its build cache in the home folder, which the sandbox cannot write, and must not fetch modules or toolchains.
+      GOCACHE: join(temp, 'go-build'),
+      GOFLAGS: '-mod=readonly',
+      GOPROXY: 'off',
+      GOTOOLCHAIN: 'local',
       // The sandbox hides ~/.ssh and ~/.gnupg, so git cannot sign the commits that tests make.
       GIT_CONFIG_COUNT: '2',
       GIT_CONFIG_KEY_0: 'commit.gpgSign', GIT_CONFIG_VALUE_0: 'false',

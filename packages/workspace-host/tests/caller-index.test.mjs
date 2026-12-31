@@ -23,7 +23,7 @@ function fixture(files) {
     program = ts.createProgram([...sources.keys()], options, host, program);
   }
   update(files);
-  return { update, ask: (symbol, path = null) => lookup(program, { symbol, path }) };
+  return { update, ask: (symbol, path = null, mode = 'callers') => lookup(program, { symbol, path, mode }) };
 }
 
 test('resolves bare and namespace calls through aliases, excluding shadowed and indirect calls', () => {
@@ -111,4 +111,52 @@ test('counts without disclosing unchecked files or unsafe paths, including beyon
   assert.equal(ask('unsafe').code, 'UNSAFE_PATH');
   update({ 'unsafe name.ts': "import { $f } from './a'; $f();" });
   assert.equal(ask('$f').code, 'UNSAFE_PATH');
+});
+
+test('supports overloaded functions, named function-expression self-references and single-counted JSX elements', () => {
+  const { ask } = fixture({
+    'parse.ts': [
+      'export function parse(input: string): number;',
+      'export function parse(input: number): string;',
+      'export function parse(input: string | number): number | string {',
+      "  return typeof input === 'string' ? Number(input) : String(input);",
+      '}',
+    ].join('\n'),
+    'recur.ts': 'export const run = function inner(n: number): number { return n > 0 ? inner(n - 1) : 0; };',
+    'ui.tsx': 'export function Badge({ children }: { children?: unknown }) { return children; }',
+    'app.tsx': [
+      "import { parse } from './parse';",
+      "import { Badge } from './ui';",
+      "import * as UI from './ui';",
+      'export function render() { parse("42"); return <><Badge>ok</Badge><UI.Badge>two</UI.Badge></>; }',
+    ].join('\n'),
+    'parse.test.ts': "import { parse } from './parse'; export const ok = parse(1);",
+  });
+  const callers = ask('parse');
+  assert.equal(callers.status, 'CALLERS', JSON.stringify(callers));
+  assert.equal(callers.report.declaration.line, 3);
+  assert.equal(callers.report.total, 2);
+  assert.deepEqual(callers.report.calls.map((c) => c.path), ['app.tsx', 'parse.test.ts']);
+
+  const refs = ask('parse', null, 'references');
+  assert.equal(refs.status, 'CALLERS', JSON.stringify(refs));
+  // Overload signature declarations must NOT be counted as references.
+  assert.equal(refs.report.total, 2);
+  assert.deepEqual(refs.report.calls.map((c) => c.path), ['app.tsx', 'parse.test.ts']);
+
+  const tests = ask('parse', 'parse.ts', 'affected-tests');
+  assert.equal(tests.status, 'CALLERS', JSON.stringify(tests));
+  assert.deepEqual(tests.report.calls.map((c) => c.path), ['parse.test.ts']);
+
+  // Named function expression self-call must appear in references as well as callers.
+  assert.equal(ask('run', 'recur.ts', 'callers').report.total, 1);
+  const runRefs = ask('run', 'recur.ts', 'references');
+  assert.equal(runRefs.status, 'CALLERS', JSON.stringify(runRefs));
+  assert.equal(runRefs.report.total, 1);
+  assert.equal(runRefs.report.calls[0].caller, 'inner');
+
+  // <Badge>ok</Badge> and <UI.Badge>two</UI.Badge> each count once (closing tags excluded).
+  const badgeRefs = ask('Badge', null, 'references');
+  assert.equal(badgeRefs.status, 'CALLERS', JSON.stringify(badgeRefs));
+  assert.equal(badgeRefs.report.total, 2);
 });

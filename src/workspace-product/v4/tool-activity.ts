@@ -58,6 +58,7 @@ const AGENT_PHASES: Readonly<Record<string, string>> = {
   escalate: 'Escalating to deep reasoning',
   failover: 'Switching to backup lane',
   compact: 'Compacting context',
+  continue: 'Continuing the job',
 };
 
 /** What to show for the engine's own steps, recorded as "Skimmer" or "Skimmer · Verify"; null for any other step. */
@@ -70,7 +71,7 @@ const PAST: Readonly<Record<string, string>> = {
   Running: 'Ran', Checking: 'Checked', Reading: 'Read', Editing: 'Edited', Searching: 'Searched', Exploring: 'Explored', Installing: 'Installed',
   Building: 'Built', Looking: 'Looked', Inspecting: 'Inspected', Rolling: 'Rolled', Updating: 'Updated', Generating: 'Generated', Starting: 'Started',
   Testing: 'Tested', Preparing: 'Prepared', Browsing: 'Browsed', Using: 'Used', Verifying: 'Verified', Scouting: 'Scouted', Resolving: 'Resolved',
-  Escalating: 'Escalated', Switching: 'Switched', Compacting: 'Compacted',
+  Escalating: 'Escalated', Switching: 'Switched', Compacting: 'Compacted', Continuing: 'Continued',
 };
 
 /** A step in a few plain words, with its file or command: "Reading cart.ts", then "Read cart.ts". */

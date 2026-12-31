@@ -48,24 +48,29 @@ export function testCounts(output: string): { readonly passed: number | null; re
 }
 
 export function checkResult(kind: CheckKind, ok: boolean, output: string, command: string): Pick<ProofCheck, 'status' | 'detail'> {
+  const clean = output.replace(/\x1b\[[\d;]*m/g, '');
   const label = command.length > 60 ? `${command.slice(0, 59)}…` : command;
   if (kind === 'tests') {
-    const { passed, failed } = testCounts(output);
+    const { passed, failed } = testCounts(clean);
     const parts = [failed ? `${failed} failed` : '', passed !== null ? `${passed} passed` : ''].filter(Boolean);
-    if (!ok || failed || /^FAIL\b/m.test(output)) return { status: 'failed', detail: failed ? parts.join(' · ') : label };
-    const empty = /\b(?:0|no) tests?\b|^#\s*tests\s+0\b/im.test(output);
-    const goPassed = /^go\s+test\b/.test(command) && /^ok\s+\S+\s+(?:[\d.]+s|\(cached\))/m.test(output);
+    const hasFailureMarker = /^(?:FAIL\b|---\s*FAIL:|test result:\s*FAILED\b)/m.test(clean);
+    if (!ok || failed || hasFailureMarker) return { status: 'failed', detail: failed ? parts.join(' · ') : label };
+    const goPassed = /^go\s+test\b/.test(command) && /^ok\s+\S+\s+(?:[\d.]+s|\(cached\))/m.test(clean);
+    const empty = !goPassed && /\b(?:0|no) tests?\b|^#\s*tests\s+0\b|^running\s+0\s+tests\b/im.test(clean);
     if (empty || (!passed && !goPassed)) return { status: 'unverified', detail: 'No passing tests confirmed' };
     return { status: 'passed', detail: parts.join(' · ') || label };
   }
   if (kind === 'typecheck') {
-    const errors = output.match(/error TS\d+/g)?.length;
+    const tsErrors = clean.match(/error TS\d+/g)?.length ?? 0;
+    const pyrightSummary = clean.match(/\b(\d+)\s+errors?,\s+\d+\s+warnings?/i);
+    const mypyErrors = clean.match(/:\d+(?::\d+)?:\s*error:/g)?.length ?? 0;
+    const errors = tsErrors || (pyrightSummary ? Number(pyrightSummary[1]) : 0) || mypyErrors;
     if (errors) return { status: 'failed', detail: `${errors} ${errors === 1 ? 'error' : 'errors'}` };
   }
   return { status: ok ? 'passed' : 'failed', detail: label };
 }
 
-const OWN_STATUS: Readonly<Record<string, CheckStatus>> = { passed: 'passed', broken: 'failed', 'not-run': 'not-run' };
+const OWN_STATUS: Readonly<Record<string, CheckStatus>> = { passed: 'passed', fixed: 'passed', broken: 'failed', 'not-run': 'not-run' };
 const WORST: readonly CheckStatus[] = ['passed', 'not-run', 'unverified', 'failed'];
 
 /** What SkimpCode's own check says about each thing it ran, in its second paragraph (`findings` in electron/agent-checks.ts). */

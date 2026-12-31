@@ -42,13 +42,13 @@ import {
   writeSync,
 } from 'node:fs';
 import os from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { autoRouteTurn, isReaSwarmPrompt, runReaSwarmLocalCommand } from './workspace-routing.js';
 import { localCheckId } from '../shared/local-workspace-checks.js';
 import { parseCallerQuery } from '../packages/workspace-host/src/caller-query.mjs';
 import { resetTime, usageLimit } from '../shared/agent-runtime/limits.mjs';
-import { agentTurn, clipToolOutput, failureReason, toolTarget, type AgentCli, type AgentStep, type AgentTotals } from '../shared/agent-runtime/turn.mjs';
+import { agentTurn, clipToolOutput, failureReason, toolTarget, type AgentCli, type AgentStep, type AgentTasks, type AgentTotals } from '../shared/agent-runtime/turn.mjs';
 import { startWatchdog } from '../shared/agent-runtime/watchdog.mjs';
 import { savedDataProblem } from '../shared/saved-data.mjs';
 import { toolPreview, type PlanItem } from '../shared/tool-preview.js';
@@ -100,6 +100,8 @@ export interface DesktopProviderTurnInput {
   readonly contractManaged?: boolean;
   /** Set by the host when Skimmer repairs its own turn: what the user asked for, so the model is picked for that. */
   readonly repairOf?: string;
+  /** Set by the host when Skimmer's own job goes on after it stopped halfway. */
+  readonly continues?: boolean;
   /** Prior rejection evidence supplied by the host after checking the signed turn and current checkout. */
   readonly previousVerification?: RepairEvidence;
   /** Set by the host: the project as it was before this turn, for checks that run after the agent is done. */
@@ -284,6 +286,10 @@ export interface DesktopProviderTurnOutput {
   /** The account's plan limits before and after the turn, when the agent logs them (Codex). */
   readonly planUsageBefore?: PlanUsage | null;
   readonly planUsage?: PlanUsage | null;
+  /** Steps the agent reported, starts and ends counted apart. */
+  readonly toolEvents?: number;
+  /** Why the work is not done although the agent stopped, or ''. */
+  readonly unfinished?: string;
 }
 
 /** An agent thread's running token totals, and the context its last model call sent. */
@@ -613,10 +619,10 @@ export async function availableTakeoverLocals(
   return (await localModel(null, load)) ? ['ollama'] : [];
 }
 
-/** A key `islx-desktop-services` stores as `smart-router/<name>.key`, or its environment variable; none while metered APIs are off. */
+/** A key `islx-desktop-services` stores as `smart-router/<name>.key`, or its environment variable; none while metered APIs are off, except for a Token Pass. */
 function resolveFileKey(stateDir: string, name: string, envName: string): string | null {
   const store = getSmartRouterStore(stateDir);
-  if (!store.allowsMeteredApi()) return null;
+  if (!(name === 'tokenpass' ? store.allowsTokenPass() : store.allowsMeteredApi())) return null;
   try {
     const file = join(stateDir, 'smart-router', `${name}.key`);
     if (existsSync(file)) {
@@ -696,7 +702,7 @@ const CLAUDE_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
  * workflows on; the launch reads `--setting-sources project,local`, so the user's own enableWorkflows never
  * loads and it rides here. One `--settings` carries every setting.
  */
-export function claudeEffortArgs(effort: string | null | undefined, fastMode?: boolean, editCommand?: string, rulesCommand?: string): string[] {
+export function claudeEffortArgs(effort: string | null | undefined, fastMode?: boolean, editCommand?: string, rulesCommand?: string, showThinking?: boolean): string[] {
   const settings: Record<string, unknown> = {};
   if (rulesCommand) {
     Object.assign(settings, claudeSettings(rulesCommand)); // the edit check comes after it, inside the gate
@@ -707,6 +713,7 @@ export function claudeEffortArgs(effort: string | null | undefined, fastMode?: b
   }
   if (effort === 'ultra') settings.enableWorkflows = true;
   if (fastMode) settings.fastMode = true;
+  if (showThinking) settings.showThinkingSummaries = true;
   return [
     ...(effort === 'ultra'
       ? ['--effort', 'ultracode']
@@ -745,6 +752,9 @@ function cliEnv(extra?: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   };
 }
 
+/** How often a thought in progress is shown again. */
+const THOUGHT_EVERY_MS = 200;
+
 /** How the app shows thinking: a finished step with its first sentence, and the rest underneath. */
 function thoughtStep(thought: string): AgentToolStep {
   const first = (thought.match(/^.{12,160}?[.!?](?=\s|$)/)?.[0] ?? thought.slice(0, 150)).trim();
@@ -778,6 +788,8 @@ async function streamCliProcessTurn(opts: {
   resumeId?: string | null;
   before?: ProviderUsage | null;
   stdin?: string;
+  /** The checklist of the thread, kept between its turns. */
+  tasks?: AgentTasks;
 }): Promise<DesktopProviderTurnOutput> {
   return new Promise<DesktopProviderTurnOutput>((resolvePromise, rejectPromise) => {
     const child =
@@ -801,18 +813,39 @@ async function streamCliProcessTurn(opts: {
       noticeMs: Infinity, // the app shows how long each step has been running
       onNotice: (note) => onTool({ id: `islx_watch_${randomUUID()}`, name: 'Stopped', target: note, done: true, ok: true }),
     });
+    let thinking: { id: string; text: string; at: number } | null = null;
+    /** Ends the thought on screen, with its final words when the agent gave them. */
+    const settleThought = (final = thinking?.text ?? '') => {
+      const said = final.replace(/[*#`>]+/g, '').replace(/\s+/g, ' ').trim();
+      const id = thinking?.at ? { id: thinking.id } : {};
+      thinking = null;
+      if (said) onTool({ ...thoughtStep(said), ...id });
+    };
     const reader = agentTurn({
       agent: opts.agent,
       name: providerName(opts.providerId),
       cwd: opts.cwd,
       resumeId: opts.resumeId,
       before: opts.before?.sessionId === opts.resumeId ? opts.before : null,
-      onDelta: opts.onDelta,
-      onThinking: (thought, isDelta) => { if (!isDelta) onTool(thoughtStep(thought)); },
+      tasks: opts.tasks,
+      onDelta: (delta) => {
+        if (thinking) settleThought();
+        opts.onDelta?.(delta);
+      },
+      onThinking: (thought, isDelta) => {
+        if (!isDelta) return settleThought(thought);
+        thinking ??= { id: `thought_${randomUUID()}`, text: '', at: 0 };
+        thinking.text += thought;
+        const said = thinking.text.replace(/[*#`>]+/g, '').replace(/\s+/g, ' ').trim();
+        if (!said || Date.now() - thinking.at < THOUGHT_EVERY_MS) return;
+        thinking.at = Date.now();
+        onTool({ id: thinking.id, name: 'Thought', target: said.length > 400 ? `…${said.slice(-400)}` : said, done: false, ok: true });
+      },
       onNote: (note) => onTool({ id: `note_${randomUUID()}`, name: 'Thought', target: note, done: true, ok: true }),
       // Writing a long file takes a while: show the step now, not when it runs.
       onStart: (tool) => onTool(shownStep(tool)),
       onTool: (tool) => {
+        if (thinking) settleThought();
         watchdog.tool(tool);
         onTool(shownStep(tool));
       },
@@ -822,7 +855,7 @@ async function streamCliProcessTurn(opts: {
     });
 
     const output = () => {
-      const { text, sessionId, usage, total, tokensUsed, cachedTokens } = reader.turn;
+      const { text, sessionId, usage, total, tokensUsed, cachedTokens, steps, unfinished } = reader.turn;
       const thread = sessionId ?? opts.resumeId ?? null;
       return {
         text,
@@ -833,20 +866,23 @@ async function streamCliProcessTurn(opts: {
         providerId: opts.providerId,
         modelId: opts.modelId,
         providerSessionId: sessionId,
+        toolEvents: steps,
+        unfinished,
         ...(total && thread ? { providerUsage: { sessionId: thread, ...total } } : {}),
       };
     };
 
     const fail = (message: string, extra?: Record<string, unknown>) => {
-      const { tokensUsed, cachedTokens, usage } = output();
+      const { tokensUsed, cachedTokens, usage, providerSessionId, providerUsage } = output();
       const { text, steps } = reader.turn;
-      rejectPromise(Object.assign(new Error(message), { tokensUsed, cachedTokens, usage, modelInvoked: Boolean(tokensUsed || text), toolEvents: steps, ...extra }));
+      rejectPromise(Object.assign(new Error(message), { partialText: text, providerSessionId, providerUsage, tokensUsed, cachedTokens, usage, modelInvoked: Boolean(tokensUsed || text), toolEvents: steps, ...extra }));
     };
 
     // A kept process hears many turns: this turn's listeners come off when it settles.
     const settle = (finish: () => void) => {
       if (settled) return;
       settled = true;
+      if (thinking) settleThought();
       watchdog.stop();
       opts.signal?.removeEventListener('abort', onAbort);
       stdout.off('data', onStdout);
@@ -1346,6 +1382,8 @@ interface EditHook {
   env: Readonly<Record<string, string>>;
   check(call: HookCall): Promise<string | null>;
   finish(): EditVerification;
+  /** Full paths of edits refused for where they go; the CLI never wrote them. */
+  declined(): readonly string[];
   release(): void;
 }
 
@@ -1395,7 +1433,10 @@ async function checkedNativeTurn(
       (error: unknown) => ({ out: null, error }),
     );
     let report = hook.finish();
-    const covered = new Set(report.paths.flatMap((path) => [resolve(root, path), resolve(physicalRoot, path)]));
+    const covered = new Set([
+      ...report.paths.flatMap((path) => [resolve(root, path), resolve(physicalRoot, path)]),
+      ...hook.declined().flatMap((path) => [path, resolve(root, relative(physicalRoot, path))]),
+    ]);
     if ([...observed].some((path) => !covered.has(path))) {
       report = {
         ...report,
@@ -2403,6 +2444,9 @@ export function createDesktopProviderRouter(options: {
     }
   };
 
+  /** Claude Code's checklist for each thread: a later turn only names the items it changes. */
+  const threadTasks = new Map<string, AgentTasks>();
+
   const startClaude = (
     bin: string,
     cwd: string,
@@ -2707,7 +2751,7 @@ export function createDesktopProviderRouter(options: {
                   ...(modelId && modelId !== 'default' && modelId !== 'claude-sonnet-4-5'
                     ? ['--model', modelId]
                     : []),
-                  ...claudeEffortArgs(effort, input.session?.fastMode, editHook?.command, rulesCommand),
+                  ...claudeEffortArgs(effort, input.session?.fastMode, editHook?.command, rulesCommand, skimmer),
                   // Marketplace originals this session's project installed (.islx/marketplace.json); the catalog never rides here.
                   ...pluginArgs,
                   ...(apiKeyTurn ? ['--max-budget-usd', String(API_KEY_TURN_BUDGET_USD)] : []),
@@ -2720,10 +2764,14 @@ export function createDesktopProviderRouter(options: {
                     workspaceRoot,
                     flags,
                     resumeThread,
-                    { ...input.accountEnv, ...editHook?.env },
+                    // Claude Code ends its turn while a background command still runs, and nobody would hear the result.
+                    { ...input.accountEnv, ...editHook?.env, ...(skimmer ? { CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' } : {}) },
                     forceFreshProcess,
                   );
+                  const tasks = threadTasks.get(resumeThread) ?? new Map();
+                  if (!input.continues) for (const task of tasks.values()) task.open = false; // a new message is a new job
                   accept = (id) => {
+                    if (id) setBoundedLru(threadTasks, id, tasks, MAX_CACHED_SYSTEM_CONTEXTS);
                     if (id && !resumeThread) {
                       setBoundedLru(
                         stableSystemContext,
@@ -2754,6 +2802,7 @@ export function createDesktopProviderRouter(options: {
                       onTool: input.onTool,
                       onUsage: input.onUsage,
                       agent: 'claude',
+                      tasks,
                       onEdit: observe,
                     });
                   } catch (err) {
@@ -2930,7 +2979,7 @@ export function createDesktopProviderRouter(options: {
             workspaceRoot,
             islx,
             input,
-            providerId: 'gemini-cli',
+            providerId: skimmer ? 'skimmer' : 'gemini-cli',
             modelId,
             effort,
             planning,

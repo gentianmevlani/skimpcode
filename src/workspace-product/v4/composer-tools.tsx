@@ -139,6 +139,14 @@ export function OpenRouterModelPicker({
     commitPick(id);
   }, [commitPick]);
 
+  const clearFilters = () => {
+    setQuery('');
+    setFreeOnly(false);
+    setAlphaOnly(false);
+    setProviderFilter(null);
+    setPendingAlpha(null);
+  };
+
   const listNav = useListNav({
     count: flatModels.length,
     open,
@@ -147,6 +155,10 @@ export function OpenRouterModelPicker({
       if (m) pick(m.id);
     },
     onClose: () => {
+      if (pendingAlpha) {
+        setPendingAlpha(null);
+        return;
+      }
       setOpen(false);
       setPendingAlpha(null);
       requestAnimationFrame(() => triggerRef.current?.focus());
@@ -160,6 +172,7 @@ export function OpenRouterModelPicker({
         type="button"
         className="v4-model-btn"
         data-testid="openrouter-model-btn"
+        aria-label={`OpenRouter model: ${shortModelName(current, modelId)}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         title={`OpenRouter model: ${modelId}`}
@@ -169,7 +182,19 @@ export function OpenRouterModelPicker({
         <Icon name="down" />
       </button>
       {open ? (
-        <div ref={showComposerMenu} className="v4-pop v4-models" role="dialog" aria-label="Choose an OpenRouter model">
+        <div
+          ref={showComposerMenu}
+          className="v4-pop v4-models"
+          role="dialog"
+          aria-label="Choose an OpenRouter model"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && pendingAlpha) {
+              e.preventDefault();
+              e.stopPropagation();
+              setPendingAlpha(null);
+            }
+          }}
+        >
           <div className="v4-models-head">
             <label className="search-input">
               <Icon name="search" />
@@ -178,7 +203,7 @@ export function OpenRouterModelPicker({
                 data-testid="openrouter-model-search"
                 placeholder="Search models or providers"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setPendingAlpha(null); }}
                 onKeyDown={listNav.onKeyDown}
               />
             </label>
@@ -188,7 +213,7 @@ export function OpenRouterModelPicker({
                 data-testid="openrouter-provider-filter"
                 aria-label="Filter by OpenRouter provider"
                 value={activeProviderFilter}
-                onChange={(e) => setProviderFilter(e.target.value || null)}
+                onChange={(e) => { setProviderFilter(e.target.value || null); setPendingAlpha(null); }}
               >
                 <option value="">All providers ({allProviders.length})</option>
                 {allProviders.map((p) => (
@@ -198,14 +223,14 @@ export function OpenRouterModelPicker({
                 ))}
               </select>
               <div className="seg" role="group" aria-label="Filter">
-                <button type="button" className={!freeOnly && !alphaOnly ? 'active' : ''} onClick={() => { setFreeOnly(false); setAlphaOnly(false); }}>
+                <button type="button" aria-pressed={!freeOnly && !alphaOnly} className={!freeOnly && !alphaOnly ? 'active' : ''} onClick={() => { setFreeOnly(false); setAlphaOnly(false); setPendingAlpha(null); }}>
                   All
                 </button>
-                <button type="button" className={freeOnly ? 'active' : ''} onClick={() => { setFreeOnly(true); setAlphaOnly(false); }}>
+                <button type="button" aria-pressed={freeOnly} className={freeOnly ? 'active' : ''} onClick={() => { setFreeOnly(true); setAlphaOnly(false); setPendingAlpha(null); }}>
                   Free
                 </button>
                 <button type="button" aria-pressed={alphaOnly} className={alphaOnly ? 'active' : ''} onClick={() => {
-                  setAlphaOnly(true); setFreeOnly(false); setProviderFilter(null); setQuery(''); reload();
+                  setAlphaOnly(true); setFreeOnly(false); setProviderFilter(null); setQuery(''); setPendingAlpha(null); reload();
                 }}>Alpha</button>
               </div>
             </div>
@@ -222,8 +247,29 @@ export function OpenRouterModelPicker({
           <div className="v4-models-list" role="listbox" aria-label="OpenRouter models">
             {!models ? (
               <div className="v4-rail-empty">Loading the OpenRouter catalog…</div>
+            ) : models.length === 0 && error ? (
+              <div className="v4-rail-empty">
+                Could not load the OpenRouter model list. {error}{' '}
+                <button type="button" className="v4-link" onClick={reload}>Retry</button>
+              </div>
             ) : total === 0 ? (
-              <div className="v4-rail-empty">{alphaOnly && !query ? 'No Alpha models in the current catalog.' : `No model matches “${query || formatOpenRouterProvider(activeProviderFilter)}”.`}</div>
+              <div className="v4-rail-empty">
+                {alphaOnly && !query
+                  ? 'No Alpha models in the current catalog.'
+                  : freeOnly && !query
+                    ? `No free models found${activeProviderFilter ? ` for ${formatOpenRouterProvider(activeProviderFilter)}` : ''}.`
+                    : query || activeProviderFilter
+                      ? `No model matches “${query || formatOpenRouterProvider(activeProviderFilter)}”.`
+                      : 'No models available in the current catalog.'}
+                {query || freeOnly || alphaOnly || activeProviderFilter ? (
+                  <>
+                    {' '}
+                    <button type="button" className="v4-link" onClick={clearFilters}>
+                      Clear filters
+                    </button>
+                  </>
+                ) : null}
+              </div>
             ) : (() => {
               let flatIdx = 0;
               return groups.map((g) => (
@@ -295,6 +341,36 @@ interface SpeechRecognitionLike {
 }
 const MAX_TAKE_MS = 5 * 60_000;
 
+function speechErrorMessage(code: string): string {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Microphone permission was blocked. Allow microphone access in your browser settings and try again.';
+    case 'no-speech':
+      return 'Did not hear any speech. Check your microphone and try again.';
+    case 'audio-capture':
+      return 'No microphone was found. Connect or select a microphone and try again.';
+    case 'network':
+      return 'Speech recognition could not reach the network. Check your internet connection and try again.';
+    default:
+      return `Dictation stopped unexpectedly (${code}). Try again.`;
+  }
+}
+
+function micOpenErrorMessage(err: unknown): string {
+  const name = err instanceof Error ? err.name : '';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+    return 'Microphone access was denied. Allow microphone access in System Settings › Privacy & Security › Microphone.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return 'No microphone was found. Connect or select a microphone and try again.';
+  }
+  if (name === 'NotReadableError') {
+    return 'The microphone is busy in another app. Close the other app or choose another microphone.';
+  }
+  return `Could not open the microphone: ${err instanceof Error ? err.message : String(err)}`;
+}
+
 /**
  * Press to dictate, press again to stop. In the desktop app the take is recorded locally and
  * transcribed on this Mac via free local Whisper / Moonshine (or OpenAI / Groq if selected in
@@ -348,6 +424,7 @@ export function MicButton({
 
   const startDesktop = async () => {
     const access = await desk!.voiceMicAccess().catch(() => 'granted');
+    if (cancelled.current) return;
     if (access === 'denied' || access === 'restricted') {
       setState('idle');
       onError('Microphone access is off for SkimpCode. Turn it on in System Settings › Privacy & Security › Microphone.');
@@ -357,8 +434,14 @@ export function MicButton({
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (err) {
-      setState('idle');
-      onError(`Could not open the microphone: ${err instanceof Error ? err.message : String(err)}`);
+      if (!cancelled.current) {
+        setState('idle');
+        onError(micOpenErrorMessage(err));
+      }
+      return;
+    }
+    if (cancelled.current) {
+      stream.getTracks().forEach((t) => t.stop());
       return;
     }
     const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
@@ -373,8 +456,13 @@ export function MicButton({
         setState('idle');
         return;
       }
-      setState('transcribing');
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      if (blob.size === 0) {
+        setState('idle');
+        onError('Recording was too short. Speak for a moment, then press stop.');
+        return;
+      }
+      setState('transcribing');
       const prefs = readPrefs();
       try {
         const encoded = await blobToWav16k(blob);
@@ -394,9 +482,16 @@ export function MicButton({
       }
     };
     recorder.current = rec;
-    rec.start(1000);
-    setState('recording');
-    startTimer();
+    try {
+      rec.start(1000);
+      setState('recording');
+      startTimer();
+    } catch (err) {
+      stream.getTracks().forEach((t) => t.stop());
+      recorder.current = null;
+      setState('idle');
+      onError(micOpenErrorMessage(err));
+    }
   };
 
   const startBrowser = () => {
@@ -409,15 +504,21 @@ export function MicButton({
       for (let i = e.resultIndex; i < e.results.length; i += 1) if (e.results[i]!.isFinal) text += e.results[i]![0]!.transcript;
       if (text.trim() && !cancelled.current) onText(text.trim());
     };
-    rec.onerror = (e) => e.error !== 'aborted' && onError(`Speech recognition stopped: ${e.error}`);
+    rec.onerror = (e) => { if (e.error !== 'aborted') onError(speechErrorMessage(e.error)); };
     rec.onend = () => {
       stopTimer();
       setState('idle');
     };
     recognition.current = rec;
-    rec.start();
-    setState('recording');
-    startTimer();
+    try {
+      rec.start();
+      setState('recording');
+      startTimer();
+    } catch (err) {
+      recognition.current = null;
+      setState('idle');
+      onError(`Could not start dictation: ${err instanceof Error ? err.message : String(err)}`);
+    }
   };
 
   const start = () => {
@@ -468,7 +569,7 @@ export function MicButton({
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </span>
       ) : state === 'transcribing' ? (
-        <span className="v4-mic-time">Transcribing…</span>
+        <span className="v4-mic-time" role="status">Transcribing…</span>
       ) : null}
       <button
         type="button"
@@ -499,8 +600,9 @@ export function PlanModeButton({ active, onToggle }: { readonly active: boolean;
       type="button"
       className={`plan-toggle${active ? ' active' : ''}`}
       data-testid="plan-toggle"
-      title={active ? 'Plan mode on: the agent plans read-only, then waits for your approval' : 'Plan mode off'}
+      title={active ? 'Plan mode on: the agent plans read-only, then waits for your approval' : 'Plan mode off · Turn on to review a step-by-step plan before the agent edits files'}
       aria-label="Plan mode"
+      aria-description="Agent drafts a read-only plan for your approval before editing files"
       aria-pressed={active}
       onClick={onToggle}
     >

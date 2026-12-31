@@ -2,7 +2,7 @@
 import type { ConversationThread, ConversationTurn, TurnTokenUsage } from '../workspaceClient';
 import { isVerifiedReuseTurn } from '../workspaceClient';
 import { agentPhase } from './tool-activity';
-import { compactTokens } from './usage-meter';
+import { compactTokens, knownContextWindow } from './usage-meter';
 
 export interface XrayTotals {
   readonly input: number;
@@ -26,11 +26,13 @@ export interface Xray {
   readonly local: { readonly inspections: number; readonly runs: number };
   readonly totals: XrayTotals;
   readonly turns: readonly XrayTurn[];
+  /** Share of all prompt input tokens served from prompt cache (0-100), or null if no prompt input was measured. */
+  readonly cacheHitPct: number | null;
   /** The latest measured turn's context fill. */
   readonly context: { readonly tokens: number; readonly window: number | null; readonly pct: number | null } | null;
 }
 
-export function conversationXray(thread: Pick<ConversationThread, 'turns'> | null | undefined): Xray {
+export function conversationXray(thread: Partial<Pick<ConversationThread, 'turns' | 'providerId' | 'modelId'>> | null | undefined): Xray {
   const totals = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, costUsd: 0, pricedTurns: 0, measuredTurns: 0 };
   const turns: XrayTurn[] = [];
   const local = { inspections: 0, runs: 0 };
@@ -54,11 +56,16 @@ export function conversationXray(thread: Pick<ConversationThread, 'turns'> | nul
   }
   const last = [...turns].reverse().find((t) => t.usage.contextTokens !== null);
   const tokens = last?.usage.contextTokens ?? 0;
-  const window = last?.usage.contextWindow ?? null;
+  const lastProvider = last?.turn.providerId ?? thread?.providerId ?? '';
+  const lastModel = last?.turn.capital?.executedModelId ?? (lastProvider === thread?.providerId ? thread?.modelId : null);
+  const window = last?.usage.contextWindow ?? (lastProvider ? knownContextWindow(lastProvider, lastModel) : null);
+  const totalPromptInput = totals.input + totals.cacheRead + totals.cacheWrite;
+  const cacheHitPct = totalPromptInput > 0 && totals.cacheRead > 0 ? Math.min(100, Math.round((totals.cacheRead / totalPromptInput) * 100)) : null;
   return {
     local,
     totals,
     turns,
+    cacheHitPct,
     context: last ? { tokens, window, pct: window ? Math.min(100, Math.round((tokens / window) * 100)) : null } : null,
   };
 }
@@ -75,9 +82,13 @@ export function XrayChip({ thread, open, onToggle }: { readonly thread: Conversa
   if (!x.totals.measuredTurns && !local) return null;
   const pct = x.context?.pct ?? null;
   const parts = [
-    !x.totals.measuredTurns ? local + (local === 1 ? ' local turn' : ' local turns') :
-      x.totals.pricedTurns === x.totals.measuredTurns ? usd(x.totals.costUsd) :
-        compactTokens(x.totals.input + x.totals.cacheRead + x.totals.cacheWrite + x.totals.output) + ' tokens',
+    !x.totals.measuredTurns
+      ? local + (local === 1 ? ' local turn' : ' local turns')
+      : x.totals.pricedTurns === x.totals.measuredTurns
+        ? usd(x.totals.costUsd)
+        : x.totals.pricedTurns > 0
+          ? `${usd(x.totals.costUsd)}+`
+          : compactTokens(x.totals.input + x.totals.cacheRead + x.totals.cacheWrite + x.totals.output) + ' tokens',
     pct !== null ? `${pct}% context` : x.context ? `${compactTokens(x.context.tokens)} context` : null,
   ].filter(Boolean);
   return (
@@ -140,7 +151,10 @@ export function XrayPanel({ thread, providerLabel, onFresh }: { readonly thread:
             </div>
             <div>
               <strong>{compactTokens(all)}</strong>
-              <small>tokens over {x.totals.measuredTurns} turn{x.totals.measuredTurns === 1 ? '' : 's'}</small>
+              <small>
+                tokens over {x.totals.measuredTurns} turn{x.totals.measuredTurns === 1 ? '' : 's'}
+                {x.cacheHitPct !== null ? ` · ${x.cacheHitPct}% cache hit` : ''}
+              </small>
             </div>
             {x.context ? (
               <div className={x.context.pct !== null && x.context.pct >= CONTEXT_WARN_PCT ? 'warn' : undefined}>

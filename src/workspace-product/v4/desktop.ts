@@ -22,6 +22,7 @@ import type { VibecheckBridge, VibeFinding, VibeScan } from '../../../shared/vib
 import type { PulseAnswer, PulseRequest } from '../../../shared/pulse-sites';
 import type { FeedId, FeedOptions, FeedResult } from '../../../shared/feeds/integration-feeds';
 import type { PinnedApp, PublicFeedId, PublicFeedRead } from '../../../shared/feeds/public-feeds';
+import type { Briefing } from '../../../shared/feeds/briefing';
 export type { FeedCatalogEntry, FeedId, FeedOptions, FeedResult };
 export type { VibeFinding, VibeScan };
 export type { DownloadedSkill, MarketplaceCatalog, MarketplaceInstall, MarketplaceListing, MarketplaceResult, MarketplaceVariant, MarketplaceVerification };
@@ -56,10 +57,13 @@ export interface ProviderKeys {
   readonly higgsfield?: { readonly configured: boolean; readonly source: KeySource };
   readonly elevenlabs?: { readonly configured: boolean; readonly source: KeySource };
   readonly xai?: { readonly configured: boolean; readonly source: KeySource };
+  readonly tokenpass?: { readonly configured: boolean; readonly source: KeySource };
   readonly allowEnvKeyOptIn: boolean;
   readonly zeroApiSpend: boolean;
   readonly subscriptionsOnly?: boolean;
   readonly openrouterDefaultModel: string;
+  /** What Agent SKIM1.0 runs on with a Vercel Token Pass. */
+  readonly tokenPassModel?: string;
   readonly encryptedAtRest: boolean;
 }
 
@@ -95,7 +99,7 @@ export interface GithubRepo {
   readonly defaultBranch: string;
   readonly pushedAt: string | null;
 }
-export type KeyProvider = 'openrouter' | 'cerebras' | 'openai' | 'groq' | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai';
+export type KeyProvider = 'openrouter' | 'cerebras' | 'openai' | 'groq' | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass';
 
 export type CreateKind = 'image' | 'logo' | 'video' | 'song' | 'voice' | 'document' | 'site' | 'slides';
 /** A website / deck crew's plan and who is building which section. */
@@ -212,6 +216,9 @@ export interface IslxDesktop extends DarwinShadowBridge {
   /** Studio Home's public feeds and pinned apps (electron/feeds/public-feeds-host.ts). */
   publicFeed?(id: PublicFeedId, force?: boolean): Promise<PublicFeedRead>;
   publicFeedOpen?(url: string): Promise<void>;
+  /** Latest's daily briefing as last written, and writing a new one with the person's own agent. */
+  briefing?(): Promise<Briefing>;
+  briefingWrite?(interests: string): Promise<Briefing>;
   windowColor?(color: string): void;
   working?(count: number): void;
   /** Writes what the window saved for itself (unsent words, settings) to disk now. */

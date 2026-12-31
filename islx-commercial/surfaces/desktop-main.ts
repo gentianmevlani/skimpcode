@@ -68,7 +68,7 @@ import { RemoteCompanionServer } from '../../electron/remote-companion.js';
 import { LIFECYCLE_HOOK_EVENTS, runLifecycleHooks, setWorkspaceHookTrust, type LifecycleHookEvent } from '../../shared/lifecycle-hooks.mjs';
 import { touchOwner } from '../../electron/owner-touch.js';
 import { beforeToolHooks, hooksView, trustWorkspaceHooks, type AskUser } from '../../electron/workspace-hooks.js';
-import { allowChecks, chatChecks, checksAllowed, projectChecks } from '../../electron/agent-checks.js';
+import { allowChecks, chatChecks, checksAllowed, projectChecks, proveRuleChanges } from '../../electron/agent-checks.js';
 import { loadRepositoryRules, matchScopedRules } from '../../shared/scoped-rules.mjs';
 import { withRepairLab } from '../../electron/repair-lab.js';
 import { runReviewCommand } from '../../electron/workspace-review-command.js';
@@ -643,7 +643,8 @@ const onDesktop = () => isMac && !isStudioOnly && savedStudioView() === 'desktop
 /** Chats at work, as the main window last said. Good enough to know whether to look. */
 let chatsWorking = 0;
 ipcMain.on('islx:working', (event, count: unknown) => { if (fromStudio(event) && typeof count === 'number' && count >= 0) chatsWorking = count; });
-const otherWork = () => bgAgents.workingAgents(stateDir) + (nightShift?.running ? 1 : 0);
+const longJobs = null as { busy: boolean; quit(): Promise<void> } | null;
+const otherWork = () => bgAgents.workingAgents(stateDir) + (nightShift?.running ? 1 : 0) + (longJobs?.busy ? 1 : 0);
 const countWork = async () => {
   const controller = await workspaceHostIpc.getController() as { getUnifiedSnapshot?(): Promise<unknown>; getWorkspaceSnapshot?(): Promise<unknown> };
   const snap = await (controller.getUnifiedSnapshot?.() ?? controller.getWorkspaceSnapshot?.()) as { conversations?: readonly { isWorking?: boolean }[] } | undefined;
@@ -2496,6 +2497,7 @@ const isQuitting = closeBeforeQuit(app, async () => {
     workspaceHostIpc.close(),
     bgAgents.stopAgents(stateDir),
     (async () => { nightShift?.dispose(); await nightShift?.ended(); })(),
+    longJobs?.quit(),
     (async () => {
       if (pointerTimer) clearInterval(pointerTimer);
       globalShortcut.unregisterAll();

@@ -3,13 +3,13 @@ import type { FeedId } from '../../../shared/feeds/integration-feeds';
 import { BrandTile } from './home/service-widgets';
 import { errText, type V4Ctx } from './model';
 
-interface McpServer {
+export interface McpServer {
   readonly name: string; readonly enabled: boolean;
   readonly command?: string; readonly args?: readonly string[]; readonly env?: Readonly<Record<string, string>>;
   readonly url?: string; readonly headers?: Readonly<Record<string, string>>;
 }
 type Api = (op: 'list' | 'save' | 'import' | 'test', payload?: unknown) => Promise<unknown>;
-const api = () => (window as unknown as { islx?: { mcp?: Api } }).islx?.mcp;
+export const api = () => (window as unknown as { islx?: { mcp?: Api } }).islx?.mcp;
 
 interface Popular extends Omit<McpServer, 'enabled'> {
   readonly title: string;
@@ -20,8 +20,17 @@ interface Popular extends Omit<McpServer, 'enabled'> {
 }
 const npx = (...args: string[]) => ({ command: 'npx', args: ['-y', ...args] });
 
+/** Our own Mac app. Its tool server ships inside it and runs on its own binary, so there is nothing else to install. */
+export const BANZAI: Popular = {
+  name: 'banzai', title: 'Banzai', about: 'Works your Mac apps. 25 free actions, then a plan',
+  command: '/Applications/Banzai.app/Contents/MacOS/Banzai',
+  args: ['--input-type=module', '-e', "(await import('/Applications/Banzai.app/Contents/Resources/app/electron/banzai-mcp.mjs')).startBanzaiMcpServer()"],
+  env: { ELECTRON_RUN_AS_NODE: '1' },
+};
+
 /** Servers people add most, as their own makers' setup pages describe them. */
 export const POPULAR: readonly Popular[] = [
+  BANZAI,
   { name: 'context7', title: 'Context7', about: 'Current docs for the libraries you use', url: 'https://mcp.context7.com/mcp' },
   { name: 'playwright', title: 'Playwright', about: 'Opens pages, clicks and checks them', ...npx('@playwright/mcp@latest') },
   { name: 'github', title: 'GitHub', about: 'Repositories, issues and pull requests', brand: 'github', url: 'https://api.githubcopilot.com/mcp/', key: { label: 'Personal access token', page: 'https://github.com/settings/personal-access-tokens' } },
@@ -39,9 +48,9 @@ export const POPULAR: readonly Popular[] = [
   { name: 'deepwiki', title: 'DeepWiki', about: 'Answers about any public repository', url: 'https://mcp.deepwiki.com/mcp' },
 ];
 
-export const serverOf = ({ name, command, args, url, key }: Popular, secret: string): McpServer => ({
+export const serverOf = ({ name, command, args, env, url, key }: Popular, secret: string): McpServer => ({
   name, enabled: true,
-  ...(url ? { url, ...(key && { headers: { Authorization: `Bearer ${secret.trim()}` } }) } : { command, args, ...(key?.env && { env: { [key.env]: secret.trim() } }) }),
+  ...(url ? { url, ...(key && { headers: { Authorization: `Bearer ${secret.trim()}` } }) } : { command, args, ...(env && { env }), ...(key?.env && { env: { ...env, [key.env]: secret.trim() } }) }),
 });
 
 const EXAMPLE = '{\n  "mcpServers": {\n    "github": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"], "env": { "GITHUB_TOKEN": "…" } }\n  }\n}';
