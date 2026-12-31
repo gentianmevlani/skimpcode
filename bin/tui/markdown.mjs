@@ -29,7 +29,7 @@ const CODE_KEYWORDS = new Set([
   'typeof', 'undefined', 'var', 'void', 'while', 'with', 'yield',
 ]);
 
-function highlightCodeLine(rawLine, lang, theme, codeBg) {
+export function highlightCodeLine(rawLine, lang, theme, codeBg) {
   const line = String(rawLine ?? '');
   const lowerLang = String(lang || '').toLowerCase();
 
@@ -61,6 +61,14 @@ function highlightCodeLine(rawLine, lang, theme, codeBg) {
     ) {
       tokens.push(`${fg(theme.textDim)}${ITALIC}${line.slice(i)}${NO_ITALIC}`);
       break;
+    }
+    // Block comments, and the ` * ` lines inside one
+    if ((line[i] === '/' && line[i + 1] === '*') || (line[i] === '*' && /^\s*\*(?:\s|\/|$)/.test(line) && !line.slice(0, i).trim())) {
+      const close = line.indexOf('*/', i);
+      const end = close < 0 ? line.length : close + 2;
+      tokens.push(`${fg(theme.textDim)}${ITALIC}${line.slice(i, end)}${NO_ITALIC}`);
+      i = end;
+      continue;
     }
     // Strings
     if (line[i] === '"' || line[i] === "'" || line[i] === '`') {
@@ -102,7 +110,7 @@ function highlightCodeLine(rawLine, lang, theme, codeBg) {
     }
     // Punctuation
     let j = i;
-    while (j < line.length && !/[A-Za-z0-9_$"''`#]/.test(line[j]) && !(line[j] === '/' && line[j + 1] === '/')) {
+    while (j < line.length && !/[A-Za-z0-9_$"''`#]/.test(line[j]) && !(line[j] === '/' && (line[j + 1] === '/' || line[j + 1] === '*'))) {
       j += 1;
     }
     if (j === i) j += 1;
@@ -200,6 +208,95 @@ export function codeBlocks(markdown) {
   return blocks;
 }
 
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+const COLUMN_GAP = 3;
+const MIN_COLUMN = 4;
+const BAR_WIDTH = 16;
+const AMOUNT = /^[~≈]?\s*([$€£]?)([\d,]*\.?\d+)\s*(%|[×x]|[A-Za-zµ][\w/]{0,7}|\/\s?\d+)?$/;
+/** Numbers that name a thing or a place. A bar for "line 480" would say nothing. */
+const NOT_AMOUNTS = /^(#|id|no\.?|number|line|port|year|date|pr|issue|ticket|version|step|rank|place|status|code|exit|page)$/i;
+
+const tableCells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|'));
+const plainCell = (cell) => cell.replace(/[*`]/g, '');
+
+/** The numbers in a column when they are amounts of one kind that can be compared by length, else null. */
+function columnAmounts(name, cells) {
+  const found = cells.map((cell) => plainCell(cell).trim().match(AMOUNT));
+  if (cells.length < 2 || NOT_AMOUNTS.test(plainCell(name).trim()) || found.some((m) => !m)) return null;
+  if (new Set(found.map((m) => m[1] + (m[3] || ''))).size > 1) return null;
+  const values = found.map((m) => Number(m[2].replace(/,/g, '')));
+  const counting = values.every((v, i) => v === values[0] + i);
+  return counting || Math.max(...values) === Math.min(...values) ? null : values;
+}
+
+/** Draws the table that starts at `lines[at]`, or returns null when there is none or it cannot fit. */
+function renderTable(lines, at, width, theme, surfaceBg) {
+  if (!lines[at].includes('|') || !lines[at + 1]?.includes('|') || !TABLE_RULE.test(lines[at + 1])) return null;
+  const head = tableCells(lines[at]);
+  const marks = tableCells(lines[at + 1]);
+  if (head.length !== marks.length) return null;
+  let next = at + 2;
+  const body = [];
+  for (; lines[next]?.includes('|') && !FENCE_RE.test(lines[next]); next += 1) {
+    const cells = tableCells(lines[next]);
+    body.push(head.map((_, c) => cells[c] || ''));
+  }
+
+  const inline = (cell) => renderInlineMarkdown(cell, theme, surfaceBg);
+  const room = width - COLUMN_GAP * (head.length - 1);
+  const natural = head.map((name, c) => Math.max(1, visibleWidth(plainCell(name)), ...body.map((row) => visibleWidth(inline(row[c])))));
+  const total = (cap) => natural.reduce((sum, w) => sum + Math.min(w, cap), 0);
+  let cap = Math.max(...natural);
+  while (cap > MIN_COLUMN && total(cap) > room) cap -= 1;
+  if (total(cap) > room) return null;
+  const widths = natural.map((w) => Math.min(w, cap));
+
+  const amounts = head.map((name, c) => columnAmounts(name, body.map((row) => row[c])));
+  const barW = Math.min(BAR_WIDTH, Math.floor((room - total(cap)) / Math.max(1, amounts.filter(Boolean).length)) - 1);
+  const bars = barW >= 6 ? amounts : [];
+  const bar = (c, r) => {
+    const eighths = Math.round((bars[c][r] / Math.max(...bars[c])) * barW * 8);
+    const text = '█'.repeat(eighths >> 3) + ['', '▏', '▎', '▍', '▌', '▋', '▊', '▉'][eighths % 8];
+    return ` ${fg(theme.primary)}${text}${' '.repeat(barW - text.length)}`;
+  };
+
+  /** A cell in as many lines as it needs. Inline code is drawn wider than it is written, so this may take a few tries. */
+  const fitted = (cell, w) => {
+    for (let wrapAt = w; wrapAt >= MIN_COLUMN; wrapAt -= 1) {
+      const parts = wrapPlainText(cell, wrapAt).map(inline);
+      if (parts.every((part) => visibleWidth(part) <= w)) return parts;
+    }
+    return [truncateAnsi(inline(cell), w)];
+  };
+  const draw = (cells, r = -1) => {
+    const tall = Math.max(...cells.map((parts) => parts.length));
+    return Array.from({ length: tall }, (_, y) => {
+      const columns = cells.map((parts, c) => {
+        const part = parts[y] || '';
+        const pad = ' '.repeat(Math.max(0, widths[c] - visibleWidth(part)));
+        const toRight = marks[c].endsWith(':') || (amounts[c] && !marks[c].startsWith(':'));
+        const tail = !bars[c] ? '' : r >= 0 && y === 0 ? bar(c, r) : ' '.repeat(barW + 1);
+        return `${bg(surfaceBg)}${toRight ? pad : ''}${part}${bg(surfaceBg)}${toRight ? '' : pad}${tail}`;
+      });
+      return `${columns.join(' '.repeat(COLUMN_GAP))}${RESET}`;
+    });
+  };
+
+  const rows = body.map((row) => row.map((cell, c) => fitted(cell, widths[c])));
+  const full = total(cap) + COLUMN_GAP * (head.length - 1) + bars.filter(Boolean).length * (barW + 1);
+  const rule = (color) => `${bg(surfaceBg)}${fg(color)}${'─'.repeat(full)}${RESET}`;
+  const loose = rows.some((row) => row.some((parts) => parts.length > 1));
+  const title = (name, c) => wrapPlainText(plainCell(name), widths[c]).map((part) => `${fg(theme.logoBright)}${BOLD}${part}${NO_BOLD}`);
+  return {
+    next,
+    rows: [
+      ...draw(head.map(title)),
+      rule(theme.border),
+      ...rows.flatMap((row, r) => [...(loose && r ? [rule(theme.codeBg)] : []), ...draw(row, r)]),
+    ],
+  };
+}
+
 /**
  * Renders Markdown text into an array of styled lines fitted to `maxWidth`.
  * `codeButton(n)` can return a styled button to draw on the top edge of code block `n`.
@@ -241,7 +338,8 @@ export function renderMarkdownLines(markdown, maxWidth, theme, surfaceBg, codeBu
     codeLines = [];
   };
 
-  for (const line of rawLines) {
+  for (let n = 0; n < rawLines.length; n += 1) {
+    const line = rawLines[n];
     const fenceMatch = line.match(FENCE_RE);
     if (fenceMatch && (!inFence || closesFence(fenceMatch, fenceTicks))) {
       if (!inFence) {
@@ -264,6 +362,13 @@ export function renderMarkdownLines(markdown, maxWidth, theme, surfaceBg, codeBu
 
     if (!line.trim()) {
       out.push('');
+      continue;
+    }
+
+    const table = renderTable(rawLines, n, width, theme, surfaceBg);
+    if (table) {
+      out.push(...table.rows);
+      n = table.next - 1;
       continue;
     }
 

@@ -16,7 +16,6 @@ import {
   indexWorkspaceFilesAsync,
   pickSmartRoute,
   resolveProviderChoice,
-  runLocalGitDiff,
 } from '../bin/tui/engine.mjs';
 import {
   getRenderCacheStats,
@@ -263,9 +262,6 @@ describe('SkimpCode OpenCode-grade CLI & TUI', () => {
 
     const cmdHits = fuzzyFilter(SLASH_COMMANDS, 'diff', (c) => `${c.cmd} ${c.desc}`);
     expect(cmdHits.some((c) => c.cmd === '/diff')).toBe(true);
-
-    const diffRes = await runLocalGitDiff(REPO_ROOT, 'package.json');
-    expect(diffRes.ok).toBe(true);
 
     const out = execFileSync(process.execPath, [join(REPO_ROOT, 'bin/skimpcode.mjs'), 'themes', '--json'], {
       cwd: REPO_ROOT,

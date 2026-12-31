@@ -6,7 +6,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { accessSync, constants, existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import os from 'node:os';
 import { delimiter, isAbsolute, join, relative, resolve } from 'node:path';
@@ -196,6 +196,18 @@ const CARRY_ON_PROVIDERS = ['codex', 'claude', 'agy', 'openrouter', 'cerebras', 
 const PROVIDER_NAMES = { codex: 'Codex', claude: 'Claude Code', agy: 'Antigravity' };
 export const providerName = (id) => PROVIDER_NAMES[id] || API_PROVIDERS[id]?.label || id;
 
+/**
+ * Who runs in `/race`: the model in use, then one from each plan, then models on this computer. Like auto's backups,
+ * API keys bill for each call, so one runs only when it is the model in use.
+ */
+export function pickRacers({ provider, model }, { choices = modelChoices(), availability = checkProviderAvailability(), limited = new Set(), max = 3 } = {}) {
+  const can = (m) => availability[m.provider] && !limited.has(m.provider);
+  const current = choices.find((m) => m.provider === provider && m.model === model) || { provider, model };
+  const plans = FAILOVER_PROVIDERS.map((id) => choices.find((m) => m.provider === id)).filter((m) => m && m.provider !== provider);
+  const local = choices.filter((m) => m.provider === 'ollama' && m !== current);
+  return [...(provider === 'auto' ? [] : [current]), ...plans, ...local].filter(can).slice(0, max).map((m) => ({ provider: m.provider, model: m.model }));
+}
+
 /** `pickSmartRoute`, moved past providers in `limited` (a Map or Set of ids). `exhausted` means nothing is left. */
 export function pickAvailableRoute({ limited, availability, allowAllBackups = false, ...ask }) {
   const pool = allowAllBackups ? CARRY_ON_PROVIDERS : FAILOVER_PROVIDERS;
@@ -206,9 +218,9 @@ export function pickAvailableRoute({ limited, availability, allowAllBackups = fa
   return next.provider === 'none' ? { ...first, exhausted: true } : { ...next, instead: first.provider };
 }
 
-export function runGitCommand(cwd, args, timeoutMs = 10_000) {
+export function runGitCommand(cwd, args, timeoutMs = 10_000, env = undefined) {
   return new Promise((done) => {
-    execFile('git', ['-C', cwd, ...args], { maxBuffer: 8 * 1024 * 1024, timeout: timeoutMs }, (err, stdout, stderr) => {
+    execFile('git', ['-C', cwd, ...args], { maxBuffer: 8 * 1024 * 1024, timeout: timeoutMs, env }, (err, stdout, stderr) => {
       done({
         code: err ? (typeof err.code === 'number' ? err.code : 1) : 0,
         stdout: String(stdout || ''),
@@ -1155,7 +1167,7 @@ export async function collectReviewDiff(cwd, { staged = false, base = '', file =
   const hasHead = (await runGitCommand(cwd, ['rev-parse', '--verify', '--quiet', 'HEAD'])).code === 0;
   const range = staged ? ['--cached'] : base ? [`${base}...HEAD`] : [hasHead ? 'HEAD' : EMPTY_TREE];
   // `--relative` keeps names resolvable from a subfolder; git reports them from the repository root otherwise.
-  const diffArgs = ['-c', 'core.quotePath=false', 'diff', '--relative'];
+  const diffArgs = ['-c', 'core.quotePath=false', 'diff', '--relative', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/'];
   const only = file ? ['--', file] : ['--'];
   const [diffRes, namesRes, newRes] = await Promise.all([
     runGitCommand(cwd, [...diffArgs, ...range, ...only]),
@@ -1221,21 +1233,76 @@ export async function runInstantLocalReview(cwd) {
   };
 }
 
-const DIFF_FENCE = '``````'; // longer than any fence inside a changed Markdown file
-
-/** Every uncommitted change, one file's, or just the staged ones (`--staged`), as a Markdown diff. Uses no model. */
-export async function runLocalGitDiff(cwd, targetArg = '') {
-  const target = String(targetArg || '').trim();
-  const staged = target === '--staged' || target === 'staged';
-  const changes = await collectReviewDiff(cwd, staged ? { staged } : { file: target });
-  if (!changes.ok) return { ok: false, markdown: `Could not read the changes: ${changes.error}` };
-  const body = changes.diff.trim();
-  if (!body) {
-    return { ok: true, markdown: target && !staged ? `\`${target}\` has not changed since your last commit.` : 'Nothing has changed since your last commit.' };
+/** Undoes one change on disk (`undo`), or puts it back. `patch` comes from `parseDiff`. Changes nothing unless all of it fits. */
+export async function applyChange(cwd, patch, { undo = false } = {}) {
+  const dir = mkdtempSync(join(os.tmpdir(), 'skimpcode-change-'));
+  const file = join(dir, 'change.patch');
+  try {
+    writeFileSync(file, patch, 'utf8');
+    return await applyPatch(cwd, file, ['--recount', ...(undo ? ['--reverse'] : [])]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
-  const clipped = body.length > 6000 ? `${body.slice(0, 6000)}\n... ${body.length - 6000} more characters. Run git diff to see them all.` : body;
-  const title = staged ? 'Staged changes' : target ? `Changes in \`${target}\`` : 'Your changes';
-  return { ok: true, markdown: `### ${title}\n\n${DIFF_FENCE}diff\n${clipped}\n${DIFF_FENCE}` };
+}
+
+async function applyPatch(cwd, file, args) {
+  const res = await runGitCommand(cwd, ['apply', '--whitespace=nowarn', ...args, file]);
+  return { ok: res.code === 0, error: res.stderr.trim().split('\n')[0] || '' };
+}
+
+/** New files over this size are not copied before every message, so `/undo` leaves them alone. */
+const SNAPSHOT_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Remembers what the files in `cwd` looked like, so a whole turn can be undone, whichever agent or command changed them.
+ * Git makes the copies, but into a temporary folder: the person's repository, staging area and history are not touched.
+ *
+ * `take()` gives an id for how things are now, or null outside git. `since(id)` gives `{ files, undo, redo }`, or null
+ * when nothing changed. Undo and redo change nothing unless all of it fits.
+ */
+export function openSnapshots(cwd) {
+  let dir = null;
+  let env = null;
+  let patches = 0;
+
+  const copy = async () => {
+    const where = await runGitCommand(cwd, ['rev-parse', '--path-format=absolute', '--git-path', 'index', '--git-path', 'objects']);
+    if (where.code !== 0) return null;
+    const [index, objects] = where.stdout.trim().split('\n');
+    if (!dir) {
+      dir = mkdtempSync(join(os.tmpdir(), 'skimpcode-undo-'));
+      mkdirSync(join(dir, 'objects'));
+      env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index'), GIT_OBJECT_DIRECTORY: join(dir, 'objects'), GIT_ALTERNATE_OBJECT_DIRECTORIES: objects };
+    }
+    // Starting from the real index means only files that differ from it are read.
+    if (existsSync(index)) {
+      copyFileSync(index, env.GIT_INDEX_FILE);
+      // Git reads a file again when it changed as late as the index did. A copy that looked newer would hide that edit.
+      const saved = Math.floor(statSync(index).mtimeMs / 1000);
+      utimesSync(env.GIT_INDEX_FILE, saved, saved);
+    }
+    const fresh = await runGitCommand(cwd, ['ls-files', '--others', '--exclude-standard', '-z', '--', '.']);
+    const huge = fresh.stdout.split('\0').filter((name) => name && (statSync(join(cwd, name), { throwIfNoEntry: false })?.size || 0) > SNAPSHOT_MAX_BYTES);
+    await runGitCommand(cwd, ['add', '--all', '--ignore-errors', '--', '.', ...huge.map((name) => `:(exclude,literal)${name}`)], 10_000, env);
+    const tree = await runGitCommand(cwd, ['write-tree'], 10_000, env);
+    return tree.code === 0 ? tree.stdout.trim() : null;
+  };
+  /** A full disk, or the app closing right now, costs the undo and never the message. */
+  const take = () => copy().catch(() => null);
+
+  const since = async (id) => {
+    const now = id && (await take());
+    if (!now || now === id) return null;
+    const names = await runGitCommand(cwd, ['diff', '--name-only', '--no-renames', '--relative', '-z', id, now, '--', '.'], 10_000, env);
+    const files = names.stdout.split('\0').filter(Boolean);
+    const patch = join(dir, `${(patches += 1)}.patch`);
+    // Git writes the file itself, so no byte of it is changed on the way.
+    const diff = await runGitCommand(cwd, ['diff', '--binary', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', `--output=${patch}`, id, now, '--', '.'], 10_000, env);
+    if (diff.code !== 0 || !files.length) return null;
+    return { files, undo: () => applyPatch(cwd, patch, ['--reverse']), redo: () => applyPatch(cwd, patch, []) };
+  };
+
+  return { take, since, close: () => dir && rmSync(dir, { recursive: true, force: true }) };
 }
 
 /** Extracts the last fenced code block from Markdown text for `/copy code`. */

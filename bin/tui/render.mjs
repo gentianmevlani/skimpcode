@@ -10,19 +10,24 @@ import {
   bg,
   blendHex,
   BOLD,
+  button,
   charDisplayWidth,
   cleanText,
   dropHits,
   fg,
   fillRow,
+  fmtElapsed,
   fmtTokens,
   getTheme,
   hit,
   ITALIC,
   LOGO_COMPACT,
   LOGO_FULL,
+  lrRow,
+  maskSecrets,
   NO_BOLD,
   NO_ITALIC,
+  plural,
   PROVIDER_NAMES,
   RESET,
   SAFETY,
@@ -34,6 +39,8 @@ import {
 } from './themes.mjs';
 import { SETUP_CHOICES } from './engine.mjs';
 import { renderMarkdownLines } from './markdown.mjs';
+import { CHAT_PLACES, drawTerrain, PANEL_PLACES, projectHills } from './terrain.mjs';
+import { activityRidge, canMove, glowTail, renderView, reveal, shimmer, sweep, TOOL_VERBS } from './views.mjs';
 
 export const SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
@@ -42,11 +49,13 @@ export const SLASH_COMMANDS = Object.freeze([
   { group: 'Chat', cmd: '/new', key: 'ctrl+x n', desc: 'Start a new chat' },
   { group: 'Chat', cmd: '/chats', alias: '/sessions', key: 'ctrl+x l', desc: 'Open an earlier chat' },
   { group: 'Chat', cmd: '/copy', key: 'ctrl+x y', desc: 'Copy the last reply' },
-  { group: 'Chat', cmd: '/undo', key: 'ctrl+x u', desc: 'Remove the last message (files stay changed)' },
-  { group: 'Chat', cmd: '/redo', key: 'ctrl+x r', desc: 'Put back what undo removed' },
+  { group: 'Chat', cmd: '/undo', key: 'ctrl+x u', desc: 'Take back the last message and its changes to files' },
+  { group: 'Chat', cmd: '/redo', key: 'ctrl+x r', desc: 'Repeat what undo took back' },
   { group: 'Chat', cmd: '/compact', key: 'ctrl+x c', desc: 'Forget older messages to save tokens' },
   { group: 'Chat', cmd: '/export', key: 'ctrl+x x', desc: 'Save this chat as a file' },
-  { group: 'Code', cmd: '/diff', key: '', desc: 'Show what changed' },
+  { group: 'Code', cmd: '/diff', key: 'ctrl+x d', desc: 'Go through what changed, leave notes, undo parts' },
+  { group: 'Code', cmd: '/race', key: '', desc: 'Ask several agents at once, then pick an answer' },
+  { group: 'Code', cmd: '/timeline', key: 'ctrl+x i', desc: 'See where the time went in the last reply' },
   { group: 'Code', cmd: '/review', key: 'ctrl+x v', desc: 'Check changes for keys and unsafe code' },
   { group: 'Code', cmd: '/editor', key: 'ctrl+x e', desc: 'Write your message in your own editor' },
   { group: 'Settings', cmd: '/mode', key: 'tab', desc: 'Choose Build, Plan, Review or Quick' },
@@ -54,6 +63,8 @@ export const SLASH_COMMANDS = Object.freeze([
   { group: 'Settings', cmd: '/safety', alias: '/sandbox', key: 'ctrl+x s', desc: 'Choose what may be changed' },
   { group: 'Settings', cmd: '/theme', alias: '/themes', key: 'ctrl+t', desc: 'Change the colors' },
   { group: 'Settings', cmd: '/sidebar', key: 'ctrl+x b', desc: 'Show or hide the side panel' },
+  { group: 'Settings', cmd: '/motion', key: '', desc: 'Turn the moving map and other motion off or on' },
+  { group: 'Settings', cmd: '/secrets', key: '', desc: 'Show API keys and passwords, or hide them again' },
   { group: 'Settings', cmd: '/mouse', key: '', desc: 'Turn clicking off to select text, or back on' },
   { group: 'More', cmd: '/thinking', key: 'ctrl+o', desc: "Show or hide the model's thinking" },
   { group: 'More', cmd: '/details', key: '', desc: 'Show or hide speed and other details' },
@@ -97,15 +108,6 @@ function getAgentMode(id) {
   return AGENT_MODES.find((m) => m.id === id) || AGENT_MODES[0];
 }
 
-function fmtElapsed(ms) {
-  if (!ms || ms < 100) return '0.1s';
-  if (ms < 10_000) return `${(ms / 1000).toFixed(1)}s`;
-  if (ms < 60_000) return `${Math.round(ms / 1000)}s`;
-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
-}
-
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 export function chatTitle(session) {
   const title = cleanText(session?.title || '').replace(/\n/g, ' ');
   return !title || title === 'New session' ? 'New chat' : title;
@@ -130,18 +132,6 @@ function safetyTag(state, theme) {
     label: unprotected ? 'No sandbox found' : SAFETY[id]?.label || id,
     color: unprotected || id === 'off' ? theme.warning : theme.textMuted,
   };
-}
-
-/** A small clickable button. Ends on the `surface` background. */
-function button(label, action, theme, surface, color = theme.text) {
-  return `${hit(action, `${bg(theme.bgHighlight)}${fg(color)} ${label} `)}${bg(surface)}`;
-}
-
-function lrRow(left, right, width, surfaceBg) {
-  const rw = visibleWidth(right);
-  const clippedLeft = truncateAnsi(left, Math.max(0, width - rw - (rw > 0 ? 1 : 0)), '…');
-  const gap = Math.max(0, width - visibleWidth(clippedLeft) - rw);
-  return fillRow(`${clippedLeft}${bg(surfaceBg)}${' '.repeat(gap)}${right}`, width, surfaceBg);
 }
 
 function centered(text, width, surfaceBg) {
@@ -216,7 +206,8 @@ function renderComposerBox(state, boxWidth, theme, { isHome = false } = {}) {
   if (search) {
     const match = search.match ? truncateAnsi(cleanText(search.match).replace(/\n/g, ' '), Math.max(8, innerW - 24)) : 'nothing found';
     rows.push(row(`${fg(theme.secondary)}${BOLD}Find an earlier message${NO_BOLD} ${fg(theme.text)}${cleanText(search.query)}▏ ${fg(theme.textMuted)}${match}`));
-  } else rows.push(row());
+  } else if (state.busy && !isHome) rows.push(row(`${fg(theme.primary)}${activityRidge(state.activity || [], innerW)}`));
+  else rows.push(row());
 
   const layout = layoutInputLines(state.input, state.cursorPos, innerW, isHome ? 3 : 4);
   layout.rows.forEach((line, i) => {
@@ -285,7 +276,6 @@ function isOpen(state, msg, part) {
   return Boolean(global) !== Boolean(state.flipped?.[part]?.has(msg));
 }
 
-const TOOL_VERBS = { Bash: 'Run', Glob: 'Find', Grep: 'Search', WebFetch: 'Open', WebSearch: 'Search the web for' };
 const MAX_TOOL_ROWS = 5;
 
 /** Draws one message. Finished messages are cached until something that changes their look does. */
@@ -293,8 +283,9 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
   const thinkingOpen = isOpen(state, msg, 'thinking');
   const toolsOpen = isOpen(state, msg, 'tools');
   const canCache = !msg.streaming;
+  const mask = state.showSecrets ? cleanText : (text) => maskSecrets(cleanText(text));
   const cacheKey = canCache
-    ? [idx, isLast, width, theme.id, state.showDetails, thinkingOpen, toolsOpen, msg.content?.length, msg.tools?.length, msg.thinking?.length].join('|')
+    ? [idx, isLast, width, theme.id, state.showSecrets, state.showDetails, thinkingOpen, toolsOpen, msg.content?.length, msg.tools?.length, msg.thinking?.length].join('|')
     : null;
 
   if (canCache) {
@@ -309,7 +300,7 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
   const out = [];
   const innerW = Math.max(16, width - 4);
   const spin = SPINNER_FRAMES[state.spinnerFrame % SPINNER_FRAMES.length];
-  const content = cleanText(msg.label || msg.content || '');
+  const content = mask(msg.label || msg.content || '');
   const copy = (surface) => `  ${button('Copy', `copy:${idx}`, theme, surface, theme.textMuted)} `;
   const codeButton = (n) => hit(`code:${idx}:${n}`, `${bg(theme.bgHighlight)}${fg(theme.textMuted)} Copy `);
   const buttonRow = (buttons, surface) => buttons.map(([label, action]) => button(label, action, theme, surface, theme.primary)).join('  ');
@@ -331,7 +322,7 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
     const status = msg.streaming
       ? `${fg(theme.warning)}${spin} running `
       : `${msg.ok ? `${fg(theme.accent)}✓ done` : `${fg(theme.error)}✗ failed (exit ${msg.code ?? 1})`}${copy(cardBg)}`;
-    out.push(lrRow(`${bar}${fg(theme.warning)}${BOLD}$ ${NO_BOLD}${fg(theme.logoBright)}${cleanText(msg.command || '').replace(/\n/g, ' ')}`, status, width, cardBg));
+    out.push(lrRow(`${bar}${fg(theme.warning)}${BOLD}$ ${NO_BOLD}${fg(theme.logoBright)}${mask(msg.command || '').replace(/\n/g, ' ')}`, status, width, cardBg));
     const all = content.split('\n');
     const shown = all.slice(0, toolsOpen ? 400 : 18);
     for (const line of shown) {
@@ -356,11 +347,11 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
       state.showDetails && msg.tokPerSec > 0 ? `${msg.tokPerSec} tok/s` : '',
       state.showDetails && msg.cachedTokens > 0 && msg.inputTokens > 0 ? `${Math.round((msg.cachedTokens / msg.inputTokens) * 100)}% cached` : '',
     ].filter(Boolean).join(' · ');
-    const right = msg.streaming ? `${fg(theme.primary)}${spin} ${seconds} ` : `${fg(theme.textDim)}${facts}${content ? copy(theme.bg) : ' '}`;
+    const right = msg.streaming ? `${fg(theme.primary)}${spin} ${seconds} ` : `${hit(`timeline:${idx}`, `${fg(theme.textDim)}${facts}`)}${content ? copy(theme.bg) : ' '}`;
     out.push(lrRow(`${bar}${BOLD}◆ ${modelLabel(msg.provider || state.provider, msg.model === 'smart' ? '' : msg.model)}${NO_BOLD}`, right, width, theme.bg));
 
     if (msg.thinking) {
-      const thinking = cleanText(msg.thinking);
+      const thinking = mask(msg.thinking);
       if (thinkingOpen) {
         out.push(row(hit(`think:${idx}`, `${fg(theme.secondary)}▾ ${ITALIC}Thinking${NO_ITALIC}`)));
         for (const line of wrapPlainText(thinking.slice(0, 4000), innerW - 2)) out.push(row(`  ${fg(theme.textDim)}${ITALIC}${line}${NO_ITALIC}`));
@@ -378,7 +369,7 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
     for (const tool of shown) {
       const icon = !tool.done ? `${fg(theme.warning)}${spin}` : tool.ok !== false ? `${fg(theme.accent)}✓` : `${fg(theme.error)}✗`;
       const verb = TOOL_VERBS[tool.name] || cleanText(tool.name || 'Step');
-      const target = cleanText(tool.target || '').replace(/\n/g, ' ');
+      const target = mask(tool.target || '').replace(/\n/g, ' ');
       const room = Math.max(10, innerW - visibleWidth(verb) - 5);
       const [first = '', ...rest] = toolsOpen ? wrapPlainText(target, room) : [truncateAnsi(target, room)];
       out.push(row(hit(`tools:${idx}`, `  ${icon} ${fg(theme.logoBright)}${BOLD}${verb}${NO_BOLD} ${fg(theme.textMuted)}${first}`)));
@@ -386,10 +377,13 @@ function renderSingleMessage(msg, idx, isLast, width, theme, state) {
     }
 
     if (content) {
-      for (const line of renderMarkdownLines(content, innerW, theme, theme.bg, codeButton)) out.push(row(line));
+      const lines = renderMarkdownLines(content, innerW, theme, theme.bg, codeButton);
+      const writing = msg.streaming && canMove(state) && tools.every((t) => t.done);
+      for (const line of writing ? glowTail(lines, theme) : lines) out.push(row(line));
     } else if (msg.streaming) {
       const active = tools.find((t) => !t.done);
-      out.push(row(`${fg(theme.textMuted)}${ITALIC}${active ? 'Working on it' : 'Thinking'}…${NO_ITALIC}`));
+      const text = active ? 'Working on it…' : 'Thinking…';
+      out.push(row(`${ITALIC}${canMove(state) ? shimmer(text, theme) : `${fg(theme.textDim)}${text}`}${NO_ITALIC}`));
     }
 
     if (state.showDetails) {
@@ -413,7 +407,9 @@ function renderMessageStream(messages, width, theme, state) {
   const out = [];
   for (let idx = 0; idx < messages.length; idx += 1) {
     if (idx > 0) out.push(fillRow('', width, theme.bg));
-    const lines = renderSingleMessage(messages[idx], idx, idx === messages.length - 1, width, theme, state);
+    const msg = messages[idx];
+    let lines = renderSingleMessage(msg, idx, idx === messages.length - 1, width, theme, state);
+    if (state.finished?.msg === msg) lines = sweep(lines, state.finished.at, msg.error || msg.ok === false ? theme.error : theme.primary);
     for (let j = 0; j < lines.length; j += 1) out.push(lines[j]);
   }
   return out;
@@ -421,8 +417,17 @@ function renderMessageStream(messages, width, theme, state) {
 
 /* ---------------- Side Panel ---------------- */
 
-/** Changed files and recent chats. Every row is clickable. */
-function renderSidebar(state, sideW, bodyH, theme) {
+const MIN_MAP_ROWS = 7;
+
+/** The start screen's map again, small enough to sit by a chat. The folder being worked in glows. */
+function chatMap(state, theme, { max, ...options }) {
+  const { heat = {}, working } = state;
+  const hills = projectHills(state.fileIndex, state.workspace?.modifiedFiles, { max, keep: Object.keys(heat) });
+  return hills.length ? drawTerrain({ hills, clock: state.clock, heat, working, theme, ...options }) : null;
+}
+
+/** Changed files, recent chats and, with `showMap`, the map in what is left. Every row is clickable. */
+function renderSidebar(state, sideW, bodyH, theme, showMap) {
   const sBg = theme.bgElevated;
   const innerW = Math.max(12, sideW - 3);
   const rows = [];
@@ -456,8 +461,13 @@ function renderSidebar(state, sideW, bodyH, theme) {
     push(hit(`session:${s.id}`, fillRow(`${mark}${truncateAnsi(chatTitle(s), innerW - 2)}${NO_BOLD}`, innerW, sBg)));
   }
 
-  while (rows.length < bodyH) push();
   const used = state.session.tokensUsed || 0;
+  const blank = bodyH - rows.length - (used > 0 ? 1 : 0);
+  const map = showMap && blank >= MIN_MAP_ROWS
+    ? chatMap(state, { ...theme, bg: sBg }, { cols: sideW - 1, rows: blank, max: 3, places: PANEL_PLACES, horizon: 0, scale: 0.55 })
+    : null;
+  for (let r = 0; map && r < blank; r += 1) rows.push(fillRow(`${fg(theme.border)}│${map.span(r, 0, sideW - 1)}`, sideW, sBg));
+  while (rows.length < bodyH) push();
   if (used > 0) {
     const reused = Math.min(99, Math.round(((state.session.cachedTokens || 0) / used) * 100));
     rows[bodyH - 1] = fillRow(`${fg(theme.border)}│ ${fg(theme.textDim)}${fmtTokens(used)} tokens used${reused > 0 ? `, ${reused}% cached` : ''}`, sideW, sBg);
@@ -591,7 +601,7 @@ function overlayModal(screenRows, state, cols, rows, theme) {
   const leftCol = Math.max(0, Math.floor((cols - modalW) / 2));
   const dimBg = bg(blendHex(theme.bg, '#000000', 0.35));
   const out = [...screenRows];
-  card.slice(0, rows - 1 - topRow).forEach((line, r) => {
+  reveal(card, state.enter?.menu ? state.enter.at : 0, { ...theme, bg: mBg }).slice(0, rows - 1 - topRow).forEach((line, r) => {
     out[topRow + r] = `${dimBg}${' '.repeat(leftCol)}${line}${dimBg}${' '.repeat(Math.max(0, cols - leftCol - modalW))}${RESET}`;
   });
   return out;
@@ -625,7 +635,7 @@ function renderStatusBar(state, cols, theme) {
 
 const STARTERS = [
   ['Explain this project', `say:${encodeURIComponent('Explain what this project does and how it is organized.')}`],
-  ['Run the tests and fix them', `say:${encodeURIComponent('Run the tests and fix what fails.')}`],
+  ['Run and fix tests', `say:${encodeURIComponent('Run the tests and fix what fails.')}`],
 ];
 
 /** Lays buttons out in centered rows that fit `width`. */
@@ -636,7 +646,7 @@ function buttonRows(buttons, width, theme) {
     if (used && used + visibleWidth(label) + 2 > width) rows.push([]);
     rows.at(-1).push(button(label, action, theme, theme.bg));
   }
-  return rows.map((row) => row.join('  '));
+  return rows.flatMap((row, i) => [...(i ? [''] : []), row.join('  ')]);
 }
 
 /** What to do when nothing can answer yet. Clicking a row copies its command. */
@@ -655,28 +665,47 @@ function setupRows(width, theme) {
   return [...rows, '', button('Check again', 'check', theme, theme.bg, theme.accent)];
 }
 
+/** The wordmark. `clock` sends a band of light across it now and then. */
+function logoRows(W, theme, clock) {
+  const rows = W >= 62 ? LOGO_FULL : LOGO_COMPACT;
+  const beam = clock === undefined ? -100 : ((clock % 9000) / 1100) * (rows[0].join('').length + 24) - 12;
+  return rows.map(([a, b], r) => {
+    let ink = '';
+    const letters = [...`${a}${b}`].map((ch, i) => {
+      const light = Math.max(0, 1 - Math.abs(i + r * 1.5 - beam) / 7);
+      const next = fg(blendHex(i < a.length ? theme.logoMuted : theme.logoBright, i < a.length ? theme.logoBright : theme.primary, Math.round(light * 6) / 6));
+      const out = next === ink ? ch : `${next}${ch}`;
+      ink = next;
+      return out;
+    });
+    return `${BOLD}${letters.join('')}${NO_BOLD}`;
+  });
+}
+
 function renderHome(state, W, bodyH, theme) {
   const composerW = Math.min(86, Math.max(20, W - 4));
   const composerLeft = Math.floor((W - composerW) / 2);
   const composer = renderComposerBox(state, composerW, theme, { isHome: true });
   // Until the first check finishes, a running Ollama has not been seen, so do not claim that nothing is set up.
-  const needsSetup = state.hydrated !== false && !Object.entries(state.availability || {}).some(([id, ok]) => ok && id !== 'auto');
+  const ready = Object.entries(state.availability || {}).filter(([id, ok]) => ok && id !== 'auto');
+  const needsSetup = state.hydrated !== false && !ready.length;
 
   const last = folderChats(state).find((s) => s.id !== state.session.id);
+  const sentence = (words, color) => wrapPlainText(words, composerW).map((line) => `${fg(color)}${line}`);
   const starters = [
     ...(last ? [['Continue last chat', `session:${last.id}`]] : []),
     ...(state.workspace?.modifiedFiles?.length ? [['Check my changes', 'cmd:/review']] : []),
     ...STARTERS,
+    ...(ready.length > 1 ? [['Race your agents', `fill:${encodeURIComponent('/race ')}`]] : []),
   ];
   const below = needsSetup
     ? setupRows(composerW, theme)
-    : [...buttonRows(starters, composerW, theme), '', `${fg(theme.textDim)}Click anything here, or type / for commands and @ to add a file`];
+    : [...buttonRows(starters, composerW, theme), '', ...sentence('Click anything here, or type / for commands and @ to add a file', theme.textDim)];
 
-  const logo = (W >= 62 ? LOGO_FULL : LOGO_COMPACT).map(([a, b]) => `${fg(theme.logoMuted)}${BOLD}${a}${fg(theme.logoBright)}${b}${NO_BOLD}`);
   const tagline = needsSetup
-    ? `${fg(theme.warning)}Connect a model to start. Any one of these is enough.`
-    : `${fg(theme.textMuted)}Say what you want changed. It edits the code in this folder.`;
-  const head = [...logo, '', tagline, ''];
+    ? sentence('Connect a model to start. Any one of these is enough.', theme.warning)
+    : sentence('Say what you want changed. It edits the code in this folder.', theme.textMuted);
+  const head = [...logoRows(W, theme, state.clock), '', ...tagline, ''];
 
   // The list opens below the box, in place of the suggestions, so the box stays still while typing.
   const list = renderAutocompletePopover(state, composerW, theme, Math.max(0, bodyH - composer.rows.length));
@@ -685,18 +714,38 @@ function renderHome(state, W, bodyH, theme) {
   const roomy = bodyH - head.length - composer.rows.length;
   const topPad = Math.max(0, Math.min(Math.floor((roomy - below.length - 1) / 2), roomy - tail.length));
 
-  const pad = ' '.repeat(composerLeft);
-  const lines = [
-    ...Array.from({ length: topPad }, () => fillRow('', W, theme.bg)),
-    ...head.map((line) => centered(line, W, theme.bg)),
+  // The map shows around a clear area that is as wide as the box, so nothing written here has lines behind it.
+  const content = [
+    ...head.map((line) => centered(line, composerW, theme.bg)),
+    ...composer.rows,
+    ...tail.map((line) => (list.length ? line : centered(line, composerW, theme.bg))),
   ];
-  const composerRow = lines.length;
-  lines.push(...composer.rows.map((line) => fillRow(`${pad}${line}`, W, theme.bg)));
-  lines.push(...tail.map((line) => (list.length ? fillRow(`${pad}${line}`, W, theme.bg) : centered(line, W, theme.bg))));
-  while (lines.length < bodyH) lines.push(fillRow('', W, theme.bg));
+  const right = composerLeft + composerW;
+  const [from, to] = [Math.max(0, composerLeft - 2), Math.min(W, right + 2)];
+  const map = drawTerrain({
+    cols: W,
+    rows: bodyH,
+    hills: projectHills(state.fileIndex, state.workspace?.modifiedFiles),
+    clock: state.clock,
+    rise: state.rise,
+    pointer: state.pointer,
+    keepOut: { left: from, right: to, top: topPad - 1, bottom: topPad + content.length },
+    theme,
+  });
+  const gap = (width) => `${bg(theme.bg)}${' '.repeat(width)}`;
+  const lines = [];
+  for (let r = 0; r < bodyH; r += 1) {
+    const line = content[r - topPad];
+    const clear = r >= topPad - 1 && r <= topPad + content.length;
+    lines.push(
+      clear
+        ? `${map.span(r, 0, from)}${gap(composerLeft - from)}${fillRow(line ?? '', composerW, theme.bg)}${gap(to - right)}${map.span(r, to, W)}`
+        : map.span(r, 0, W),
+    );
+  }
   return {
-    lines: lines.slice(0, bodyH),
-    cursor: { row: composerRow + composer.cursorLineIdx + 1, col: Math.min(W, composerLeft + composer.cursorColOffset + 1) },
+    lines,
+    cursor: { row: topPad + head.length + composer.cursorLineIdx + 1, col: Math.min(W, composerLeft + composer.cursorColOffset + 1) },
     maxScroll: 0,
   };
 }
@@ -736,13 +785,18 @@ function renderChat(state, W, bodyH, theme) {
   const start = Math.max(0, stream.length - streamH - scroll);
 
   const main = stream.slice(start, start + streamH).map((line) => fillRow(` ${line}`, mainW, theme.bg));
-  while (main.length < streamH) main.push(fillRow('', mainW, theme.bg));
+  // Below a short chat the ground goes on. A longer one leaves no room, and the map moves to the side panel.
+  const open = streamH - main.length;
+  const ground = open >= Math.max(MIN_MAP_ROWS, streamH * 0.3)
+    ? chatMap(state, theme, { cols: mainW, rows: streamH, max: CHAT_PLACES.length, places: CHAT_PLACES, horizon: main.length + 1, scale: Math.min(1, streamH / 32) })
+    : null;
+  while (main.length < streamH) main.push(ground ? ground.span(main.length, 0, mainW) : fillRow('', mainW, theme.bg));
   main.push(scroll > 0 ? centered(button('↓ Jump to latest', 'bottom', theme, theme.bg, theme.primary), mainW, theme.bg) : fillRow('', mainW, theme.bg));
   main.push(...list.map((line) => fillRow(` ${line}`, mainW, theme.bg)), ...waiting);
   const composerRow = 1 + main.length;
   main.push(...composer.rows.map((line) => fillRow(` ${line}`, mainW, theme.bg)));
 
-  const side = sideW ? renderSidebar(state, sideW, mainH, theme) : [];
+  const side = sideW ? renderSidebar(state, sideW, mainH, theme, !ground) : [];
   const lines = [header];
   for (let r = 0; r < mainH; r += 1) lines.push(`${main[r]}${side[r] ?? ''}`);
   return {
@@ -760,8 +814,12 @@ export function renderScreen(state, cols = 120, rows = 36) {
   const W = Math.max(24, cols);
   const H = Math.max(10, rows);
   const theme = getTheme(state.previewThemeId || state.themeId);
-  const screen = (state.session?.messages?.length ? renderChat : renderHome)(state, W, H - 1, theme);
-  let lines = [...screen.lines, renderStatusBar(state, W, theme)];
+  const drawMessage = (msg, id, width) => renderSingleMessage(msg, id, false, width, theme, state);
+  const screen = state.view
+    ? renderView(state, W, H - 1, theme, drawMessage)
+    : (state.session?.messages?.length ? renderChat : renderHome)(state, W, H - 1, theme);
+  const opening = state.enter && !state.enter.menu ? state.enter.at : 0;
+  let lines = [...reveal(screen.lines, opening, theme), renderStatusBar(state, W, theme)];
   if (state.modal) lines = overlayModal(lines.map(dropHits), state, W, H, theme);
 
   const zones = [];

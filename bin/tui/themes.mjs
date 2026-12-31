@@ -11,7 +11,65 @@ import { join } from 'node:path';
 export const TUI_CONFIG_PATH = join(os.homedir(), '.skimpcode', 'tui.json');
 export const TUI_SESSIONS_PATH = join(os.homedir(), '.skimpcode', 'tui-sessions.json');
 
+const DEFAULT_THEME = 'blueprint';
+
 export const THEMES = Object.freeze({
+  // The desktop app's Blueprint (src/workspace-product/v4/blueprint.css): cyan pencil on black paper, and orange only
+  // for what is running or waiting for the person.
+  blueprint: {
+    id: 'blueprint',
+    name: 'Blueprint',
+    tagline: 'Cyan pencil and chalk on black drafting paper',
+    bg: '#070909',
+    bgElevated: '#0b1214',
+    bgPanel: '#0d171a',
+    bgHighlight: '#132930',
+    bgInput: '#0a1113',
+    border: '#1c3d47',
+    borderActive: '#1bbfe3',
+    text: '#dfe7e8',
+    textMuted: '#93a8b0',
+    textDim: '#647b84',
+    primary: '#1bbfe3',
+    secondary: '#8fe9fb',
+    accent: '#7fdcae',
+    warning: '#ff7a3c',
+    error: '#ff7f86',
+    diffAddBg: '#0c211a',
+    diffAddFg: '#7fdcae',
+    diffDelBg: '#29151a',
+    diffDelFg: '#ff7f86',
+    codeBg: '#050707',
+    logoMuted: '#1bbfe3',
+    logoBright: '#ecefee',
+  },
+  onyx: {
+    id: 'onyx',
+    name: 'Onyx',
+    tagline: 'Black stone and bone white, almost no color',
+    bg: '#0b0b0c',
+    bgElevated: '#121214',
+    bgPanel: '#171719',
+    bgHighlight: '#26262a',
+    bgInput: '#101012',
+    border: '#2e2e33',
+    borderActive: '#e6e1d6',
+    text: '#e9e8e4',
+    textMuted: '#a09f9c',
+    textDim: '#737278',
+    primary: '#e6e1d6',
+    secondary: '#b5aea2',
+    accent: '#93c9a4',
+    warning: '#e0a458',
+    error: '#e58a84',
+    diffAddBg: '#13211a',
+    diffAddFg: '#93c9a4',
+    diffDelBg: '#2a1818',
+    diffDelFg: '#e58a84',
+    codeBg: '#080809',
+    logoMuted: '#737278',
+    logoBright: '#f4f2ec',
+  },
   'skimp-obsidian': {
     id: 'skimp-obsidian',
     name: 'Skimp Obsidian',
@@ -342,12 +400,12 @@ export const PROVIDER_NAMES = Object.freeze({
 });
 
 export function getTheme(id) {
-  return THEMES[id] || THEMES['skimp-obsidian'];
+  return THEMES[id] || THEMES[DEFAULT_THEME];
 }
 
 export function loadTuiConfig(configPath = TUI_CONFIG_PATH) {
   const defaults = {
-    theme: 'skimp-obsidian',
+    theme: DEFAULT_THEME,
     sidebarOpen: true,
     showDetails: false,
     provider: 'auto',
@@ -356,13 +414,18 @@ export function loadTuiConfig(configPath = TUI_CONFIG_PATH) {
     allowNetwork: false,
     agentMode: 'build',
     mouse: true,
+    motion: true,
+    showSecrets: false,
   };
   const saved = readSaved(configPath, 'terminal settings') ?? {};
-  return { ...defaults, ...saved, theme: THEMES[saved.theme] ? saved.theme : defaults.theme };
+  // Obsidian was the default before Blueprint, and it was saved along with any other setting. It moves over once, as
+  // in the desktop app. A theme chosen after that stays.
+  const chosen = THEMES[saved.theme] && (saved.themeChosen || saved.theme !== 'skimp-obsidian');
+  return { ...defaults, ...saved, theme: chosen ? saved.theme : defaults.theme };
 }
 
 export function saveTuiConfig(patch, configPath = TUI_CONFIG_PATH) {
-  const next = { ...loadTuiConfig(configPath), ...patch };
+  const next = { ...loadTuiConfig(configPath), themeChosen: true, ...patch };
   try {
     writeSaved(configPath, next);
   } catch (err) {
@@ -442,6 +505,17 @@ export function cleanText(str) {
   return stripAnsi(str).replace(/\t/g, '  ').replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, '');
 }
 
+const KEY_RE =
+  /\b(?:c?sk-(?=[\w-]*\d)[\w-]{20,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|npm_\w{30,}|[rsw][kh](?:_live|_test|sec)_\w{10,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{5,})/g;
+const KEY_LINE_RE = /^([+-]?\s*(?:export\s+)?[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)[A-Z0-9_]*=["']?)([^\s"'$]{8,})/gm;
+
+/** Shows API keys and passwords as dots of the same width, so they are safe on a shared screen or in a recording. */
+export function maskSecrets(text) {
+  return String(text ?? '')
+    .replace(KEY_LINE_RE, (_, name, value) => `${name}${'•'.repeat(value.length)}`)
+    .replace(KEY_RE, (key) => `${key.slice(0, 4)}${'•'.repeat(key.length - 4)}`);
+}
+
 /* ---------------- Clickable Text ---------------- */
 
 // Clickable text is wrapped in zero-width markers that move with it through padding, cutting, scrolling and the
@@ -477,7 +551,7 @@ export function takeHits(line, row, { mouse = null, hoverBg = '' } = {}) {
     const zone = { row, from: col, to: col + width - 1, action };
     if (action && width > 0) zones.push(zone);
     const hovered =
-      hoverBg && action && mouse?.y === row && mouse.x >= zone.from && mouse.x <= zone.to && !/^(cursor|noop|row|pick)\b/.test(action);
+      hoverBg && action && mouse?.y === row && mouse.x >= zone.from && mouse.x <= zone.to && !/^(cursor|noop|row|pick|vline)\b/.test(action);
     out += hovered ? withHoverBg(text, bg(hoverBg), out) : text;
     col += width;
   }
@@ -566,6 +640,33 @@ export function truncateAnsi(str, maxCols, ellipsis = '…') {
   return `${out}${ellipsis}${cutHit}${RESET}`;
 }
 
+/** The part of a styled row between two screen columns, in the colors it had there. A wide character cut in half is left out. */
+export function sliceAnsi(str, from, to) {
+  const s = String(str ?? '');
+  let styles = '';
+  let out = '';
+  let col = 0;
+  let i = 0;
+  while (i < s.length && col < to) {
+    if (s[i] === '\x1b') {
+      ANSI_RE.lastIndex = i;
+      const m = ANSI_RE.exec(s);
+      if (m?.index === i) {
+        if (out) out += m[0];
+        else styles = m[0] === RESET ? '' : styles + m[0];
+        i += m[0].length;
+        continue;
+      }
+    }
+    const ch = String.fromCodePoint(s.codePointAt(i));
+    const w = charDisplayWidth(ch.codePointAt(0));
+    if (col >= from && col + w <= to) out += ch;
+    col += w;
+    i += ch.length;
+  }
+  return `${styles}${out}${RESET}`;
+}
+
 /** Pads a styled line to an exact visual width using the given surface background color. */
 export function fillRow(content, width, surfaceBg) {
   const clipped = truncateAnsi(content, width, '');
@@ -576,6 +677,38 @@ export function fillRow(content, width, surfaceBg) {
   const normalized = surfaceBg ? clipped.replaceAll(RESET, `${RESET}${bgSeq}`) : clipped;
   return `${bgSeq}${normalized}${pad > 0 ? ' '.repeat(pad) : ''}${RESET}`;
 }
+
+/** Moves the colors of a styled row toward `color` by `amount`, 0 to 1. `layer` can limit it to `38` (text) or `48` (behind it). */
+export function tintAnsi(line, color, amount, layer = '[34]8') {
+  if (amount <= 0) return line;
+  const to = hexToRgb(color);
+  return line.replace(new RegExp(`\\x1b\\[(${layer});2;(\\d+);(\\d+);(\\d+)m`, 'g'), (_, kind, ...rgb) => {
+    const mixed = to.map((v, i) => Math.round(Number(rgb[i]) + (v - rgb[i]) * Math.min(1, amount)));
+    return `\x1b[${kind};2;${mixed.join(';')}m`;
+  });
+}
+
+/** A row with something at each end. The left side is cut when both do not fit. */
+export function lrRow(left, right, width, surfaceBg) {
+  const rw = visibleWidth(right);
+  const clippedLeft = truncateAnsi(left, Math.max(0, width - rw - (rw > 0 ? 1 : 0)), '…');
+  const gap = Math.max(0, width - visibleWidth(clippedLeft) - rw);
+  return fillRow(`${clippedLeft}${bg(surfaceBg)}${' '.repeat(gap)}${right}`, width, surfaceBg);
+}
+
+/** A small clickable button. Ends on the `surface` background. */
+export function button(label, action, theme, surface, color = theme.text) {
+  return `${hit(action, `${bg(theme.bgHighlight)}${fg(color)} ${label} `)}${bg(surface)}`;
+}
+
+export function fmtElapsed(ms) {
+  if (!ms || ms < 100) return '0.1s';
+  if (ms < 10_000) return `${(ms / 1000).toFixed(1)}s`;
+  if (ms < 60_000) return `${Math.round(ms / 1000)}s`;
+  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+}
+
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Word-wraps plain text to fit within `maxCols`. */
 export function wrapPlainText(text, maxCols) {

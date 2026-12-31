@@ -61,14 +61,45 @@ export function listSlashCommands(cwd, home = os.homedir()) {
   return [...seen.values()];
 }
 
-/** `/name rest` as that command's prompt, or null when it is not one. `$ARGUMENTS` takes the rest, `$1` to `$9` its words. */
+function splitArgs(input) {
+  const out = [];
+  let cur = '';
+  let quote = null;
+  let hasToken = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      else cur += ch;
+    } else if ((ch === '"' || ch === "'") && !cur && input.indexOf(ch, i + 1) !== -1) {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        out.push(cur);
+        cur = '';
+        hasToken = false;
+      }
+    } else {
+      cur += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) out.push(cur);
+  return out;
+}
+
+const SLASH_TOKEN = /\$ARGUMENTS|\$([1-9])(?!\d)/g;
+
+/** `/name rest` as that command's prompt, or null when it is not one. `$ARGUMENTS` takes the rest, `$1` to `$9` its words (respecting quotes). */
 export function expandSlashCommand(prompt, commands) {
   const m = prompt.trim().match(/^\/([a-z0-9][a-z0-9_.:-]*)(?:\s+([\s\S]*))?$/i);
-  const cmd = m && commands.find((c) => c.body && c.name === m[1].toLowerCase());
+  const name = m?.[1]?.toLowerCase();
+  const cmd = name && commands.find((c) => c.body && c.name.toLowerCase() === name);
   if (!cmd) return null;
   const args = (m[2] ?? '').trim();
-  const words = args ? args.split(/\s+/) : [];
-  const usesArgs = /\$ARGUMENTS|\$[1-9]/.test(cmd.body);
-  const out = cmd.body.replace(/\$ARGUMENTS/g, () => args).replace(/\$([1-9])/g, (_, n) => words[Number(n) - 1] ?? '');
+  const words = args ? splitArgs(args) : [];
+  const usesArgs = /\$ARGUMENTS|\$[1-9](?!\d)/.test(cmd.body);
+  const out = cmd.body.replace(SLASH_TOKEN, (tok, n) => (tok === '$ARGUMENTS' ? args : words[Number(n) - 1] ?? ''));
   return usesArgs || !args ? out : `${out}\n\n${args}`;
 }

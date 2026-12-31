@@ -4,7 +4,7 @@
  * The first frame paints from synchronous state. Git status, the file index, rules, hooks and Ollama
  * models load right after. `schedulePaint` caps redraws at 60 a second during fast replies.
  */
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { join, resolve } from 'node:path';
@@ -18,6 +18,7 @@ import {
 import { onSavedDataProblem } from '../../shared/saved-data.mjs';
 import {
   AGENT_MODES,
+  cleanText,
   loadTuiConfig,
   PROVIDER_NAMES,
   SAFETY,
@@ -25,7 +26,10 @@ import {
   THEME_LIST,
 } from './themes.mjs';
 import {
+  applyChange,
+  openSnapshots,
   checkProviderAvailability,
+  collectReviewDiff,
   copyToClipboard,
   createNewSession,
   exportSessionMarkdown,
@@ -39,10 +43,12 @@ import {
   loadSavedSessions,
   modelChoices,
   parseModelFlag,
+  pickRacers,
+  PROVIDER_IDS,
+  providerLimit,
   resolveProviderChoice,
   rememberNativeSession,
   runInstantLocalReview,
-  runLocalGitDiff,
   runSandboxedInlineShell,
   runStreamingTurn,
   stepQuestion,
@@ -60,13 +66,25 @@ import {
   renderScreen,
   SLASH_COMMANDS,
 } from './render.mjs';
+import { placeOf } from './terrain.mjs';
+import { canMove, changePatch, changeRows, ENTER_MS, FINISH_MS, parseDiff, pickedLines, reviewNotesPrompt, TIMELINE_MS } from './views.mjs';
 
 // 1000: clicks and wheel. 1003: movement, for highlighting what is under the pointer. 1006: exact positions.
 const MOUSE_ON = '\x1b[?1000h\x1b[?1003h\x1b[?1006h';
 const MOUSE_OFF = '\x1b[?1003l\x1b[?1000l\x1b[?1006l';
 // Own screen, whole pastes, and no line wrapping, so a character drawn wider than expected cannot break the layout.
-const SCREEN_ON = '\x1b[?1049h\x1b[?2004h\x1b[?7l\x1b[2J';
-const SCREEN_OFF = `${MOUSE_OFF}\x1b[?2004l\x1b[?7h\x1b[?25h\x1b[0m\x1b[?1049l`;
+// 1004: says when the window comes to the front or leaves it. 22t and 23t: keep the window's title, and give it back.
+const SCREEN_ON = '\x1b[?1049h\x1b[?2004h\x1b[?1004h\x1b[?7l\x1b[22;2t\x1b[2J';
+const SCREEN_OFF = `${MOUSE_OFF}\x1b[?1004l\x1b[?2004l\x1b[?7h\x1b[?25h\x1b[0m\x1b[23;2t\x1b[?1049l`;
+
+const TICK_MS = 80;
+const FRAME_MS = 33; // while something opens or finishes
+/** The map stands still after this long without a key or a mouse move, so an open window costs nothing. */
+const IDLE_MS = 30_000;
+/** A reply that took at least this long is worth a notice when another window is in front. */
+const NOTICE_MS = 5000;
+const SHOWS_NOTICES = ['iTerm.app', 'ghostty', 'WezTerm'].includes(process.env.TERM_PROGRAM);
+const SHOWS_PROGRESS = ['ghostty', 'WezTerm'].includes(process.env.TERM_PROGRAM);
 
 const REVIEW_PROMPT = 'Review my uncommitted changes for bugs, regressions, security problems and missing edge cases. Report only real issues, each with its file:line and a short fix. Do not change any files.';
 
@@ -124,8 +142,10 @@ export function parseInputChunk(buf) {
       if (m) {
         const params = m[1];
         const code = m[2];
-        if (code === 'A') events.push({ type: 'key', name: 'up' });
-        else if (code === 'B') events.push({ type: 'key', name: 'down' });
+        const shift = params === '1;2' ? { shift: true } : {};
+        if (code === 'A') events.push({ type: 'key', name: 'up', ...shift });
+        else if (code === 'B') events.push({ type: 'key', name: 'down', ...shift });
+        else if ((code === 'I' || code === 'O') && !params) events.push({ type: 'focus', on: code === 'I' });
         else if (code === 'C') events.push({ type: 'key', name: 'right' });
         else if (code === 'D') events.push({ type: 'key', name: 'left' });
         else if (code === 'H') events.push({ type: 'key', name: 'home' });
@@ -273,6 +293,21 @@ export function createFastInitialState(opts = {}) {
     sidebarOpen: cfg.sidebarOpen !== false,
     showDetails: Boolean(cfg.showDetails),
     showThinking: Boolean(cfg.showThinking),
+    showSecrets: Boolean(cfg.showSecrets),
+    motion: cfg.motion !== false,
+    clock: undefined, // time on the map, in milliseconds. Undefined holds everything still
+    rise: 1,
+    pointer: null,
+    heat: {}, // how warm each folder is on the map, 0 to 1, from the agent's steps in it
+    working: null, // `{ folder, file }` of the step that ran last, while a reply is running
+    enter: null, // `{ at, menu }` when a screen or menu opened
+    finished: null, // `{ msg, at }` of the reply that ended last
+    focused: true,
+    activity: [], // characters received in each moment of the running reply
+    view: null, // the screen over the chat: changes, race or timeline (views.mjs)
+    notes: [], // left on changed lines, until they are sent
+    undone: [], // changes taken back on the review screen, newest last
+    lastRace: null,
     flipped: { thinking: new WeakSet(), tools: new WeakSet() }, // messages opened or closed by a click
     mouseOn: cfg.mouse !== false,
     mouse: null,
@@ -368,12 +403,32 @@ export async function launchTui(opts = {}) {
   let paintTimer = null;
   let paintForcePending = false;
   let lastPaintAt = 0;
+  let shownTitle = '';
+  let lastInputAt = Date.now();
 
   const persistCurrentSession = () => {
     state.session.updatedAt = new Date().toISOString();
     const rest = state.sessions.filter((s) => s.id !== state.session.id);
     state.sessions = [state.session, ...rest];
     if (state.session.messages.length > 0) saveSession(state.session);
+  };
+
+  /** Starts something that moves for `ms`. Returns its start time, or 0 when nothing should move: then it is drawn as it ends. */
+  let movingUntil = 0;
+  const animate = (ms) => {
+    if (!canMove(state)) return 0;
+    movingUntil = Math.max(movingUntil, Date.now() + ms);
+    return Date.now();
+  };
+
+  /** Notices a screen or menu that was not there in the last frame. Going back from a screen to the chat is instant. */
+  let opened = { screen: null, menu: null };
+  const noticeOpening = () => {
+    const now = { screen: state.view || (state.session.messages.length ? state.session : null), menu: state.modal };
+    const menu = Boolean(now.menu && now.menu !== opened.menu);
+    const back = Boolean(opened.screen?.kind) && !state.view;
+    if (menu || (now.screen && now.screen !== opened.screen && !back)) state.enter = { at: animate(ENTER_MS), menu };
+    opened = now;
   };
 
   const paintNow = (forceFull = false) => {
@@ -385,6 +440,7 @@ export async function launchTui(opts = {}) {
     const doFull = forceFull || paintForcePending;
     paintForcePending = false;
     lastPaintAt = Date.now();
+    noticeOpening();
 
     const cols = process.stdout.columns || 120;
     const rows = process.stdout.rows || 36;
@@ -415,7 +471,11 @@ export async function launchTui(opts = {}) {
       out += `\x1b[${cursor.row};${cursor.col}H\x1b[?25h`;
     }
     out += '\x1b[?2026l';
+    const title = `${state.busy ? '● ' : ''}${chatTitle(state.session)} · SkimpCode`;
+    if (title !== shownTitle) out += `\x1b]2;${title}\x07`;
+    shownTitle = title;
     process.stdout.write(out);
+    if (Date.now() < movingUntil + FRAME_MS) paintTimer = setTimeout(paintNow, FRAME_MS); // the last one is past the end
   };
 
   /** Coalesces rapid bursts (SSE deltas, large pastes) to max 60fps while staying instant for keypresses. */
@@ -627,12 +687,36 @@ export async function launchTui(opts = {}) {
     showToast((await copyToClipboard(text)) ? `Copied ${what}` : 'Could not copy: no clipboard tool found');
   };
 
-  const showDiff = async (target = '') => {
-    const diff = await runLocalGitDiff(state.cwd, target);
-    state.session.zeroTokenChecks = (state.session.zeroTokenChecks || 0) + 1;
-    if (state.session.title === 'New session') state.session.title = target ? `Changes in ${target}` : 'My changes';
-    pushSystemMarkdown(diff.markdown, diff.ok ? 'accent' : 'error');
-    persistCurrentSession();
+  /** Reads the changes into the review screen again, staying on the same file and line. */
+  const loadChanges = async (view) => {
+    const res = await collectReviewDiff(state.cwd, { staged: view.staged });
+    if (state.view !== view) return;
+    const path = view.files[view.file]?.path || view.path;
+    view.loading = false;
+    view.error = res.ok ? '' : `Could not read the changes: ${res.error}`;
+    view.files = res.ok ? parseDiff(res.diff, { showSecrets: state.showSecrets }) : [];
+    const at = view.files.findIndex((f) => f.path === path || f.path.startsWith(`${path.replace(/\/$/, '')}/`));
+    if (path && at < 0 && res.ok && path === view.path) showToast(`${path} has not changed`);
+    if (at !== view.file) view.line = 0;
+    view.file = Math.max(0, at);
+    view.path = '';
+    const last = view.files[view.file] ? changeRows(view.files[view.file]).length - 1 : 0;
+    view.line = Math.max(0, Math.min(view.line, last));
+    view.anchor = view.line;
+    for (const note of state.notes) {
+      const file = view.files.find((f) => f.path === note.path);
+      const row = file ? changeRows(file).findIndex((l) => l.type !== 'hunk' && (l.newNo ?? l.oldNo) === note.to) : -1;
+      note.row = Math.max(0, row);
+    }
+    schedulePaint();
+  };
+
+  const openChanges = async (target = '') => {
+    const staged = target === '--staged' || target === 'staged';
+    const view = { kind: 'changes', staged, path: staged ? '' : target, files: [], file: 0, line: 0, anchor: 0, top: 0, notes: state.notes, undone: state.undone, draft: null, loading: true };
+    state.view = view;
+    schedulePaint();
+    await loadChanges(view);
   };
 
   const openSession = (chosen) => {
@@ -692,6 +776,9 @@ export async function launchTui(opts = {}) {
       showToast('Wait for the reply, or stop it first');
       return;
     }
+
+    // The rest is about the chat, or opens a screen of its own.
+    if (state.view && !['/theme', '/motion', '/secrets', '/mouse', '/help', '/keys', '/quit', '/exit'].includes(cmd)) closeView();
 
     if (cmd === '/quit' || cmd === '/exit') {
       cleanupAndExit(0);
@@ -773,7 +860,29 @@ export async function launchTui(opts = {}) {
       return;
     }
     if (cmd === '/diff') {
-      await showDiff(arg);
+      await openChanges(arg);
+      return;
+    }
+    if (cmd === '/race') {
+      await startRace(arg);
+      return;
+    }
+    if (cmd === '/timeline') {
+      openTimeline(state.session.messages.findLast((m) => m.role === 'assistant'));
+      return;
+    }
+    if (cmd === '/motion') {
+      state.motion = !state.motion;
+      saveTuiConfig({ motion: state.motion });
+      showToast(`Motion is ${state.motion ? 'on' : 'off'}`);
+      return;
+    }
+    if (cmd === '/secrets') {
+      state.showSecrets = !state.showSecrets;
+      saveTuiConfig({ showSecrets: state.showSecrets });
+      showToast(state.showSecrets ? 'API keys and passwords are readable on this screen now' : 'API keys and passwords show as dots');
+      if (state.view?.kind === 'changes') await loadChanges(state.view);
+      paintNow(true);
       return;
     }
     if (cmd === '/sidebar') {
@@ -852,6 +961,12 @@ export async function launchTui(opts = {}) {
         showToast('Nothing to undo');
         return;
       }
+      const change = turnChanges.get(state.session.messages.at(-1));
+      if (change && (undoAsked.change !== change || Date.now() - undoAsked.at > 15_000)) {
+        undoAsked = { change, at: Date.now() };
+        showToast(`Also puts back ${listFiles(change.files)}. /undo again to do it`, 15_000);
+        return;
+      }
       const popped = [];
       const last = state.session.messages.pop();
       if (last) popped.unshift(last);
@@ -861,7 +976,10 @@ export async function launchTui(opts = {}) {
       state.session.undoStack.push(popped);
       state.session.nativeSessionIds = {}; // the agent's own transcript still has what was removed
       persistCurrentSession();
-      showToast('Removed. Files stay as they are. /redo puts it back');
+      const res = await change?.undo();
+      if (res?.ok === false) turnChanges.delete(last); // so /redo leaves the files alone too
+      showToast(!change ? 'Removed. /redo puts it back' : res.ok ? `Put back ${listFiles(change.files)}. /redo repeats the change` : 'Only the message is gone. Its files changed again since, see /diff', 8000);
+      refreshChanges();
       return;
     }
     if (cmd === '/redo') {
@@ -873,7 +991,11 @@ export async function launchTui(opts = {}) {
       state.session.messages.push(...restored);
       state.session.nativeSessionIds = {};
       persistCurrentSession();
-      showToast('Put back');
+      const change = turnChanges.get(restored.at(-1));
+      const res = await change?.redo();
+      if (res?.ok === false) turnChanges.delete(restored.at(-1));
+      showToast(!change ? 'Put back' : res.ok ? `Changed ${listFiles(change.files)} again` : 'Only the message is back. Its files changed since, see /diff', 8000);
+      refreshChanges();
       return;
     }
     if (cmd === '/compact') {
@@ -964,6 +1086,7 @@ export async function launchTui(opts = {}) {
       shellMsg.code = res.code;
       shellMsg.content = res.output;
       shellMsg.backend = res.backend;
+      state.finished = { msg: shellMsg, at: animate(FINISH_MS) };
       state.session.zeroTokenChecks = (state.session.zeroTokenChecks || 0) + 1;
       state.busy = false;
       activeAbort = null;
@@ -996,97 +1119,232 @@ export async function launchTui(opts = {}) {
     });
 
     persistCurrentSession(); // so a crash or a closed window does not lose the message
-    const assistantMsg = {
-      role: 'assistant',
-      provider: state.provider,
-      model: state.model,
-      content: '',
-      thinking: '',
-      tools: [],
-      streaming: true,
-      startedAt: Date.now(),
-      matchedRules: [],
-      hookContextCount: 0,
-    };
+    const assistantMsg = newReply(state.provider, state.model);
     state.session.messages.push(assistantMsg);
     state.scrollOffset = 0;
-    state.busy = true;
-    state.busySince = Date.now();
-    activeAbort = new AbortController();
-    paintNow();
+    startWork();
 
-    const upsertTool = (tool) => {
-      const idx = assistantMsg.tools.findIndex((t) => t.id === tool.id);
-      if (idx >= 0) assistantMsg.tools[idx] = { ...assistantMsg.tools[idx], ...tool };
-      else assistantMsg.tools.push(tool);
-      schedulePaint();
-    };
-
-    const res = await runStreamingTurn({
-      cwd: state.cwd,
+    const before = await snapshots.take();
+    const res = await streamReply(assistantMsg, state.activity, {
       prompt,
-      provider: state.provider,
-      model: state.model,
-      carryOn: Boolean(opts['carry-on']),
       agentModeId: state.agentMode,
       sandboxMode: state.sandboxMode,
-      allowNetwork: state.allowNetwork,
       touchedFiles,
       history: priorHistory,
       sessionId: state.session.id,
       nativeSessions: state.session,
-      signal: activeAbort.signal,
-      onMeta: (meta) => {
-        assistantMsg.provider = meta.effectiveProvider || assistantMsg.provider;
-        assistantMsg.model = meta.effectiveModel;
-        assistantMsg.routeReason = meta.routeReason || '';
-        assistantMsg.resumedNative = Boolean(meta.resumedNative);
-        assistantMsg.matchedRules = meta.matchedRules || [];
-        assistantMsg.hookContextCount = meta.hookContextCount || 0;
-        schedulePaint();
-      },
-      onTool: upsertTool,
-      onNotice: (text) => showToast(text, 8000),
-      onAsk: askStep,
-      onThinking: (chunk, isDelta) => {
-        assistantMsg.thinking = isDelta ? `${assistantMsg.thinking}${chunk}` : chunk;
-        schedulePaint();
-      },
-      onDelta: (delta) => {
-        assistantMsg.content += delta;
-        schedulePaint();
-      },
     });
-
     if (!running) return; // closed meanwhile, and saved on the way out
-    assistantMsg.streaming = false;
-    assistantMsg.content =
-      [res.text || assistantMsg.content, res.error].filter((part) => part?.trim()).join('\n\n') || '(no output)';
-    assistantMsg.error = !res.ok && !res.cancelled;
-    assistantMsg.elapsedMs = res.elapsedMs;
-    assistantMsg.sandboxBackend = res.sandboxBackend;
-    assistantMsg.matchedRules = res.matchedRules || assistantMsg.matchedRules;
-    assistantMsg.tokensOut = res.outputTokens || 0;
-    assistantMsg.inputTokens = res.inputTokens || 0;
-    assistantMsg.cachedTokens = res.cachedTokens || 0;
-    assistantMsg.tokPerSec = res.tokPerSec || 0;
+    const change = await snapshots.since(before);
+    if (change) turnChanges.set(assistantMsg, change);
     rememberNativeSession(state.session, res);
+    countTokens(res);
+    endWork();
+    persistCurrentSession();
+    finishTurn(res.cancelled);
+  };
 
-    state.session.tokensUsed = (state.session.tokensUsed || 0) + (res.inputTokens || 0) + (res.outputTokens || 0);
-    state.session.cachedTokens = (state.session.cachedTokens || 0) + (res.cachedTokens || 0);
-    state.busy = false;
-    activeAbort = null;
+  const newReply = (provider, model) => ({
+    role: 'assistant',
+    provider,
+    model,
+    content: '',
+    thinking: '',
+    tools: [],
+    streaming: true,
+    startedAt: Date.now(),
+    matchedRules: [],
+    hookContextCount: 0,
+  });
+
+  const startWork = () => {
+    state.busy = true;
+    state.busySince = Date.now();
+    state.activity = [0];
+    activeAbort = new AbortController();
+    if (SHOWS_PROGRESS) process.stdout.write('\x1b]9;4;3\x07');
+    paintNow();
+  };
+
+  const refreshChanges = () => {
     void inspectWorkspaceStatus(state.cwd).then((ws) => {
       state.workspace = ws;
       schedulePaint();
     });
+  };
+
+  const endWork = () => {
+    state.busy = false;
+    state.working = null;
+    activeAbort = null;
+    if (SHOWS_PROGRESS) process.stdout.write('\x1b]9;4;0\x07');
+    refreshChanges();
+  };
+
+  /** What each reply did to the files, for /undo. Only while the app is open: later, the files have moved on. */
+  const snapshots = openSnapshots(state.cwd);
+  const turnChanges = new WeakMap();
+  let undoAsked = {};
+  const listFiles = (files) => (files.length > 2 ? `${files[0]} and ${files.length - 1} more files` : files.join(' and '));
+
+  const countTokens = (res) => {
+    state.session.tokensUsed = (state.session.tokensUsed || 0) + (res.inputTokens || 0) + (res.outputTokens || 0);
+    state.session.cachedTokens = (state.session.cachedTokens || 0) + (res.cachedTokens || 0);
+  };
+
+  /** Moves the glow on the map to the folder that a step is about, if it names one. */
+  const workIn = (target) => {
+    const place = placeOf(String(target || '').replaceAll(`${state.cwd}/`, ''), state.fileIndex);
+    if (!place) return;
+    state.working = place;
+    state.heat[place.folder] ??= canMove(state) ? 0.3 : 1;
+  };
+
+  /** Runs one turn and writes everything it sends into `msg` as it comes. `activity` counts how much arrives. */
+  const streamReply = async (msg, activity, turn) => {
+    const arrived = (n) => {
+      activity[Math.max(0, activity.length - 1)] = (activity.at(-1) || 0) + n;
+      schedulePaint();
+    };
+    const res = await runStreamingTurn({
+      cwd: state.cwd,
+      provider: msg.provider,
+      model: msg.model,
+      carryOn: Boolean(opts['carry-on']),
+      allowNetwork: state.allowNetwork,
+      signal: activeAbort.signal,
+      ...turn,
+      onMeta: (meta) => {
+        msg.provider = meta.effectiveProvider || msg.provider;
+        msg.model = meta.effectiveModel;
+        msg.routeReason = meta.routeReason || '';
+        msg.resumedNative = Boolean(meta.resumedNative);
+        msg.matchedRules = meta.matchedRules || [];
+        msg.hookContextCount = meta.hookContextCount || 0;
+        schedulePaint();
+      },
+      onTool: (tool) => {
+        const idx = msg.tools.findIndex((t) => t.id === tool.id);
+        const known = msg.tools[idx];
+        const next = { startedAt: Date.now(), ...known, ...tool };
+        if (next.done && !next.endedAt) next.endedAt = Date.now();
+        if (known) msg.tools[idx] = next;
+        else msg.tools.push(next);
+        if (!next.done || !known) workIn(next.target);
+        arrived(60);
+        if (next.done && state.view?.kind === 'changes' && state.view.draft === null) run(loadChanges(state.view)); // watch them come in
+      },
+      onNotice: (text) => showToast(text, 8000),
+      onAsk: askStep,
+      onThinking: (chunk, isDelta) => {
+        msg.thinking = isDelta ? `${msg.thinking}${chunk}` : chunk;
+        arrived(chunk.length);
+      },
+      onDelta: (delta) => {
+        msg.content += delta;
+        arrived(delta.length);
+      },
+    });
+    if (!running) return res;
+    msg.streaming = false;
+    msg.content = [res.text || msg.content, res.error].filter((part) => part?.trim()).join('\n\n') || '(no output)';
+    msg.error = !res.ok && !res.cancelled;
+    msg.elapsedMs = res.elapsedMs;
+    msg.sandboxBackend = res.sandboxBackend;
+    msg.matchedRules = res.matchedRules || msg.matchedRules;
+    msg.tokensOut = res.outputTokens || 0;
+    msg.inputTokens = res.inputTokens || 0;
+    msg.cachedTokens = res.cachedTokens || 0;
+    msg.tokPerSec = res.tokPerSec || 0;
+    state.finished = { msg, at: animate(FINISH_MS) };
+    return res;
+  };
+
+  /* ---------------- Race ---------------- */
+
+  const startRace = async (question) => {
+    if (!question) {
+      state.view = state.lastRace;
+      if (!state.view) setInput('/race ');
+      showToast(state.view ? 'Your last race' : 'Type your question after /race');
+      return;
+    }
+    if (state.busy) {
+      showToast('Wait for the reply, or stop it first');
+      return;
+    }
+    const racers = pickRacers(state, { limited: new Set(PROVIDER_IDS.filter((id) => id !== 'auto' && providerLimit(id))) });
+    if (racers.length < 2) {
+      showToast('A race needs two agents that are ready. /doctor shows which ones you have', 8000);
+      return;
+    }
+    const lanes = racers.map(({ provider, model }) => ({ place: 0, top: null, activity: [0], msg: newReply(provider, model) }));
+    state.view = { kind: 'race', question, lanes, focus: 0 };
+    state.lastRace = state.view;
+    startWork();
+    const { signal } = activeAbort;
+    const mentioned = extractMentionedFiles(question, state.cwd);
+    let finished = 0;
+    // They work in one folder at the same time, so none of them may write.
+    const readOnly = AGENT_MODES.find((m) => m.id === state.agentMode)?.defaultSandbox === 'read-only';
+    await Promise.all(lanes.map(async (lane, i) => {
+      lane.res = await streamReply(lane.msg, lane.activity, {
+        prompt: question,
+        agentModeId: readOnly ? state.agentMode : 'plan',
+        sandboxMode: 'read-only',
+        touchedFiles: mentioned,
+        history: state.session.messages,
+        sessionId: `${state.session.id}-race-${i}`,
+        nativeSessions: {},
+      });
+      if (lane.res.ok) lane.place = finished += 1;
+      lane.finishedAt = animate(FINISH_MS);
+      countTokens(lane.res);
+      schedulePaint();
+    }));
+    if (!running) return;
+    endWork();
+    finishTurn(signal.aborted);
+  };
+
+  /** Puts one agent's answer in the chat and carries on with that agent. */
+  const useAnswer = (index) => {
+    const { question, lanes } = state.view;
+    const lane = lanes[index];
+    if (!lane) return;
+    if (!lane.place) {
+      showToast(lane.msg.streaming ? 'This one is still working' : 'This one has no answer to use');
+      return;
+    }
+    if (state.busy) activeAbort.abort(); // the others can stop
+    if (state.session.title === 'New session') state.session.title = quickSessionTitle(question);
+    state.session.messages.push(
+      { role: 'user', content: question, agentMode: 'plan', files: extractMentionedFiles(question, state.cwd), time: nowTime() },
+      lane.msg,
+    );
+    state.session.undoStack = [];
+    state.session.nativeSessionIds = {}; // no other conversation knows this answer
+    rememberNativeSession(state.session, lane.res);
+    state.view = null;
+    state.lastRace = null;
+    state.scrollOffset = 0;
+    setModel({ provider: lane.msg.provider, model: lane.msg.model });
     persistCurrentSession();
-    finishTurn(res.cancelled);
+  };
+
+  const openTimeline = (msg) => {
+    if (msg) state.view = { kind: 'timeline', msg, top: 0, openedAt: animate(TIMELINE_MS) };
+    else showToast('No reply yet, so there is no timeline');
+    schedulePaint();
   };
 
   /** Sends the next waiting message. After a stop they go back in the box instead, to edit or drop. */
   const finishTurn = (stopped) => {
     if (stopped && state.queued.length) setInput([...state.queued.splice(0), state.input].filter(Boolean).join('\n'));
+    if (!stopped && !state.focused && Date.now() - state.busySince >= NOTICE_MS) {
+      process.stdout.write(`\x07${SHOWS_NOTICES ? `\x1b]9;${chatTitle(state.session)}: done\x07` : ''}`);
+    }
+    if (state.view?.kind === 'changes' && state.view.draft === null) run(loadChanges(state.view));
     paintNow();
     if (state.queued.length && running) run(submitPromptText(state.queued.shift(), { keepInput: true }));
   };
@@ -1203,6 +1461,150 @@ export async function launchTui(opts = {}) {
     }
   };
 
+  /* ---------------- Review Screen, Race and Timeline Keys ---------------- */
+
+  const closeView = () => {
+    state.view = null;
+    paintNow(true);
+  };
+
+  const selectLine = (view, line, extend = false) => {
+    const count = changeRows(view.files[view.file]).length;
+    view.line = Math.max(0, Math.min(count - 1, line));
+    if (!extend) view.anchor = view.line;
+    view.follow = true;
+  };
+
+  const selectFile = (view, index) => {
+    view.file = (index + view.files.length) % view.files.length;
+    view.top = 0;
+    selectLine(view, 0);
+  };
+
+  const keepNote = (view) => {
+    const text = view.draft.trim();
+    view.draft = null;
+    if (!text) return;
+    const file = view.files[view.file];
+    const [first, last] = [Math.min(view.line, view.anchor), Math.max(view.line, view.anchor)];
+    const picked = changeRows(file).slice(first, last + 1).filter((l) => l.type !== 'hunk');
+    const numbers = picked.map((l) => l.newNo ?? l.oldNo);
+    state.notes.push({
+      path: file.path,
+      row: last,
+      from: numbers.length ? Math.min(...numbers) : 0,
+      to: numbers.length ? Math.max(...numbers) : 0,
+      code: picked.map((l) => `${{ add: '+', del: '-', ctx: ' ' }[l.type]}${l.text}`).join('\n'),
+      text,
+    });
+    view.line = last;
+    view.anchor = last;
+  };
+
+  const sendNotes = async () => {
+    if (!state.notes.length) return;
+    const prompt = reviewNotesPrompt(state.notes.splice(0));
+    closeView();
+    await submitPromptText(prompt, { keepInput: true });
+  };
+
+  /**
+   * Takes lines back on disk: the ones pointed at, or all of change `whole`. The first call asks and shows which lines
+   * would go. `putBack` reverses it.
+   */
+  const undoChange = async (view, whole) => {
+    const file = view.files[view.file];
+    const at = whole === undefined ? view.line : changeRows(file).findIndex((row) => row.type === 'hunk' && row.hunk === whole);
+    const lines = pickedLines(file, at, whole === undefined ? view.anchor : at);
+    if (!lines) {
+      showToast('Point at a changed line, or at the heading for all of it');
+      return;
+    }
+    const { hunk, picked, first, last } = lines;
+    const patch = changePatch(file, hunk, picked);
+    const key = whole === undefined ? `lines:${first}:${last}` : `all:${whole}`;
+    const asked = view.undoAsked === key;
+    view.undoAsked = undefined;
+    if (state.busy) showToast('Wait for the reply, or stop it first');
+    else if (view.staged) showToast('These are staged. Open /diff to undo parts of a file');
+    else if (!patch) showToast('This file is new, so there is nothing to go back to', 5000);
+    else if (!asked) {
+      Object.assign(view, { undoAsked: key, undoFrom: first, undoTo: last });
+      showToast(`${whole === undefined ? 'Press x' : 'Click'} again to put the old lines back in ${file.path}`, 5000);
+    } else {
+      const res = await applyChange(state.cwd, patch, { undo: true });
+      if (res.ok) state.undone.push(patch);
+      showToast(res.ok ? 'Undone in your file. Press u to put it back' : `Could not undo it: ${res.error}`, 6000);
+      await loadChanges(view);
+    }
+  };
+
+  const putBack = async (view) => {
+    const patch = state.undone.at(-1);
+    if (!patch) return;
+    const res = await applyChange(state.cwd, patch);
+    if (res.ok) state.undone.pop();
+    showToast(res.ok ? 'Put back' : `Could not put it back: ${res.error}`, 6000);
+    await loadChanges(view);
+  };
+
+  const handleChangesEvent = async (view, ev) => {
+    if (view.draft !== null) {
+      if (ev.type === 'char' || ev.type === 'paste') view.draft += ev.text.replace(/\r\n?/g, '\n');
+      else if (ev.name === 'newline') view.draft += '\n';
+      else if (ev.name === 'backspace') view.draft = view.draft.slice(0, before(view.draft, view.draft.length));
+      else if (ev.name === 'enter') keepNote(view);
+      else if (ev.name === 'escape') view.draft = null;
+      return;
+    }
+    const key = ev.type === 'char' ? ev.text : ev.name;
+    if (key === 'escape' || key === 'q') return closeView();
+    if (key !== 'x') view.undoAsked = undefined;
+    // These two also work once the last change is undone and the list is empty.
+    if (key === 'u') return putBack(view);
+    if (key === 'enter') return sendNotes();
+    if (!view.files.length) return;
+    if (key === 'up' || key === 'k') selectLine(view, view.line - 1, ev.shift);
+    else if (key === 'down' || key === 'j') selectLine(view, view.line + 1, ev.shift);
+    else if (key === 'pageup' || key === 'ctrl+u') selectLine(view, view.line - view.page);
+    else if (key === 'pagedown' || key === 'ctrl+d') selectLine(view, view.line + view.page);
+    else if (key === 'home') selectLine(view, 0);
+    else if (key === 'end') selectLine(view, Infinity);
+    else if (key === 'left' || key === 'right' || key === 'tab') selectFile(view, view.file + (key === 'left' ? -1 : 1));
+    else if (key === 'n') {
+      const next = changeRows(view.files[view.file]).findIndex((l, i) => i > view.line && l.type === 'hunk');
+      if (next < 0) selectFile(view, view.file + 1);
+      else selectLine(view, next);
+    } else if (key === 'c') view.draft = '';
+    else if (key === 'x') await undoChange(view);
+  };
+
+  const handleViewEvent = async (ev) => {
+    const { view } = state;
+    const key = ev.type === 'char' ? ev.text : ev.name;
+    if (view.kind === 'changes') await handleChangesEvent(view, ev);
+    else if (key === 'escape' || key === 'q') {
+      if (view.kind !== 'race' || !stopTurn()) closeView();
+    } else if (view.kind === 'race') {
+      const lane = view.lanes[view.focus];
+      if (key === 'left' || key === 'right' || key === 'tab') view.focus = (view.focus + (key === 'left' ? -1 : 1) + view.lanes.length) % view.lanes.length;
+      else if (/^[1-9]$/.test(key)) useAnswer(Number(key) - 1);
+      else if (key === 'enter') useAnswer(view.focus);
+      else scrollView({ up: -2, down: 2, pageup: -10, pagedown: 10 }[key] || 0, lane);
+    } else scrollView({ up: -1, down: 1, pageup: -10, pagedown: 10 }[key] || 0);
+    schedulePaint();
+  };
+
+  const scrollView = (rows, lane = state.view.lanes?.[state.view.focus]) => {
+    const { view } = state;
+    if (!rows) return;
+    if (lane) lane.top = Math.max(0, Math.min(lane.max || 0, (lane.top ?? (lane.msg.streaming ? lane.max : 0)) + rows));
+    else {
+      view.top = Math.max(0, view.top + rows); // drawing stops it at the end
+      view.follow = false;
+    }
+  };
+
   const setHover = (index, list) => {
     if (!list || list.index === index) return false;
     list.index = index;
@@ -1214,9 +1616,28 @@ export async function launchTui(opts = {}) {
   const runAction = async (zone, x) => {
     const [name, ...args] = zone.action.split(':');
     const rest = args.join(':');
-    const message = state.session.messages[Number(args[0])];
+    const message = args[0]?.startsWith('lane') ? state.view?.lanes?.[Number(args[0].slice(4))]?.msg : state.session.messages[Number(args[0])];
     if (name === 'cmd') await executeSlashCommand(rest);
     else if (name === 'say') await submitPromptText(decodeURIComponent(rest), { keepInput: true });
+    else if (name === 'fill') setInput(decodeURIComponent(rest));
+    else if (name === 'folder') {
+      const mention = `@${decodeURIComponent(rest)} `;
+      setInput(`${state.input.slice(0, state.cursorPos)}${mention}${state.input.slice(state.cursorPos)}`, state.cursorPos + mention.length);
+    } else if (name === 'timeline') openTimeline(message);
+    else if (name === 'vkey') await handleViewEvent(rest.length === 1 ? { type: 'char', text: rest } : { type: 'key', name: rest });
+    else if (name === 'vfile') selectFile(state.view, Number(rest));
+    else if (name === 'vline') {
+      const line = Number(rest);
+      if (state.view.draft !== null) keepNote(state.view);
+      else if (state.view.line === line && state.view.anchor === line && line > 0) state.view.draft = '';
+      selectLine(state.view, line);
+    } else if (name === 'vgo') {
+      if (state.view.draft !== null) keepNote(state.view);
+      selectLine(state.view, Number(rest));
+    } else if (name === 'vundo') await undoChange(state.view, Number(rest));
+    else if (name === 'vnote') state.notes.splice(Number(rest), 1);
+    else if (name === 'lane') state.view.focus = Number(rest);
+    else if (name === 'use') useAnswer(Number(rest));
     else if (name === 'send') await submitPromptText(state.input);
     else if (name === 'stop') stopTurn();
     else if (name === 'close') state.modal?.kind === 'ask' ? answerStep(state.modal, 'deny') : closeModal(true);
@@ -1224,7 +1645,7 @@ export async function launchTui(opts = {}) {
     else if (name === 'row') await chooseRow(Number(rest));
     else if (name === 'key') await handleLeaderChord({ type: 'char', text: rest });
     else if (name === 'session') openSession(state.sessions.find((s) => s.id === rest));
-    else if (name === 'file') await showDiff(decodeURIComponent(rest));
+    else if (name === 'file') await openChanges(decodeURIComponent(rest));
     else if (name === 'copy') await copyText(message?.content, 'the message');
     else if (name === 'code') await copyText(codeBlocks(message?.content)[Number(args[1])], 'the code');
     else if (name === 'check') await recheckSetup();
@@ -1261,6 +1682,13 @@ export async function launchTui(opts = {}) {
       else if (state.modal && state.modal.kind !== 'ask') closeModal(true);
       return;
     }
+    if (ev.type === 'drag' && state.view?.kind === 'changes' && !state.modal) {
+      if (zone?.action.startsWith('vline:') && state.view.draft === null) {
+        selectLine(state.view, Number(zone.action.slice(6)), true);
+        schedulePaint();
+      }
+      return;
+    }
     if (ev.type === 'drag') {
       if (Date.now() - lastSelectHint > 60_000) {
         lastSelectHint = Date.now();
@@ -1288,12 +1716,21 @@ export async function launchTui(opts = {}) {
   };
 
   const handleEvent = async (ev) => {
+    if (ev.type === 'focus') {
+      state.focused = ev.on;
+      return;
+    }
     if (ev.type === 'click' || ev.type === 'move' || ev.type === 'drag') {
       await handleMouse(ev);
       return;
     }
     if (ev.type === 'wheel' && state.modal) {
       moveInModal(ev.delta > 0 ? -1 : 1);
+      return;
+    }
+    if (ev.type === 'wheel' && state.view) {
+      scrollView(-ev.delta);
+      schedulePaint();
       return;
     }
     if (ev.type === 'wheel') {
@@ -1306,6 +1743,10 @@ export async function launchTui(opts = {}) {
       if (stopTurn()) return;
       if (state.modal) {
         closeModal(true);
+        return;
+      }
+      if (state.view) {
+        closeView();
         return;
       }
       if (state.historySearch) {
@@ -1334,6 +1775,11 @@ export async function launchTui(opts = {}) {
 
     if (state.leaderActive) {
       await handleLeaderChord(ev);
+      return;
+    }
+
+    if (state.view) {
+      await handleViewEvent(ev);
       return;
     }
 
@@ -1594,6 +2040,7 @@ export async function launchTui(opts = {}) {
     process.off('SIGHUP', onSignal);
     process.off('uncaughtExceptionMonitor', leaveScreen);
     leaveScreen();
+    snapshots.close();
     // Said again here, because a note on the screen goes away and these name files to keep.
     for (const problem of dataProblems) console.error(problem);
     resolveExit(code);
@@ -1615,6 +2062,7 @@ export async function launchTui(opts = {}) {
     }
   };
   const onStdin = (buf) => {
+    lastInputAt = Date.now();
     if (escTimer) clearTimeout(escTimer);
     const [ready, rest] = splitIncomplete(partial + decoder.write(buf));
     partial = rest;
@@ -1628,6 +2076,20 @@ export async function launchTui(opts = {}) {
       }, 50);
     }
   };
+
+  // Over SSH every moving frame is sent across the network, so the map stands still there.
+  if (process.env.SSH_CONNECTION || process.env.TERM === 'dumb') state.motion = false;
+  if (state.motion) {
+    state.clock = 0;
+    state.rise = 0;
+    if (process.platform === 'darwin') {
+      execFile('defaults', ['read', 'com.apple.universalaccess', 'reduceMotion'], (err, out) => {
+        if (err || out.trim() !== '1') return; // "Reduce motion" in System Settings
+        state.motion = false;
+        state.rise = 1;
+      });
+    }
+  }
 
   // Paint the first frame right away.
   enterScreen();
@@ -1657,12 +2119,53 @@ export async function launchTui(opts = {}) {
     }
   }));
 
-  spinInterval = setInterval(() => {
-    if (state.busy && running) {
-      state.spinnerFrame = (state.spinnerFrame + 1) % 10;
-      schedulePaint();
+  /** One moment of the start screen: the ground drifts, the hills come up, and one follows the mouse. */
+  const moveMap = () => {
+    const left = IDLE_MS - (Date.now() - lastInputAt);
+    if (!canMove(state) || left <= 0) {
+      if (state.rise >= 1 || !state.hydrated) return false;
+      state.rise = 1; // nobody is watching the hills come up, so draw them where they end
+      return true;
     }
-  }, 95);
+    state.clock = (state.clock || 0) + TICK_MS * Math.min(1, left / 3000);
+    if (state.hydrated) state.rise = Math.min(1, state.rise + (1.02 - state.rise) * 0.09);
+    if (state.mouse) {
+      state.pointer ??= { ...state.mouse, power: 0 };
+      state.pointer.x += (state.mouse.x - state.pointer.x) * 0.25;
+      state.pointer.y += (state.mouse.y - state.pointer.y) * 0.25;
+      state.pointer.power += (1 - state.pointer.power) * 0.12;
+    }
+    return true;
+  };
+
+  /** The folder being worked in warms up, and the others cool down. */
+  const moveHeat = () => {
+    for (const [name, heat] of Object.entries(state.heat)) {
+      const to = state.working?.folder === name ? 1 : 0;
+      const next = canMove(state) ? heat + (to - heat) * (to ? 0.3 : 0.07) : to;
+      if (next < 0.03) delete state.heat[name];
+      else state.heat[name] = next;
+    }
+  };
+
+  let ticks = 0;
+  spinInterval = setInterval(() => {
+    if (!running) return;
+    ticks += 1;
+    const warm = Object.keys(state.heat).length > 0;
+    if (warm) moveHeat();
+    if (state.busy) {
+      if (canMove(state)) state.clock = (state.clock || 0) + TICK_MS;
+      state.spinnerFrame = (state.spinnerFrame + 1) % 10;
+      if (ticks % 3 === 0) {
+        for (const activity of [state.activity, ...(state.view?.lanes || []).filter((l) => l.msg.streaming).map((l) => l.activity)]) {
+          activity.push(0);
+          if (activity === state.activity && activity.length > 600) activity.shift(); // a race draws all of it
+        }
+      }
+      schedulePaint();
+    } else if (warm || (!state.view && !state.modal && !state.session.messages.length && moveMap())) schedulePaint();
+  }, TICK_MS);
 
   gitRefreshInterval = setInterval(() => {
     if (!state.busy && running) {
