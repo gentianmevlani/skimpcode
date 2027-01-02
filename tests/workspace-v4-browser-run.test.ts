@@ -44,3 +44,42 @@ it('Run project starts the open repo and opens its server once, then reports a f
     vi.unstubAllGlobals();
   }
 });
+
+it('notifies App Stage when the app answers on localhost and exposes the full-workspace stage toggle', async () => {
+  const empty = { tabs: [], activeId: null, canGoBack: false, canGoForward: false };
+  const browserCommand = vi.fn().mockResolvedValue(empty);
+  const onReadyUrl = vi.fn();
+  const onToggleStage = vi.fn();
+  let emit: (s: unknown) => void = () => undefined;
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('React', React);
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.stubGlobal('jargonautBrowser', {
+    browserShow: vi.fn().mockResolvedValue(empty), browserBounds: vi.fn(), browserHide: vi.fn().mockResolvedValue(undefined),
+    browserCommand, onBrowserState: () => () => undefined,
+  });
+  vi.stubGlobal('wholestackRepoStudio', {
+    start: vi.fn(),
+    onState: (l: (s: unknown) => void) => { emit = l; return () => undefined; },
+  });
+  const ctx = { snap: { project: { repoPath: '/repo' }, conversations: [], activeConversationId: 'conv-1' }, client: {} } as unknown as V4Ctx;
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  try {
+    await act(async () => {
+      root.render(createElement(ToolDock, { ctx, tool: 'browser', onClose: () => undefined, onReadyUrl, onToggleStage }));
+    });
+    await act(async () => {
+      emit({ root: '/repo', phase: 'running', url: 'http://127.0.0.1:4321', error: null });
+    });
+    expect(onReadyUrl).toHaveBeenCalledWith('http://127.0.0.1:4321');
+    const toggle = host.querySelector<HTMLButtonElement>('[data-testid="browser-stage-toggle"]')!;
+    expect(toggle).not.toBeNull();
+    await act(async () => { toggle.click(); });
+    expect(onToggleStage).toHaveBeenCalledTimes(1);
+  } finally {
+    await act(() => root.render(null));
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

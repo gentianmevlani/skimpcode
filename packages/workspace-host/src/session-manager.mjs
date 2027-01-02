@@ -344,6 +344,14 @@ export const PROVIDER_PROFILES = Object.freeze({
     supportsLiveMidTurnSteer: true,
     billingMode: 'subscription-cli',
   }),
+  'bloody-skimmer': Object.freeze({
+    providerId: 'bloody-skimmer',
+    label: 'Bloody SKIM1.0',
+    defaultModelId: 'auto',
+    sessionLifecycle: 'warm-persistent-acp',
+    supportsLiveMidTurnSteer: true,
+    billingMode: 'subscription-cli',
+  }),
 });
 
 export class PersistentSessionManager {
@@ -1384,7 +1392,7 @@ export class PersistentSessionManager {
         const resumeId = staleContext ? null : session.providerSessionId;
         if (staleContext) {
           const toolId = `handoff_${requestId}`;
-          const target = `Fresh ${session.providerId === 'skimmer' ? 'Agent SKIM1.0' : session.providerId} thread, context was ${Math.round(staleContext / 1000)}k tokens`;
+          const target = `Fresh ${session.providerId === 'skimmer' ? 'Agent SKIM1.0' : session.providerId === 'bloody-skimmer' ? 'Bloody SKIM1.0' : session.providerId} thread, context was ${Math.round(staleContext / 1000)}k tokens`;
           const output = `The agent's thread had grown to ${staleContext.toLocaleString()} tokens, which it re-sends on every model call. SkimpCode started a fresh thread and handed over the conversation so far instead.`;
           toolCalls.push({ toolId, name: 'Handoff', target, ok: true, source: 'islx', at: 0, output });
           this.eventStream?.emit(

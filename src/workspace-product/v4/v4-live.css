@@ -3645,9 +3645,7 @@ html.v4-resizing iframe {
   }
 }
 /* One result card: the checks and receipt sit inside the changed-files card, not as separate footers. */
-.v4 .receipt .turn-proof{margin:8px 0 0;padding-top:0;border-top:0}
-.v4 .receipt .turn-proof:empty{display:none}
-.v4 .receipt .receipt-foot .turn-proof{margin:0;flex:1;min-width:0}
+.v4 .changed-panel .turn-proof:empty{display:none}
 .v4 .ob-page.is-embedded .ob-actions{justify-content:flex-end;gap:8px;margin-bottom:12px}
 /* Chat panes: up to six conversations in Work. Columns stack two high when they stop fitting. */
 .v4 .chat-panes{display:grid;min-width:0;min-height:0;height:100%;overflow:auto hidden;gap:1px;background:var(--line2)}

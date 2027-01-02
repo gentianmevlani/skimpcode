@@ -6,10 +6,9 @@ import test from 'node:test';
 
 const css = (file) => readFileSync(join(import.meta.dirname, '../src/workspace-product/v4', file), 'utf8');
 
-test('theme pictures stay out of narrow chats, where they would run behind the words', () => {
-  const drawn = [...css('signatures.css').matchAll(/^ *([^\n{]*\.conversation[^\n{]*?) *\{ background: [^}]*var\(--(?:seam|material)\)/gm)].map((m) => m[1]);
-  assert.equal(drawn.length, 2);
-  for (const rule of drawn) assert.equal(rule, '.chat-pane-slot:not(.has-panel) > .conversation:not(.in-pane)');
+test('theme pictures stay out of the chat, where they would run behind the words', () => {
+  assert.doesNotMatch(css('signatures.css'), /\.conversation(?![\w-])[^{\n]*\{ background: [^}]*var\(--(?:seam|material)\)/);
+  assert.match(css('themes.css'), /^\.v4 \.conversation \{ background: var\(--t-canvas\); \}$/m);
 });
 
 test('a page that failed says so in a colour every theme can show', () => {

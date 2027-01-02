@@ -196,3 +196,111 @@ export function autoPlace<T extends { id: string; w: number; h: number; col?: nu
   // Keep the caller's order.
   return entries.map((e) => placed.find((p) => p.id === e.id)!);
 }
+
+/**
+ * Zero-gravity bounded desktop placement (Desktop Mode).
+ * Every widget stays at the exact (col, row) you dropped it on your screen — no upward gravity,
+ * no scrolling off the bottom of the desktop. If a dropped box overlaps a neighbour, finds the
+ * nearest non-overlapping cell inside [0..GRID_COLUMNS, 0..maxRows] without moving other widgets.
+ */
+export function firstFitInBounds(items: readonly Placed[], w: number, h: number, maxRows: number, columns = GRID_COLUMNS): Box {
+  const rowsLimit = Math.max(MIN_H, Math.floor(maxRows));
+  const width = Math.min(Math.max(w, MIN_W), columns);
+  const height = Math.min(Math.max(h, MIN_H), rowsLimit);
+  for (let tryH = height; tryH >= MIN_H; tryH -= 2) {
+    for (let row = 0; row + tryH <= rowsLimit; row++) {
+      for (let col = 0; col + width <= columns; col++) {
+        const box = { col, row, w: width, h: tryH };
+        if (canPlace(items, box, null, columns)) return box;
+      }
+    }
+  }
+  return { col: 0, row: Math.max(0, rowsLimit - MIN_H), w: width, h: Math.min(height, rowsLimit) };
+}
+
+export function moveFreeInBounds<T extends Placed>(
+  items: readonly T[],
+  id: string,
+  col: number,
+  row: number,
+  maxRows: number,
+  columns = GRID_COLUMNS,
+): T[] {
+  const me = items.find((p) => p.id === id);
+  if (!me) return [...items];
+  const rowsLimit = Math.max(me.h, Math.floor(maxRows));
+  const others = items.filter((p) => p.id !== id);
+  const colLines = [0, columns - me.w, ...others.flatMap((p) => [p.col, p.col + p.w])];
+  const rowLines = [0, rowsLimit - me.h, ...others.flatMap((p) => [p.row, p.row + p.h])];
+  const clampCol = (c: number) => Math.min(Math.max(c, 0), Math.max(0, columns - me.w));
+  const clampRow = (r: number) => Math.min(Math.max(r, 0), Math.max(0, rowsLimit - me.h));
+
+  const askedCol = clampCol(Math.round(col));
+  const snappedColL = snapTo(askedCol, colLines);
+  const targetCol = clampCol(snappedColL !== askedCol ? snappedColL : snapTo(askedCol + me.w, colLines) - me.w);
+
+  const askedRow = clampRow(Math.round(row));
+  const snappedRowT = snapTo(askedRow, rowLines);
+  const targetRow = clampRow(snappedRowT !== askedRow ? snappedRowT : snapTo(askedRow + me.h, rowLines) - me.h);
+
+  const direct: Box = { col: targetCol, row: targetRow, w: me.w, h: me.h };
+  if (!others.some((o) => overlaps(o, direct))) {
+    return items.map((p) => (p.id === id ? { ...p, col: direct.col, row: direct.row } : p));
+  }
+
+  // Find the nearest non-overlapping cell inside the visible desktop bounds so neighbours stay put.
+  let best: { col: number; row: number; dist: number } | null = null;
+  const maxC = Math.max(0, columns - me.w);
+  const maxR = Math.max(0, rowsLimit - me.h);
+  for (let r = 0; r <= maxR; r++) {
+    for (let c = 0; c <= maxC; c++) {
+      const dist = (c - targetCol) ** 2 + (r - targetRow) ** 2;
+      if (best && dist >= best.dist) continue;
+      if (!others.some((o) => overlaps(o, { col: c, row: r, w: me.w, h: me.h }))) {
+        best = { col: c, row: r, dist };
+      }
+    }
+  }
+  if (!best) return [...items];
+  return items.map((p) => (p.id === id ? { ...p, col: best!.col, row: best!.row } : p));
+}
+
+export function resizeFreeInBounds<T extends Placed>(
+  items: readonly T[],
+  id: string,
+  box: Box,
+  maxRows: number,
+  columns = GRID_COLUMNS,
+): T[] {
+  const me = items.find((p) => p.id === id);
+  if (!me) return [...items];
+  const rowsLimit = Math.max(MIN_H, Math.floor(maxRows));
+  const w = Math.max(MIN_W, Math.min(Math.round(box.w), columns));
+  const h = Math.max(MIN_H, Math.min(Math.round(box.h), rowsLimit));
+  const col = Math.max(0, Math.min(Math.round(box.col), columns - w));
+  const row = Math.max(0, Math.min(Math.round(box.row), rowsLimit - h));
+  const next: Box = { col, row, w, h };
+  const others = items.filter((p) => p.id !== id);
+  if (others.some((o) => overlaps(o, next))) return [...items];
+  return items.map((p) => (p.id === id ? { ...p, ...next } : p));
+}
+
+/** Keeps every widget inside the visible desktop height without applying upward gravity. */
+export function clampLayoutToBounds<T extends Placed>(items: readonly T[], maxRows: number, columns = GRID_COLUMNS): T[] {
+  const rowsLimit = Math.max(MIN_H, Math.floor(maxRows));
+  const placed: T[] = [];
+  for (const item of items) {
+    const w = Math.max(MIN_W, Math.min(item.w, columns));
+    const h = Math.max(MIN_H, Math.min(item.h, rowsLimit));
+    const col = Math.max(0, Math.min(item.col, columns - w));
+    const row = Math.max(0, Math.min(item.row, rowsLimit - h));
+    const box = { col, row, w, h };
+    if (!placed.some((o) => overlaps(o, box))) {
+      placed.push({ ...item, ...box });
+    } else {
+      const fit = firstFitInBounds(placed, w, h, rowsLimit, columns);
+      placed.push({ ...item, ...fit });
+    }
+  }
+  return placed;
+}

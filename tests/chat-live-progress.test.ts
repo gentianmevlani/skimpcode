@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agentTurn } from '../shared/agent-runtime/turn.mjs';
 import { WorkspaceHostClient, type TurnStepTraceItem } from '../src/workspace-product/workspaceClient';
-import { LiveSteps, SkimWork, TurnActivity } from '../src/workspace-product/v4/turn-timeline';
+import { SkimWork, TurnActivity } from '../src/workspace-product/v4/turn-timeline';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -65,9 +65,49 @@ describe('a step the agent is still writing', () => {
     turn.line(event({ type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: 'yz' } }));
     expect(started).toEqual([
       { id: 'e1', name: 'Write', target: '', done: false, ok: true },
-      { id: 'e1', name: 'Write', target: 'src/a.ts', done: false, ok: true },
+      { id: 'e1', name: 'Write', target: 'src/a.ts', done: false, ok: true, input: { file_path: 'src/a.ts', content: 'x' } },
     ]);
     expect(turn.turn.steps).toBe(0);
+  });
+
+  it('keeps showing new code past 48,000 characters', () => {
+    vi.useFakeTimers();
+    try {
+      const started: { input?: { content?: string } }[] = [];
+      const turn = agentTurn({ agent: 'claude', cwd: '/repo', onStart: (s) => started.push(s as never) });
+      turn.line(event({ type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'e1', name: 'Write' } }));
+      const add = (partial_json: string) => {
+        vi.advanceTimersByTime(60);
+        turn.line(event({ type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json } }));
+      };
+      add('{"file_path":"/repo/a.ts","content":"');
+      for (let i = 0; i < 6; i++) add('x'.repeat(10_000));
+      add('NEWEST');
+      expect(started.at(-1)?.input?.content?.endsWith('NEWEST')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows every edit of a MultiEdit as it is written, in either key order', () => {
+    vi.useFakeTimers();
+    try {
+      const started: { input?: object }[] = [];
+      const turn = agentTurn({ agent: 'claude', cwd: '/repo', onStart: (s) => started.push(s as never) });
+      turn.line(event({ type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'm1', name: 'MultiEdit' } }));
+      const add = (partial_json: string) => {
+        vi.advanceTimersByTime(60);
+        turn.line(event({ type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json } }));
+        return started.at(-1)?.input;
+      };
+      const first = { old_string: 'say "old_string": 1', new_string: 'b' };
+      add('{"file_path":"/repo/a.ts","edits":[');
+      expect(add(JSON.stringify(first))).toEqual({ file_path: 'a.ts', ...first });
+      expect(add(',{"new_string":"d","old_string":"c"},{"old_string":"e","new_st')).toEqual({ file_path: 'a.ts', edits: [first, { old_string: 'c', new_string: 'd' }] });
+      expect(add('ring":"f')).toEqual({ file_path: 'a.ts', edits: [first, { old_string: 'c', new_string: 'd' }, { old_string: 'e', new_string: 'f' }] });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps a Codex progress note apart from its private reasoning', () => {
@@ -89,30 +129,32 @@ describe('the chat while the agent works', () => {
     return host;
   }
 
-  it('lists the latest few steps in plain words, never private thoughts or output', async () => {
-    const host = await draw(createElement(LiveSteps, { steps: [
-      step('0', 'Read(src/old.ts)'),
+  it('says what is happening now in one line of plain words, never private thoughts or output', async () => {
+    const line = (steps: TurnStepTraceItem[]) => draw(createElement(TurnActivity, {
+      steps, working: true, writing: false, stopped: false, expanded: false, toggle: () => {}, panelId: 'p' }));
+    const host = await line([
       step('1', 'Read(src/cart.ts)', { output: 'secret output' }),
       step('2', 'Thought(secret thought)'),
-      step('note_3', 'Thought(Totals ignore the discount.)'),
       step('4', 'Edit(src/total.ts)', { ok: false, detail: 'Failed' }),
       step('5', 'Bash(pnpm test)', { detail: 'Running', ok: undefined }),
-    ] }));
-    const lines = [...host.querySelectorAll('li')].map((li) => li.textContent);
-    expect(lines).toEqual(['Read cart.ts', 'Totals ignore the discount.', 'Edited total.ts · failed', 'Running tests']);
+    ]);
+    expect(host.querySelector('[role=status]')!.textContent).toBe('Running tests');
+    expect(host.textContent).toContain('4 steps');
+    expect(host.textContent).toContain('1 failed');
     expect(host.textContent).not.toContain('secret');
-    expect(host.querySelector('li:last-child')!.hasAttribute('data-running')).toBe(true);
+    const thinking = await line([step('1', 'Thought(secret thought)', { detail: 'Running', ok: undefined })]);
+    expect(thinking.textContent).toBe('Thinking');
   });
 
   it('shows Skim thinking and working in the reply, newest last, without its internal routing', async () => {
-    const many = Array.from({ length: 9 }, (_, i) => step(`r${i}`, `Read(src/f${i}.ts)`));
+    const many = Array.from({ length: 16 }, (_, i) => step(`r${i}`, `Read(src/f${i}.ts)`));
     const host = await draw(createElement(SkimWork, { working: true, steps: [
       step('lane', 'Skimmer(Claude Code)'), step('m', 'Model(Claude Haiku)'), ...many,
       step('e', 'Edit(src/total.ts)', { diff: '-a\n+b' }),
       step('t', 'Thought(The discount is applied twice)', { detail: 'Running', ok: undefined }),
     ] }));
     expect(host.textContent).not.toMatch(/Claude|route/i);
-    expect(host.querySelector('.step-thought')!.textContent).toBe('The discount is applied twice');
+    expect(host.querySelector('.step-thought-body')!.textContent).toContain('The discount is applied twice');
     expect(host.querySelector('[data-testid="step-diff"]')).not.toBeNull();
     expect(host.textContent).not.toContain('f0.ts');
     await act(async () => { host.querySelector('button')!.click(); });

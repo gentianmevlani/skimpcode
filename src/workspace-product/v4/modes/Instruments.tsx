@@ -1,67 +1,33 @@
-/** Working instruments: Tools' launch check, and the dashboard's map of models and ranking of harnesses. */
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { HarnessBoard, LaunchReport, ModelInfo } from '../../../../shared/tools';
+/** Working instruments: Website Roast, and the stats map of models and ranking of harnesses. */
+import { useEffect, useMemo, useState } from 'react';
+import type { HarnessBoard, ModelInfo } from '../../../../shared/tools';
 import { islxDesktop } from '../desktop';
 import { errText, type V4Ctx } from '../model';
-import { BusinessBoost } from './BusinessBoost';
+import { SiteRoast } from './SiteRoast';
 
 const desktop = () => islxDesktop()?.components;
 const NOT_HERE = 'This works in the SkimpCode app.';
-const seconds = (ms: number) => (ms < 995 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 const dollars = (n: number) => `$${n < 0.1 ? n.toFixed(3) : n < 100 ? n.toFixed(2) : n.toFixed(0)}`;
 const tokens = (n: number) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1000)}K`);
 
 export function LaunchCheck({ ctx }: { readonly ctx: V4Ctx }) {
-  const [address, setAddress] = useState('');
-  const [report, setReport] = useState<LaunchReport | null>(null);
-  const [problem, setProblem] = useState('');
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { void islxDesktop()?.railway?.('status')?.then((s) => { const url = s?.site?.state === 'live' ? s.site.url : undefined; if (url) setAddress((a) => a || url.replace('https://', '')); }, () => undefined); }, []);
-  const run = async (e: FormEvent) => {
-    e.preventDefault();
-    const ask = desktop();
-    if (!ask) { setProblem(NOT_HERE); return; }
-    setBusy(true); setProblem('');
-    try { setReport(await ask('launch', { url: address })); } catch (err) { setProblem(errText(err)); }
-    setBusy(false);
-  };
-  return (
-    <section className="hp-card tl-stagecard tl-launch" aria-label="Launch check" data-busy={busy || undefined}>
-      <div className="tl-devices" aria-hidden="true">
-        <figure className="tl-browser"><i /><i /><i /><span>{report?.host ?? (address || 'yourapp.com')}</span><div>{report ? <img src={report.desktop} alt="" /> : <Blank />}</div></figure>
-        <figure className="tl-phone"><div>{report ? <img src={report.phone} alt="" /> : <Blank />}</div></figure>
-      </div>
-      <div className="tl-panel">
-        <h2>{report ? (report.problems.length ? `${report.problems.length} ${report.problems.length === 1 ? 'thing' : 'things'} to fix before you share it` : 'Ready to share') : 'See your page the way a stranger will'}</h2>
-        <form onSubmit={(e) => void run(e)}>
-          <input value={address} aria-label="Your page" placeholder="yourapp.com" onChange={(e) => setAddress(e.target.value)} />
-          <button type="submit" className="hp-btn is-main" data-testid="launch-go" disabled={busy || !address.trim()}>{busy ? 'Opening it…' : 'Check it'}</button>
-        </form>
-        {problem ? <p className="tl-problem" role="alert">{problem}</p> : null}
-        {report ? (
-          <>
-            <dl><div><dt>First view</dt><dd>{report.firstMs ? seconds(report.firstMs) : 'unknown'}</dd></div><div><dt>Downloaded</dt><dd>{(report.bytes / 1e6).toFixed(1)} MB</dd></div><div><dt>Requests</dt><dd>{report.requests}</dd></div></dl>
-            {report.problems.length ? <ul>{report.problems.map((p) => <li key={p}>{p}</li>)}</ul> : null}
-            <div className="tl-card">{report.picture ? <img src={report.picture} alt="Its share picture" /> : <span>No share picture</span>}<div><small>{report.host}</small><strong>{report.title || 'No title'}</strong><p>{report.description || 'No description'}</p></div></div>
-            {report.problems.length ? <button type="button" className="hp-btn" onClick={() => ctx.draft(`I checked ${report.url} the way a stranger would see it, and found:\n${report.problems.map((p) => `- ${p}`).join('\n')}\n\nFix these in this project. If a share picture is missing, make one at 1200 by 630 that fits the design.`)}>Ask the agent to fix these</button> : null}
-          </>
-        ) : <p>Its first view on a computer and a phone, the card people see when you share it, and what is missing.</p>}
-      </div>
-      {report ? <BusinessBoost key={report.url} ctx={ctx} report={report} /> : null}
-    </section>
-  );
+  return <SiteRoast ctx={ctx} />;
 }
-const Blank = () => <svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMin slice"><path d="M8 9h12M66 9h26M8 26h50M8 33h38M8 42h16M8 58h26M38 58h26M68 58h24" /></svg>;
 
 const W = 1000, H = 420, PAD = { l: 52, r: 24, t: 24, b: 34 };
-export function ModelMap({ ctx }: { readonly ctx: V4Ctx }) {
+export function ModelMap({ ctx, refreshNonce = 0 }: { readonly ctx: V4Ctx; readonly refreshNonce?: number }) {
   const [all, setAll] = useState<readonly ModelInfo[] | null>(null);
   const [problem, setProblem] = useState('');
   const [maker, setMaker] = useState('');
   const [over, setOver] = useState<ModelInfo | null>(null);
   const [picked, setPicked] = useState<ModelInfo | null>(null);
-  const load = () => { setProblem(''); const ask = desktop(); if (ask) void ask('models').then(setAll, (e) => setProblem(errText(e))); else setProblem(NOT_HERE); };
-  useEffect(load, []);
+  const load = (force = false) => {
+    setProblem('');
+    const ask = desktop();
+    if (ask) void (force ? ask('models', { force: true }) : ask('models')).then(setAll, (e) => setProblem(errText(e)));
+    else setProblem(NOT_HERE);
+  };
+  useEffect(() => { load(refreshNonce > 0); }, [refreshNonce]);
   const map = useMemo(() => {
     if (!all?.length) return null;
     // Older ones are rarely the right pick for something new.
@@ -84,7 +50,7 @@ export function ModelMap({ ctx }: { readonly ctx: V4Ctx }) {
             {map.months.map((d) => <text key={d.getTime()} x={map.x(d.getTime())} y={H - 10} textAnchor="middle">{d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' })}</text>)}
             {map.dots.map((m) => <circle key={m.id} cx={map.x(m.at)} cy={map.y(m.output)} r={3 + Math.sqrt(m.context / 1e6) * 6.5} data-off={(maker && m.maker !== maker) || undefined} data-on={show?.id === m.id || undefined} onPointerEnter={() => setOver(m)} onPointerLeave={() => setOver(null)} onClick={() => setPicked(m)} />)}
           </svg>
-        ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={load}>Try again</button></> : 'Reading today’s prices…'}</p>}
+        ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={() => load(true)}>Try again</button></> : 'Reading today’s prices…'}</p>}
       </div>
       <div className="tl-panel">{show ? (
         <>
@@ -101,12 +67,23 @@ export function ModelMap({ ctx }: { readonly ctx: V4Ctx }) {
 
 const FIRST_HARNESSES = 10;
 /** Coding harnesses by the share of tasks they solved, each running the same open models. */
-export function Harnesses() {
+export function Harnesses({ refreshNonce = 0, onLoaded }: { readonly refreshNonce?: number; readonly onLoaded?: (board: HarnessBoard) => void }) {
   const [board, setBoard] = useState<HarnessBoard | null>(null);
   const [problem, setProblem] = useState('');
   const [all, setAll] = useState(false);
-  const load = () => { setProblem(''); const ask = desktop(); if (ask) void ask('harnesses').then(setBoard, (e) => setProblem(errText(e))); else setProblem(NOT_HERE); };
-  useEffect(load, []);
+  const load = (force = false) => {
+    setProblem('');
+    const ask = desktop();
+    if (ask) {
+      void (force ? ask('harnesses', { force: true }) : ask('harnesses')).then((next) => {
+        setBoard(next);
+        if (next) onLoaded?.(next);
+      }, (e) => setProblem(errText(e)));
+    } else {
+      setProblem(NOT_HERE);
+    }
+  };
+  useEffect(() => { load(refreshNonce > 0); }, [refreshNonce]);
   const end = Math.max(...(board?.items ?? []).map((h) => h.high), 0.01);
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
   return (
@@ -133,7 +110,7 @@ export function Harnesses() {
             {board.items.length > FIRST_HARNESSES ? <button type="button" className="hp-btn" data-testid="all-harnesses" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${board.items.length}`}</button> : null}
           </footer>
         </>
-      ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={load}>Try again</button></> : 'Reading the latest results…'}</p>}
+      ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={() => load(true)}>Try again</button></> : 'Reading the latest results…'}</p>}
     </section>
   );
 }

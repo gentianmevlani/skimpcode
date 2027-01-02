@@ -239,21 +239,34 @@ div.v4.desktop-home[data-desktop-tab="home"]:not(#_) :is(
   height: 100%;
 }
 
-/* ---------- Transparent Desktop Home: wallpaper-native greeting + frosted composer + movable glass widgets ---------- */
+/* ---------- Transparent Desktop Home: zero-scroll desktop surface, floating composer, freely placed glass widgets ---------- */
 div.v4.desktop-home[data-desktop-tab="home"]:not(#_) .morf-home[data-transparent-desktop="true"] {
   .home {
-    padding: 4px 18px 34px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    padding: 4px 18px 14px;
   }
 
-  /* A background picked in Customize. It fades out before the strip kept for the Finder's icons. */
+  .home > * + * {
+    margin-top: 10px;
+  }
+
+  /* The widget grid IS the fixed, zero-scroll desktop surface filling everything below the top composer. */
+  .home > .fgrid {
+    flex: 1;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* A background picked in Customize covers the whole display behind widgets. */
   .desk-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
 
   .desk-bg > .home-hero:not(.has-wall) {
@@ -294,12 +307,17 @@ div.v4.desktop-home[data-desktop-tab="home"]:not(#_) .morf-home[data-transparent
   }
 
   .home-hero:not(.has-wall) {
-    padding: 12px 0 8px;
+    padding: 6px 0 2px;
   }
 
   .home-hero.has-board .home-hero__main {
-    gap: 18px;
+    gap: 10px;
     padding-bottom: 0;
+  }
+
+  .home-hero__title {
+    font-size: clamp(28px, 3.2vw, 44px);
+    color: #fff;
   }
 
   .home-hero__intro {
@@ -308,10 +326,6 @@ div.v4.desktop-home[data-desktop-tab="home"]:not(#_) .morf-home[data-transparent
     --fg-2: rgb(255 255 255 / 86%);
     --fg-3: rgb(255 255 255 / 72%);
     text-shadow: 0 2px 22px rgb(0 0 0 / 52%), 0 1px 3px rgb(0 0 0 / 45%);
-  }
-
-  .home-hero__title {
-    color: #fff;
   }
 
   .home-hero__lede,
@@ -386,6 +400,19 @@ div.v4.desktop-home[data-desktop-tab="home"]:not(#_) .morf-home[data-transparent
 
   .home .fgrid__item {
     border-radius: var(--widget-radius);
+    cursor: grab;
+  }
+
+  .home .fgrid__item:active {
+    cursor: grabbing;
+  }
+
+  .home .fgrid__item :is(button, a, input, textarea, select, [role="button"], [contenteditable="true"]) {
+    cursor: auto;
+  }
+
+  .home .fgrid__item :is(button, a, [role="button"]) {
+    cursor: pointer;
   }
 
   /* The Customize transparency still counts here, over a shorter range (see --solid). */

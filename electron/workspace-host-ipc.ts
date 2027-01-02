@@ -96,6 +96,8 @@ const withContext = (ctx: string) => (ctx ? `${ctx}\n\n---\n\n` : '');
 export interface DesktopProviderTurnInput {
   /** Set by the host: this is Skimmer's turn, whichever provider runs it. Unset, the provider decides. */
   readonly skimmer?: boolean;
+  /** Set by the host when Bloody SKIM1.0 runs in Blood-first mode (suppresses TS/web prompt overrides). */
+  readonly bloody?: boolean;
   /** Set by the host when Skimmer already manages contract edits directly through the WholeStack compiler. */
   readonly contractManaged?: boolean;
   /** Set by the host when Skimmer repairs its own turn: what the user asked for, so the model is picked for that. */
@@ -307,10 +309,18 @@ export interface DesktopProviderRouter extends Record<PickerProvider, DesktopPro
   readonly codex: DesktopProviderRunner;
   /** Agent SKIM1.0, which is not part of the open-source build. */
   readonly skimmer: DesktopProviderRunner;
+  readonly 'bloody-skimmer': DesktopProviderRunner;
   readonly cerebras: DesktopProviderRunner;
   readonly grok: DesktopProviderRunner;
   readonly openrouter: DesktopProviderRunner;
   readonly google: DesktopProviderRunner;
+  readonly tokenpass: DesktopProviderRunner;
+  readonly groq: DesktopProviderRunner;
+  readonly fireworks: DesktopProviderRunner;
+  readonly together: DesktopProviderRunner;
+  readonly deepseek: DesktopProviderRunner;
+  readonly openai: DesktopProviderRunner;
+  readonly anthropic: DesktopProviderRunner;
   readonly gemini: DesktopProviderRunner;
   readonly 'gemini-cli': DesktopProviderRunner;
   readonly frontier: DesktopProviderRunner;
@@ -600,6 +610,20 @@ function hostedRoute(stateDir: string, providerId: string, modelId: string) {
     const via = `x-ai/${modelId}`;
     return { api: { endpoint: HOSTED_APIS.openrouter!.endpoint }, apiKey: resolveStoredApiKey(stateDir, 'openrouter', via), modelId: via };
   }
+  const FILE_HOSTED: Readonly<Record<string, { env: string; fallback: string }>> = {
+    tokenpass: { env: 'TOKEN_PASS_API_KEY', fallback: 'zai/glm-5.3' },
+    groq: { env: 'GROQ_API_KEY', fallback: 'llama-3.3-70b-versatile' },
+    fireworks: { env: 'FIREWORKS_API_KEY', fallback: 'accounts/fireworks/models/deepseek-v3p1' },
+    together: { env: 'TOGETHER_API_KEY', fallback: 'meta-llama/Llama-3.3-70B-Instruct-Turbo' },
+    deepseek: { env: 'DEEPSEEK_API_KEY', fallback: 'deepseek-chat' },
+    openai: { env: 'OPENAI_API_KEY', fallback: 'gpt-5.2' },
+    anthropic: { env: 'ANTHROPIC_API_KEY', fallback: 'claude-sonnet-4-6' },
+  };
+  const fileSpec = FILE_HOSTED[providerId];
+  if (fileSpec) {
+    const chosen = modelId && modelId !== 'auto' && modelId !== 'unavailable' ? modelId : fileSpec.fallback;
+    return { api: HOSTED_APIS[providerId]!, apiKey: resolveFileKey(stateDir, providerId, fileSpec.env), modelId: chosen };
+  }
   const api = HOSTED_APIS[providerId];
   return api ? { api, apiKey: resolveStoredApiKey(stateDir, providerId, modelId), modelId } : null;
 }
@@ -736,8 +760,11 @@ const MAX_CACHED_SYSTEM_CONTEXTS = 200;
 /** What an agent CLI gets from the app's environment: its login and locale, nothing else. */
 function cliEnv(extra?: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   const user = quietly(() => os.userInfo().username) || '';
+  const bloodBinDir = join(os.homedir(), '.blood', 'bin');
+  const basePath = process.env.PATH || '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin';
+  const pathWithBlood = basePath.split(':').includes(bloodBinDir) ? basePath : `${bloodBinDir}:${basePath}`;
   return {
-    PATH: process.env.PATH || '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin',
+    PATH: pathWithBlood,
     HOME: os.homedir(),
     // The CLIs find their keychain login by user name; without it they report "Not logged in".
     USER: process.env.USER || user,
@@ -752,18 +779,18 @@ function cliEnv(extra?: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   };
 }
 
-/** How often a thought in progress is shown again. */
-const THOUGHT_EVERY_MS = 200;
+/** How often a thought in progress is shown again (~25fps live thinking stream). */
+const THOUGHT_EVERY_MS = 40;
 
-/** How the app shows thinking: a finished step with its first sentence, and the rest underneath. */
+/** How the app shows thinking: a finished step with its leading summary, and the full reasoning underneath. */
 function thoughtStep(thought: string): AgentToolStep {
-  const first = (thought.match(/^.{12,160}?[.!?](?=\s|$)/)?.[0] ?? thought.slice(0, 150)).trim();
+  const first = (thought.match(/^.{16,280}?[.!?](?=\s|$)/)?.[0] ?? thought.slice(0, 260)).trim();
   return { id: `thought_${randomUUID()}`, name: 'Thought', target: first, done: true, ok: true, output: thought.length > first.length ? thought : undefined };
 }
 
 /** An agent's step as the app shows it, with a preview of the edit or the plan it makes. */
-function shownStep({ input, name = '', ...step }: AgentStep): AgentToolStep {
-  return { name, ...step, ...(input ? toolPreview(name, input) : {}) };
+function shownStep({ input, name = '', ...step }: AgentStep, live = false): AgentToolStep {
+  return { name, ...step, ...(input ? toolPreview(name, input, live) : {}) };
 }
 
 /** Runs one turn of an agent CLI. What its output means is shared with the terminal: shared/agent-runtime/turn.mjs. */
@@ -839,11 +866,11 @@ async function streamCliProcessTurn(opts: {
         const said = thinking.text.replace(/[*#`>]+/g, '').replace(/\s+/g, ' ').trim();
         if (!said || Date.now() - thinking.at < THOUGHT_EVERY_MS) return;
         thinking.at = Date.now();
-        onTool({ id: thinking.id, name: 'Thought', target: said.length > 400 ? `…${said.slice(-400)}` : said, done: false, ok: true });
+        onTool({ id: thinking.id, name: 'Thought', target: said.length > 1200 ? `…${said.slice(-1200)}` : said, done: false, ok: true, output: said.length > 280 ? said : undefined });
       },
       onNote: (note) => onTool({ id: `note_${randomUUID()}`, name: 'Thought', target: note, done: true, ok: true }),
       // Writing a long file takes a while: show the step now, not when it runs.
-      onStart: (tool) => onTool(shownStep(tool)),
+      onStart: (tool) => onTool(shownStep(tool, true)),
       onTool: (tool) => {
         if (thinking) settleThought();
         watchdog.tool(tool);
@@ -1266,7 +1293,7 @@ export const ISLX_TOOLS_PROTOCOL = [
 
 /** ISLX, ISL and ShipGate belong to Skimmer (owner). Other agents keep only the app's own tools below. */
 function isSkimmerTurn(input: DesktopProviderTurnInput, providerId: string): boolean {
-  return input.skimmer ?? providerId === 'skimmer';
+  return input.skimmer ?? (providerId === 'skimmer' || providerId === 'bloody-skimmer');
 }
 
 /** Tools of the app itself, not ISLX: permission prompts, the browser and Create. Any agent may have them. */
@@ -1751,6 +1778,13 @@ const HOSTED_APIS: Record<string, { endpoint: string; agentBase?: string }> = {
   grok: { endpoint: 'https://api.grok.com/v1/chat/completions' },
   openrouter: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', agentBase: 'https://openrouter.ai/api/v1' },
   google: { endpoint: GOOGLE_OPENAI_ENDPOINT },
+  tokenpass: { endpoint: 'https://ai-gateway.vercel.sh/v1/chat/completions' },
+  groq: { endpoint: 'https://api.groq.com/openai/v1/chat/completions' },
+  fireworks: { endpoint: 'https://api.fireworks.ai/inference/v1/chat/completions' },
+  together: { endpoint: 'https://api.together.xyz/v1/chat/completions' },
+  deepseek: { endpoint: 'https://api.deepseek.com/chat/completions' },
+  openai: { endpoint: 'https://api.openai.com/v1/chat/completions' },
+  anthropic: { endpoint: 'https://api.anthropic.com/v1/chat/completions' },
 };
 
 const FREE_OPENROUTER_MODEL = 'z-ai/glm-5.3:free';
@@ -1759,10 +1793,18 @@ const FREE_OPENROUTER_MODEL = 'z-ai/glm-5.3:free';
 /** How a provider is named in errors people read. */
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
   skimmer: AGENT_NAME,
+  'bloody-skimmer': 'Bloody SKIM1.0',
   'claude-code': 'Claude Code',
   codex: 'Codex',
   'gemini-cli': 'Antigravity',
   google: 'Gemini API',
+  tokenpass: 'Vercel Token Pass',
+  groq: 'Groq',
+  fireworks: 'Fireworks',
+  together: 'Together AI',
+  deepseek: 'DeepSeek',
+  openai: 'OpenAI API',
+  anthropic: 'Anthropic API',
   cursor: 'Cursor',
   opencode: 'OpenCode',
 };
@@ -2306,7 +2348,7 @@ export async function enhancePromptForProvider(
   if (!liveExecutionEnabled()) return null;
   if (parseCallerQuery(prompt) || context.recent?.some((turn) => parseCallerQuery(turn.prompt))) return null;
   if (providerId === 'claude-code') return enhancePromptWithClaude(prompt, context, cwd);
-  if ((providerId !== 'cerebras' && providerId !== 'openrouter' && providerId !== 'grok' && providerId !== 'google') || !modelId.trim()) return null;
+  if (!Object.hasOwn(HOSTED_APIS, providerId) || !modelId.trim()) return null;
   const route = hostedRoute(stateDir, providerId, modelId);
   if (!route?.apiKey) return null;
   const out = await streamOpenAiCompatibleSse({
@@ -3096,7 +3138,7 @@ export function createDesktopProviderRouter(options: {
       // named in the request replaces them.
       const provider = input.session?.providerId || defaultProviderId;
       const cloud = provider === 'skimpcode-cloud';
-      const design = installed || provider.startsWith('local-')
+      const design = installed || input.bloody || provider.startsWith('local-')
         ? null : quietly(() => designContract({ request, root: workspaceRoot, stateDir: options.stateDir, withoutProject: cloud }));
       const guides = [auto.kind === 'guide' && !(design && auto.name === 'taste') ? auto : null, design]
         .filter((guide) => guide !== null).filter((guide) => !seen?.has(guide.name));
@@ -3144,11 +3186,19 @@ export function createDesktopProviderRouter(options: {
     'local-intelligent': defaultRunner,
     'claude-code': makeRunner('claude-code', 'claude-opus-5-6'),
     skimmer: async () => { throw new Error('Agent SKIM1.0 is not part of the open-source build. Pick Claude Code, Codex or another agent.'); },
+    'bloody-skimmer': async () => { throw new Error('Bloody SKIM1.0 is not part of the open-source build. Pick Claude Code, Codex or another agent.'); },
     codex: makeRunner('codex', 'gpt-6.2-sol'),
     cerebras: makeRunner('cerebras', 'gpt-oss-120b'),
     grok: makeRunner('grok', 'grok-4.7'),
     openrouter: makeRunner('openrouter', FREE_OPENROUTER_MODEL),
     google: makeRunner('google', 'gemini-2.5-pro'),
+    tokenpass: makeRunner('tokenpass', 'zai/glm-5.3'),
+    groq: makeRunner('groq', 'llama-3.3-70b-versatile'),
+    fireworks: makeRunner('fireworks', 'accounts/fireworks/models/deepseek-v3p1'),
+    together: makeRunner('together', 'meta-llama/Llama-3.3-70B-Instruct-Turbo'),
+    deepseek: makeRunner('deepseek', 'deepseek-chat'),
+    openai: makeRunner('openai', 'gpt-5.2'),
+    anthropic: makeRunner('anthropic', 'claude-sonnet-4-6'),
     gemini: makeRunner('gemini-cli', 'gemini-4-neon'),
     'gemini-cli': makeRunner('gemini-cli', 'gemini-4-neon'),
     frontier: makeRunner('claude-code', 'claude-opus-5-6'),

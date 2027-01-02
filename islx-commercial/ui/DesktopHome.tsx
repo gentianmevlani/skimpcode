@@ -38,6 +38,7 @@ import '../../src/workspace-product/v4/signatures.css';
 import '../../src/workspace-product/v4/blueprint.css';
 import './desktop-home.css';
 
+const Stats = lazy(() => import('../../src/workspace-product/v4/modes/Stats').then((m) => ({ default: m.Stats })));
 const CreatePage = lazy(() => import('../../src/workspace-product/v4/create').then((m) => ({ default: m.CreatePage })));
 const Social = lazy(() => import('../../src/workspace-product/v4/modes/Social').then((m) => ({ default: m.Social })));
 const Analytics = lazy(() => import('../../src/workspace-product/v4/modes/Analytics').then((m) => ({ default: m.Analytics })));
@@ -47,6 +48,7 @@ const MyBusinessPage = lazy(() => import('../../src/workspace-product/v4/my-busi
 
 export const DESKTOP_TABS = [
   ['home', 'Home'],
+  ['stats', 'Stats'],
   ['canvas', 'Canvas'],
   ['social', 'Social'],
   ['analytics', 'Analytics'],
@@ -102,6 +104,94 @@ interface DesktopHomeBridge {
   deskReady?(height: number, width: number): void;
   deskAct?(act: DeskAct): void;
   studioView?(view?: StudioView): Promise<StudioView>;
+  setDesktopInteractive?(interactive: boolean): void;
+  onPointerPoll?(listener: (pt: { x: number; y: number }) => void): () => void;
+}
+
+const DESK_HIT_SELECTOR = [
+  '[data-canvas-hit="true"]',
+  '[role="dialog"]',
+  '[role="menu"]',
+  '[popover]:popover-open',
+  '.home-customize',
+  '.v4-menu',
+  '.v4-pop',
+  '.v4-slash-menu',
+  '.modal-backdrop',
+  '.toast',
+].join(', ');
+
+const isDeskHit = (node: EventTarget | null): boolean =>
+  node instanceof Element && node.closest(DESK_HIT_SELECTOR) !== null;
+
+/**
+ * Morf-style click-through for the full-screen macOS Desktop Mode window:
+ * hovering over a widget, the floating top bar, the composer, or any open menu/drawer arms the window;
+ * moving onto bare desktop wallpaper immediately passes clicks and drags straight through to macOS Finder /
+ * desktop icons (while keyboard focus inside an already-active field keeps working uninterrupted).
+ */
+function useDeskClickThrough(root: HTMLElement | null): void {
+  useEffect(() => {
+    const islx = bridge();
+    if (!root || !islx?.setDesktopInteractive) return;
+    let sent: boolean | null = null;
+    let pointerOver = false;
+    let pressed = false;
+    let pressEnd: ReturnType<typeof setTimeout> | undefined;
+
+    const sync = () => {
+      const dragging = Boolean(root.querySelector('[data-canvas-dragging="true"]'));
+      const want = pointerOver || pressed || dragging;
+      if (want !== sent) {
+        sent = want;
+        islx.setDesktopInteractive?.(want);
+      }
+    };
+    const move = (e: MouseEvent) => {
+      pointerOver = isDeskHit(e.target);
+      sync();
+    };
+    const down = (e: Event) => {
+      if (!isDeskHit(e.target)) return;
+      clearTimeout(pressEnd);
+      pressed = true;
+      pointerOver = true;
+      sync();
+    };
+    const up = () => {
+      if (!pressed) return;
+      clearTimeout(pressEnd);
+      pressEnd = setTimeout(() => {
+        pressed = false;
+        sync();
+      }, 0);
+    };
+    const away = () => {
+      pointerOver = false;
+      sync();
+    };
+    const offPointer = islx.onPointerPoll?.(({ x, y }) => {
+      pointerOver = isDeskHit(document.elementFromPoint(x, y));
+      sync();
+    });
+
+    // Start click-through immediately so bare desktop is clickable on first frame.
+    sync();
+    window.addEventListener('mousemove', move);
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    window.addEventListener('blur', away);
+    return () => {
+      offPointer?.();
+      clearTimeout(pressEnd);
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      window.removeEventListener('blur', away);
+    };
+  }, [root]);
 }
 
 const bridge = (): DesktopHomeBridge | undefined =>
@@ -119,10 +209,10 @@ export const forwardToStudio = (send: (act: DeskAct) => void): Pick<V4Ctx, 'open
 });
 
 /**
- * `?surface=desktop-home`: SkimpCode's full-screen Desktop Mode shell, anchored to the left of the display so the
- * user's real macOS desktop folders and files stay open and directly clickable on the right edge. Hosts the
- * customizable Home widget board plus every Window-mode tab (Canvas, Social, Analytics, Latest, Tools, My Business)
- * in-place, alongside Command, More, Pilot, Settings, and Window mode.
+ * `?surface=desktop-home`: SkimpCode's full-screen, zero-scroll, click-through Desktop Mode shell (like Morf).
+ * Sits directly on the macOS desktop layer: bare wallpaper and Finder folders pass clicks straight through, while
+ * widgets can be placed freely anywhere on the display. Also hosts every Window-mode tab (Canvas, Social, Analytics,
+ * Latest, Tools, My Business) in-place, alongside Command, More, Settings, and Window mode.
  */
 export function DesktopHome() {
   const client = useMemo(() => new WorkspaceHostClient(), []);
@@ -138,7 +228,9 @@ export function DesktopHome() {
   const pendingViewEvent = useRef(false);
   const moreId = useId();
   const moreMenu = useRef<HTMLDivElement>(null);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [customizeSlot, setCustomizeSlot] = useState<HTMLElement | null>(null);
+  useDeskClickThrough(rootEl);
   const [toast, toastBox] = useToast();
   const prefs = usePrefs();
   const { themeType, fontStack } = useThemeFont(prefs.theme);
@@ -233,6 +325,7 @@ export function DesktopHome() {
 
   return (
     <div
+      ref={setRootEl}
       className={`v4 desktop-home ${prefs.reduceMotion ? 'v4-reduce-motion' : ''}`}
       data-theme={prefs.theme}
       data-type={themeType ? 'theme' : undefined}
@@ -242,7 +335,7 @@ export function DesktopHome() {
       style={typography}
     >
       <AccountProvider active>
-        <header className="titlebar desktop-home__bar">
+        <header className="titlebar desktop-home__bar" data-canvas-hit="true">
           <div className="desktop-home__brand">
             <button
               type="button"
@@ -351,9 +444,11 @@ export function DesktopHome() {
             {tab === 'home' ? (
               <HomePage ctx={ctx} transparentDesktop customizeSlot={customizeSlot} />
             ) : (
-              <div className="mc desktop-home__tab-stage" data-desktop-tab={tab}>
+              <div className="mc desktop-home__tab-stage" data-desktop-tab={tab} data-canvas-hit="true">
                 <Suspense fallback={<p className="mc-none" role="status">Opening…</p>}>
-                  {tab === 'canvas' ? (
+                  {tab === 'stats' ? (
+                    <Stats ctx={ctx} />
+                  ) : tab === 'canvas' ? (
                     <div className="mc-canvas">
                       <CreatePage key={snap.project.repoPath} ctx={ctx} />
                     </div>

@@ -4,7 +4,7 @@ import { useLook } from './look';
 import './pages.css';
 import './tools.css';
 
-export function Tinted({ children, ...rest }: { readonly children: ReactNode; readonly 'data-testid'?: string }) {
+export function Tinted({ children, className, ...rest }: { readonly children: ReactNode; readonly className?: string; readonly 'data-testid'?: string }) {
   const { color, ground, ink } = useLook();
-  return <div className="hp tl" style={{ '--tint': color, '--ground': ground, '--ink': ink } as CSSProperties} {...rest}>{children}</div>;
+  return <div className={`hp tl${className ? ` ${className}` : ''}`} style={{ '--tint': color, '--ground': ground, '--ink': ink } as CSSProperties} {...rest}>{children}</div>;
 }

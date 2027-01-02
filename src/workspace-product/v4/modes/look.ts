@@ -1,8 +1,7 @@
-/** Home › Tools takes its three colors from the theme: the ground pieces stand on, the ink, and the one lead color. */
+/** Home › Tools takes its three colors from the theme: the ground, the ink, and the one lead color. */
 import { useMemo, useSyncExternalStore } from 'react';
 import { themeFor, type ThemeId } from '../themes';
 
-/** Six-digit hex each, because the shaders and Remix's color box read nothing else. */
 export interface Look { readonly color: string; readonly ground: string; readonly ink: string }
 
 /** Where a theme's accent cannot be told from its ink (Carbon, Classic, Onyx, Mist) or its error red (Tide), its second color or silver leads. */
@@ -17,5 +16,3 @@ const watch = (changed: () => void) => {
   return () => seen.disconnect();
 };
 export function useLook(): Look { const id = useSyncExternalStore(watch, themeNow); return useMemo(() => lookOf(id), [id]); }
-
-export const mix = (a: string, b: string, part: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('')}`;

@@ -279,19 +279,22 @@ export function insightsFrom(
 
 export type ModelSort = 'new' | 'smart';
 
+/** One entry per model: the plain one where it is sold, not its :free / :tee / :batch variants. */
+export function uniqueModels(models: readonly OpenRouterModel[]): OpenRouterModel[] {
+  const byBase = new Map<string, OpenRouterModel>();
+  for (const m of models) {
+    const base = m.id.split(':')[0]!, seen = byBase.get(base);
+    if (!seen || (seen.id.includes(':') && !m.id.includes(':'))) byBase.set(base, m);
+  }
+  return [...byBase.values()];
+}
+
 /**
- * Models from the catalog, one per model (no :free / :tee / :batch variants), sorted for Home's model widgets.
+ * Models from the catalog, one per model, sorted for Home's model widgets.
  * `frontier` is the closed models that carry an intelligence score, which keeps out image and embedding models.
  */
 export function rankModels(models: readonly OpenRouterModel[], sort: ModelSort, weights: 'open' | 'frontier' = 'open'): OpenRouterModel[] {
-  const byBase = new Map<string, OpenRouterModel>();
-  for (const m of models) {
-    if (weights === 'open' ? !m.openWeight : m.openWeight || m.bench?.intelligence == null) continue;
-    const base = m.id.split(':')[0]!;
-    const seen = byBase.get(base);
-    if (!seen || (seen.id.includes(':') && !m.id.includes(':'))) byBase.set(base, m);
-  }
-  const list = [...byBase.values()];
+  const list = uniqueModels(models.filter((m) => (weights === 'open' ? m.openWeight : !m.openWeight && m.bench?.intelligence != null)));
   const key = (m: OpenRouterModel): number => (sort === 'new' ? (m.created ?? 0) : (m.bench?.intelligence ?? -1));
   return list.filter((m) => sort === 'new' || key(m) >= 0).sort((a, b) => key(b) - key(a) || (b.created ?? 0) - (a.created ?? 0));
 }

@@ -19,11 +19,11 @@ function Picture({ item }: { readonly item: PublicItem }) {
     : <span className="hp-pic" aria-hidden="true">{item.title.replace(/^The /, '')[0]}</span>;
 }
 
-function Section({ id, title, className, note, children }: {
-  readonly id: PublicFeedId; readonly title: string; readonly className: string; readonly note?: string;
+function Section({ id, title, className, note, refreshNonce = 0, children }: {
+  readonly id: PublicFeedId; readonly title: string; readonly className: string; readonly note?: string; readonly refreshNonce?: number;
   readonly children: (items: readonly PublicItem[]) => ReactNode;
 }) {
-  const { read, retry } = usePublicFeed(id);
+  const { read, retry } = usePublicFeed(id, refreshNonce);
   return (
     <section className={`hp-card ${className}`} aria-label={title}>
       <header>
@@ -71,10 +71,10 @@ function Lead({ item }: { readonly item: PublicItem }) {
 
 const INSTALLS = 5;
 /** A short list by installs: whose it is, and how many have it. */
-function Installs({ id, title, note }: { readonly id: 'skills' | 'plugins'; readonly title: string; readonly note: string }) {
+function Installs({ id, title, note, unit, refreshNonce = 0 }: { readonly id: 'skills' | 'plugins'; readonly title: string; readonly note: string; readonly unit?: string; readonly refreshNonce?: number }) {
   return (
-    <Section id={id} title={title} note={note} className="nf-list">
-      {(items) => <ol>{items.slice(0, INSTALLS).map((i) => <Row key={i.id} item={i} sub={i.domain ?? i.meta} figure={compact(i.points ?? 0)} />)}</ol>}
+    <Section id={id} title={title} note={note} refreshNonce={refreshNonce} className="nf-list">
+      {(items) => <ol>{items.slice(0, INSTALLS).map((i) => <Row key={i.id} item={i} sub={i.domain ?? i.meta} figure={compact(i.points ?? 0)} unit={unit} />)}</ol>}
     </Section>
   );
 }
@@ -82,24 +82,29 @@ function Installs({ id, title, note }: { readonly id: 'skills' | 'plugins'; read
 const ROWS = 6;
 /** Hugging Face's own names for the colors on a Space's card. */
 const SPACE = { red: '#ef4444', yellow: '#eab308', green: '#22c55e', blue: '#3b82f6', indigo: '#6366f1', purple: '#a855f7', pink: '#ec4899', gray: '#6b7280' } as Record<string, string>;
-function Spaces() {
+function Spaces({ refreshNonce = 0 }: { readonly refreshNonce?: number }) {
   const [all, setAll] = useState<readonly SpaceInfo[] | null>(null);
   const [problem, setProblem] = useState('');
-  const load = () => { setProblem(''); const ask = islxDesktop()?.components; if (ask) void ask('spaces').then(setAll, (e) => setProblem(errText(e))); else setProblem('This works in the SkimpCode app.'); };
-  useEffect(load, []);
+  const load = (force = false) => {
+    setProblem('');
+    const ask = islxDesktop()?.components;
+    if (ask) void ask('spaces', force ? { force: true } : undefined).then(setAll, (e) => setProblem(errText(e)));
+    else setProblem('This works in the SkimpCode app.');
+  };
+  useEffect(() => { load(refreshNonce > 0); }, [refreshNonce]);
   return (
     <section className="hp-card nf-launches" aria-label="Trending on Hugging Face">
-      <header><h2>Trending on Hugging Face</h2><p>Tools to try in the browser</p><a className="mc-quiet" href="https://huggingface.co/spaces" target="_blank" rel="noreferrer">See all</a></header>
+      <header><h2>Trending on Hugging Face</h2><p>Top Spaces in the last 24 hours</p><a className="mc-quiet" href="https://huggingface.co/spaces" target="_blank" rel="noreferrer">See all</a></header>
       {all ? (
         <ol>{all.slice(0, ROWS).map((s) => (
           <li key={s.id}>
             <a href={`https://huggingface.co/spaces/${s.id}`} target="_blank" rel="noreferrer">
               <span className="hp-pic" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${SPACE[s.from]}, ${SPACE[s.to]})` }}>{s.emoji || s.title[0]}</span>
-              <span><strong>{s.title}</strong>{s.about ? <span>{s.about}</span> : null}<small>{`${s.likes.toLocaleString()} likes · by ${s.id.split('/')[0]}`}</small></span>
+              <span><strong>{s.title}</strong>{s.about ? <span>{s.about}</span> : null}<small>{[s.updatedAt ? ago(s.updatedAt) : '', `${s.likes.toLocaleString()} likes`, `by ${s.id.split('/')[0]}`].filter(Boolean).join(' · ')}</small></span>
             </a>
           </li>
         ))}</ol>
-      ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={load}>Try again</button></> : 'Reading…'}</p>}
+      ) : <p className="hp-none" role="status">{problem ? <>{problem} <button type="button" onClick={() => load(true)}>Try again</button></> : 'Reading…'}</p>}
     </section>
   );
 }
@@ -148,10 +153,17 @@ function Brief() {
 }
 
 export function Latest() {
+  const [refreshNonce, setRefreshNonce] = useState(0);
   return (
     <div className="hp nf" data-testid="home-latest">
+      <div className="nf-freshbar">
+        <span>Live feeds · top GitHub repos this week · everything else ranked over the last 24 hours</span>
+        <button type="button" className="hp-btn" data-testid="latest-refresh" onClick={() => setRefreshNonce((n) => n + 1)}>
+          Refresh all
+        </button>
+      </div>
       <Brief />
-      <Section id="repos" title="Top repositories this week" note="By new stars on GitHub" className="nf-front">
+      <Section id="repos" title="Top repositories this week" note="By new stars on GitHub this week" refreshNonce={refreshNonce} className="nf-front">
         {(items) => (
           <>
             <Lead item={items[0]!} />
@@ -160,12 +172,12 @@ export function Latest() {
         )}
       </Section>
       <div className="nf-side">
-        <Installs id="skills" title="Top skills" note="Installs on skills.sh" />
-        <Installs id="plugins" title="Top plugins" note="Installs in Claude Code" />
+        <Installs id="skills" title="Top skills" note="Last 24 hours on skills.sh" unit="/24h" refreshNonce={refreshNonce} />
+        <Installs id="plugins" title="Top plugins" note="Daily rankings · Claude Code" refreshNonce={refreshNonce} />
       </div>
 
       <div className="nf-pair">
-        <Section id="launches" title="Product Hunt" note="Newest apps first" className="nf-launches">
+        <Section id="launches" title="Product Hunt" note="Top launches in the last 24 hours" refreshNonce={refreshNonce} className="nf-launches">
           {(items) => (
             <ol>{items.slice(0, ROWS).map((i) => (
               <li key={i.id}>
@@ -177,17 +189,17 @@ export function Latest() {
             ))}</ol>
           )}
         </Section>
-        <Spaces />
+        <Spaces refreshNonce={refreshNonce} />
       </div>
 
-      <Section id="news" title="Hacker News" className="nf-hn">
+      <Section id="news" title="Hacker News" note="Top stories in the last 24 hours" refreshNonce={refreshNonce} className="nf-hn">
         {(items) => (
           <ol>{items.slice(0, 10).map((i, n) => (
             <li key={i.id}>
               <b>{n + 1}</b>
               <button type="button" onClick={() => openStory(i.url)}>
                 <strong>{i.title}</strong>
-                <small>{[i.domain, i.points != null ? `${i.points} points` : ''].filter(Boolean).join(' · ')}</small>
+                <small>{[i.domain, i.points != null ? `${i.points} points` : '', i.at ? ago(i.at) : ''].filter(Boolean).join(' · ')}</small>
               </button>
               {i.discuss ? <button type="button" className="mc-quiet" onClick={() => openStory(i.discuss!)} aria-label={`${i.comments ?? 0} comments on ${i.title}`}>{i.comments ?? 0}<small> comments</small></button> : null}
             </li>
@@ -196,11 +208,11 @@ export function Latest() {
       </Section>
 
       <div className="nf-pair">
-        <Section id="hackathons" title="Hackathons" note="Open on Devpost" className="nf-list">
+        <Section id="hackathons" title="Hackathons" note="Freshly opened on Devpost" refreshNonce={refreshNonce} className="nf-list">
           {(items) => <ol>{items.slice(0, ROWS).map((i) => <Row key={i.id} item={i} sub={[i.left, i.registrations ? `${i.registrations.toLocaleString()} joined` : ''].filter(Boolean).join(' · ')} {...(i.prizeUsd ? { figure: usd(i.prizeUsd) } : { unit: 'No cash prize' })} />)}</ol>}
         </Section>
-        <Section id="immunefi" title="Bug bounties" note="Largest payouts on Immunefi" className="nf-list">
-          {(items) => <ol>{items.slice(0, ROWS).map((i) => <Row key={i.id} item={i} sub={i.meta} figure={usd(i.prizeUsd ?? 0)} />)}</ol>}
+        <Section id="immunefi" title="Bug bounties" note="Recently active on Immunefi" refreshNonce={refreshNonce} className="nf-list">
+          {(items) => <ol>{items.slice(0, ROWS).map((i) => <Row key={i.id} item={i} sub={[i.at ? ago(i.at) : '', i.meta].filter(Boolean).join(' · ')} figure={usd(i.prizeUsd ?? 0)} />)}</ol>}
         </Section>
       </div>
     </div>

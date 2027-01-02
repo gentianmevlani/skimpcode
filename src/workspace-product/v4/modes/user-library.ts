@@ -8,7 +8,6 @@ import { readDraft } from '../composer-helpers';
 import { islxDesktop } from '../desktop';
 import { errText, type V4Ctx } from '../model';
 import { giveToSkim } from '../starters';
-import type { Piece } from './tools-data';
 
 const STORAGE_KEY = 'skimpcode.user-library.v1';
 const EVENT_NAME = 'skimpcode-user-library';
@@ -44,24 +43,13 @@ export type UserLibraryTemplate = {
   readonly addedAt: number;
 };
 
-export type UserLibraryComponent = {
-  readonly key: string;
-  readonly type: 'component';
-  readonly componentId: string;
-  readonly name: string;
-  readonly kind: string;
-  readonly addedAt: number;
-};
-
-export type UserLibraryItem = UserLibraryApp | UserLibraryTemplate | UserLibraryComponent;
+export type UserLibraryItem = UserLibraryApp | UserLibraryTemplate;
 export type NewUserLibraryItem =
   | Omit<UserLibraryApp, 'addedAt'>
-  | Omit<UserLibraryTemplate, 'addedAt'>
-  | Omit<UserLibraryComponent, 'addedAt'>;
+  | Omit<UserLibraryTemplate, 'addedAt'>;
 
 export const appLibraryKey = (kind: 'app' | 'shop', slug: string): string => `app:${kind}:${slug}`;
 export const templateLibraryKey = (pageKind: LibraryPageKind, slug: string): string => `template:${pageKind}:${slug}`;
-export const componentLibraryKey = (componentId: string): string => `component:${componentId}`;
 
 export function starterToAppLibraryItem(starter: WorkspaceStarter): Omit<UserLibraryApp, 'addedAt'> {
   const starterKind: 'app' | 'shop' = starter.kind === 'shop' ? 'shop' : 'app';
@@ -97,23 +85,12 @@ export function starterToTemplateLibraryItem(
   };
 }
 
-export function pieceToComponentLibraryItem(piece: Piece): Omit<UserLibraryComponent, 'addedAt'> {
-  return {
-    key: componentLibraryKey(piece.id),
-    type: 'component',
-    componentId: piece.id,
-    name: piece.name,
-    kind: piece.kind,
-  };
-}
-
 function isValidItem(value: unknown): value is UserLibraryItem {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   if (typeof v.key !== 'string' || !v.key || typeof v.name !== 'string' || typeof v.addedAt !== 'number') return false;
   if (v.type === 'app') return typeof v.slug === 'string' && (v.starterKind === 'app' || v.starterKind === 'shop');
   if (v.type === 'template') return typeof v.slug === 'string' && (v.pageKind === 'index' || v.pageKind === 'dashboard') && (v.file === 'index' || v.file === 'dashboard');
-  if (v.type === 'component') return typeof v.componentId === 'string' && typeof v.kind === 'string';
   return false;
 }
 

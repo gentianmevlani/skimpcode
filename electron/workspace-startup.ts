@@ -952,6 +952,52 @@ function detectMakefileOrOpsCandidate(root: string): CandidateRecipe | null {
   return null;
 }
 
+function detectBloodCandidate(root: string, relDir: string): CandidateRecipe | null {
+  const dir = join(root, relDir);
+  if (!isRegularFile(join(dir, 'package.blood'))) return null;
+  let looksWeb = false;
+  try {
+    const scan = (cur: string, depth: number) => {
+      if (looksWeb || depth > 2) return;
+      for (const entry of readdirSync(cur, { withFileTypes: true })) {
+        if (looksWeb || entry.name.startsWith('.') || entry.name === 'target' || entry.name === 'node_modules') continue;
+        const full = join(cur, entry.name);
+        if (entry.isDirectory()) scan(full, depth + 1);
+        else if (entry.isFile() && entry.name.endsWith('.blood')) {
+          const text = readTextSafe(full, 16 * 1024);
+          if (/\b(?:TcpListener|HttpServer|http_server|serve_http|127\.0\.0\.1|0\.0\.0\.0|PORT|listen\s*\()/i.test(text)) {
+            looksWeb = true;
+          }
+        }
+      }
+    };
+    scan(dir, 0);
+  } catch { /* ignore unreadable dirs */ }
+  const mode: StartupMode = looksWeb ? 'web' : 'process';
+  return {
+    score: (looksWeb ? 94 : 78) + (relDir === '' ? 10 : 0),
+    framework: 'blood',
+    label: looksWeb ? 'Blood Web App' : 'Blood App',
+    mode,
+    relDir,
+    packageManager: null,
+    install: null,
+    dev: null,
+    script: null,
+    commandDisplay: 'blood run',
+    scriptBody: buildShellScript({
+      label: looksWeb ? 'Blood Web App' : 'Blood App',
+      mode,
+      commandDisplay: 'blood run',
+      relDir,
+      bodyLines: [
+        'export PATH="$HOME/.blood/bin:$HOME/.local/blood:$PATH"',
+        'exec blood run',
+      ],
+    }),
+  };
+}
+
 function detectStaticHtmlCandidate(root: string): CandidateRecipe | null {
   const staticDirs = ['', 'public', 'dist', 'build', 'docs', 'site', 'web', 'src'];
   for (const rel of staticDirs) {
@@ -1130,6 +1176,8 @@ export function prepareProjectStartup(
 
   const recipes: CandidateRecipe[] = [];
   for (const relDir of candidateDirs(root)) {
+    const blood = detectBloodCandidate(root, relDir);
+    if (blood) recipes.push(blood);
     const node = detectNodeCandidate(root, relDir);
     if (node) recipes.push(node);
     const py = detectPythonCandidate(root, relDir);

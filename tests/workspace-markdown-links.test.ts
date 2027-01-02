@@ -35,7 +35,8 @@ it('names a code block after its language, and tells added lines from removed on
   const { Prose } = await import('../src/workspace-product/v4/work');
   const html = (text: string) => renderToStaticMarkup(React.createElement(Prose, { text, files: new Set<string>(), openFile: () => {} }));
 
-  expect(html('```ts\nconst a = 1;\n```')).toMatch(/<pre class="v4-code" data-lang="ts">const a = 1;<\/pre>/);
+  expect(html('```ts\nconst a = 1;\n```')).toContain(
+    '<pre class="v4-code" data-lang="ts"><span class="syn-k">const</span> a = <span class="syn-n">1</span>;</pre>');
   expect(html('```\nplain\n```')).toContain('<pre class="v4-code">plain</pre>');
   expect(html('```diff\n--- a/x\n+++ b/x\n same\n-old\n+new\n```')).toContain(
     '--- a/x\n+++ b/x\n same\n<span class="del">-old\n</span><span class="add">+new</span></pre>');

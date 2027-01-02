@@ -117,3 +117,12 @@ export function agentTurn(options: {
   /** How the turn went, from the exit code (null when a signal ended it) and stderr. */
   end(exit?: { readonly code?: number | null; readonly stderr?: string }): { readonly ok: boolean; readonly error: string };
 };
+
+/** Extracts a complete or still-streaming JSON string field from a partial tool-call JSON buffer. */
+export function extractPartialJsonString(buf: string, field: string): string | null;
+
+/** A diff still being written: its newest lines, after a count of the ones above. */
+export function newestLines(lines: readonly string[], max?: number): string | undefined;
+
+/** The edits written so far in a partial edit or multi-edit call. */
+export function partialEdits(buf: string): { old_string: string; new_string: string }[];

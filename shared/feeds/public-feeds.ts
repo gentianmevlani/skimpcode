@@ -54,20 +54,21 @@ export const PUBLIC_FEED_HOME: Readonly<Record<PublicFeedId, string>> = {
   markets: 'https://finance.yahoo.com/',
   immunefi: 'https://immunefi.com/bug-bounty/',
   repos: 'https://github.com/trending?since=weekly',
-  skills: 'https://skills.sh/',
+  skills: 'https://skills.sh/trending',
   plugins: 'https://claude.com/plugins',
   launches: 'https://www.producthunt.com/',
 };
 
 export const IMMUNEFI_URL = 'https://immunefi.com/public-api/bounties.json';
 
+const day = (nowSec: number) => Math.floor(nowSec - 86_400);
 const week = (nowSec: number) => Math.floor(nowSec - 7 * 86_400);
 export const feedUrls = (id: Exclude<PublicFeedId, 'markets' | 'immunefi' | 'repos' | 'skills' | 'plugins' | 'launches'>, nowSec: number): string => {
   switch (id) {
     case 'hackertube': return `https://hn.algolia.com/api/v1/search?query=youtube.com&restrictSearchableAttributes=url&tags=story&numericFilters=points%3E20,created_at_i%3E${Math.floor(nowSec - 30 * 86_400)}&hitsPerPage=100`;
-    case 'news': return 'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=40';
+    case 'news': return `https://hn.algolia.com/api/v1/search?tags=story&numericFilters=created_at_i%3E${day(nowSec)}&hitsPerPage=40`;
     case 'ai-news': return `https://hn.algolia.com/api/v1/search?query=AI%20LLM%20GPT%20Claude%20model&optionalWords=AI%20LLM%20GPT%20Claude%20model&tags=story&numericFilters=points%3E40,created_at_i%3E${week(nowSec)}&hitsPerPage=40`;
-    case 'hackathons': return 'https://devpost.com/api/hackathons?order_by=deadline&status[]=open&status[]=upcoming';
+    case 'hackathons': return 'https://devpost.com/api/hackathons?order_by=recently-added&status[]=open&status[]=upcoming';
     case 'bounties': return 'https://raw.githubusercontent.com/disclose/diodb/master/program-list.json';
   }
 };
@@ -227,6 +228,44 @@ export function parseImmunefi(json: unknown): PublicItem[] {
       prizeUsd: num(p.maxBounty) ?? 0, at: Number.isFinite(launched) ? launched : null, ...(image ? { image } : {}),
     }];
   }).sort((a, b) => b.prizeUsd! - a.prizeUsd!);
+}
+
+/** Immunefi's open programs prioritized by activity in the last 24 hours (updatedDate / launchDate), breaking same-day ties by payout. */
+export function parseRecentImmunefi(json: unknown, now = Date.now()): PublicItem[] {
+  if (!Array.isArray(json)) return [];
+  const words = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => text(x, 40)).filter(Boolean);
+  const cutoff = now - 86_400_000;
+  type Row = { readonly item: PublicItem; readonly freshAt: number; readonly in24h: boolean };
+  const rows: Row[] = (json as Record<string, unknown>[]).flatMap((p): Row[] => {
+    const slug = text(p?.slug, 100);
+    const title = text(p?.project, 120);
+    if (!title || !/^[\w.-]+$/.test(slug) || p.inviteOnly === true || p.isPaused === true) return [];
+    const ends = Date.parse(text(p.endDate, 40));
+    if (Number.isFinite(ends) && ends < now) return [];
+    const updated = Date.parse(text(p.updatedDate, 40));
+    const launched = Date.parse(text(p.launchDate, 40));
+    const freshAt = Math.max(Number.isFinite(updated) ? updated : 0, Number.isFinite(launched) ? launched : 0);
+    const image = publicImageUrl(p.logo);
+    return [{
+      freshAt,
+      in24h: freshAt > 0 && freshAt >= cutoff,
+      item: {
+        id: `immunefi-${slug}`, title, url: `https://immunefi.com/bug-bounty/${slug}/information/`, domain: 'immunefi.com',
+        meta: [...words(p.programType), ...words(p.ecosystem).slice(0, 3)].join(' · '), badge: p.kyc === true ? 'ID check' : '',
+        prizeUsd: num(p.maxBounty) ?? 0, at: freshAt > 0 ? freshAt : null, ...(image ? { image } : {}),
+      },
+    }];
+  });
+  return rows
+    .sort((a, b) => {
+      if (a.in24h !== b.in24h) return a.in24h ? -1 : 1;
+      if (a.in24h && b.in24h) return (b.item.prizeUsd! - a.item.prizeUsd!) || (b.freshAt - a.freshAt);
+      const dayA = Math.floor(a.freshAt / 86_400_000);
+      const dayB = Math.floor(b.freshAt / 86_400_000);
+      return (dayB - dayA) || (b.item.prizeUsd! - a.item.prizeUsd!) || (b.freshAt - a.freshAt);
+    })
+    .slice(0, MAX_ITEMS)
+    .map((r) => r.item);
 }
 
 /** At most `max` evenly spaced points, always ending on the latest. */

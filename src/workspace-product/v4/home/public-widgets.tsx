@@ -30,7 +30,7 @@ function Thumb({ item }: { item: PublicItem }) {
 }
 
 /** One public feed, read again every ten minutes, and sooner while main is still fetching its pictures. */
-export function usePublicFeed(id: PublicFeedId): { readonly read: PublicFeedRead | null; readonly retry: () => void } {
+export function usePublicFeed(id: PublicFeedId, refreshNonce = 0): { readonly read: PublicFeedRead | null; readonly retry: () => void } {
   const [read, setRead] = useState<PublicFeedRead | null>(null);
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -43,10 +43,10 @@ export function usePublicFeed(id: PublicFeedId): { readonly read: PublicFeedRead
       // Pictures are read in the background: read again shortly to show them.
       if (r.ok && r.pending && tries++ < 8) follow = window.setTimeout(() => load(false), 2_500);
     }, () => { if (live) setRead({ ok: false, message: 'This feed could not be reached.' }); });
-    load(tick > 0);
+    load(tick > 0 || refreshNonce > 0);
     const t = window.setInterval(() => load(false), 10 * 60_000);
     return () => { live = false; window.clearInterval(t); window.clearTimeout(follow); };
-  }, [id, tick]);
+  }, [id, tick, refreshNonce]);
   return { read, retry: () => setTick((n) => n + 1) };
 }
 

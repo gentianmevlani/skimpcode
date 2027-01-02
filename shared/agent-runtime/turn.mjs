@@ -89,6 +89,75 @@ const usageOf = (input, cached, output, more) => {
 };
 
 const CLAUDE_EDITS = new Set(['Edit', 'Write', 'MultiEdit']);
+const STREAM_CODE_EVERY_MS = 45;
+const MAX_STREAM_JSON_CHARS = 1_000_000;
+
+/** Extracts a complete OR still-streaming JSON string field from a partial tool-call JSON buffer. */
+export function extractPartialJsonString(buf, field) {
+  const re = new RegExp(`"${field}"\\s*:\\s*"`);
+  const m = re.exec(buf);
+  if (!m) return null;
+  let i = m.index + m[0].length;
+  let out = '';
+  while (i < buf.length) {
+    const ch = buf[i];
+    if (ch === '"') break;
+    if (ch === '\\') {
+      if (i + 1 >= buf.length) break;
+      const esc = buf[i + 1];
+      if (esc === 'n') { out += '\n'; i += 2; continue; }
+      if (esc === 'r') { out += '\r'; i += 2; continue; }
+      if (esc === 't') { out += '\t'; i += 2; continue; }
+      if (esc === '"' || esc === '\\' || esc === '/') { out += esc; i += 2; continue; }
+      if (esc === 'u' && i + 5 < buf.length) {
+        const hex = buf.slice(i + 2, i + 6);
+        if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+          out += String.fromCharCode(parseInt(hex, 16));
+          i += 6;
+          continue;
+        }
+        break;
+      }
+      if (esc === 'u') break;
+      out += esc;
+      i += 2;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/** A diff still being written: its newest lines stay in view, and the first line counts the ones above. */
+export function newestLines(lines, max = 240) {
+  if (!lines.length) return undefined;
+  const earlier = lines.slice(0, -max);
+  const count = (sign) => earlier.filter((l) => l.startsWith(sign)).length;
+  return [...(earlier.length ? [`@ +${count('+')} -${count('-')} earlier lines`] : []), ...lines.slice(-max)].join('\n');
+}
+
+/** The edits written so far in a partial edit or multi-edit call. One counts once its new text has begun. */
+export function partialEdits(buf) {
+  const starts = [];
+  let seen = new Set();
+  // A quote inside a value is escaped, so only real keys match. A key seen again begins the next edit.
+  for (const m of buf.matchAll(/"(old_string|new_string)"\s*:/g)) {
+    if (!starts.length || seen.has(m[1])) { starts.push(m.index); seen = new Set(); }
+    seen.add(m[1]);
+  }
+  return starts.flatMap((from, i) => {
+    const part = buf.slice(from, starts[i + 1]);
+    const new_string = extractPartialJsonString(part, 'new_string');
+    return new_string === null ? [] : [{ old_string: extractPartialJsonString(part, 'old_string') ?? '', new_string }];
+  });
+}
+
+/** The same field, only once it has fully arrived. */
+function completeJsonString(buf, field) {
+  const m = new RegExp(`"${field}"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*")`).exec(buf);
+  try { return m ? JSON.parse(m[1]) : null; } catch { return null; }
+}
 
 /**
  * Claude Code keeps its checklist with one call per item. This makes them one plan, as the other agents report it.
@@ -128,22 +197,37 @@ function claudeReader(cwd, tasks) {
       if (/^Task(?:Create|Update)$/.test(ev.event.content_block.name)) return out;
       const { id, name } = ev.event.content_block;
       const step = { id: String(id), name: String(name || 'Tool').replace(/^mcp__islx__/, ''), target: '', done: false, ok: true };
-      writing.set(ev.event.index, { step, json: '' });
+      writing.set(ev.event.index, { step, json: '', target: '', lastEmitAt: 0 });
       out.starts = [step];
     } else if (ev.type === 'stream_event' && ev.event?.type === 'content_block_delta') {
       const d = object(ev.event.delta);
       const w = d.type === 'input_json_delta' ? writing.get(ev.event.index) : null;
       if (w) {
         w.json += text(d.partial_json);
-        const path = w.json.match(/"file_path"\s*:\s*("(?:[^"\\]|\\.)*")/)?.[1];
-        if (path) {
-          try { out.starts = [{ ...w.step, target: toolTarget({ file_path: JSON.parse(path) }, cwd) }]; } catch { /* the whole call follows */ }
+        const isEditTool = CLAUDE_EDITS.has(w.step.name) || /^(?:write|edit|multi_?edit|create|patch)/i.test(w.step.name);
+        const now = Date.now();
+        // Once the file is named, reading the code so far waits its turn: it can be long.
+        if (!w.target || now - w.lastEmitAt >= STREAM_CODE_EVERY_MS) {
+          const found = w.target ? null : ['file_path', 'path', 'command', 'pattern'].find((f) => completeJsonString(w.json, f));
+          if (found) w.target = toolTarget({ [found]: completeJsonString(w.json, found) }, cwd);
+          const content = isEditTool ? extractPartialJsonString(w.json, 'content') : null;
+          const edits = isEditTool && content === null ? partialEdits(w.json) : [];
+          const input = content !== null
+            ? { file_path: w.target, content }
+            : edits.length
+              ? { file_path: w.target, ...(edits.length > 1 ? { edits } : edits[0]) }
+              : null;
+          if (found || input) {
+            w.lastEmitAt = now;
+            out.starts = [{ ...w.step, target: w.target, ...(input ? { input } : {}) }];
+          }
         }
-        // The path comes first or not at all: what follows can be a whole file.
-        if (path || w.json.length > 2000) writing.delete(ev.event.index);
+        if (isEditTool ? w.json.length >= MAX_STREAM_JSON_CHARS : w.target || w.json.length > 2000) writing.delete(ev.event.index);
       }
       if (d.type === 'text_delta') out.delta = text(d.text);
       if (d.type === 'thinking_delta') out.thinkingDelta = text(d.thinking);
+    } else if (ev.type === 'stream_event' && ev.event?.type === 'content_block_stop') {
+      writing.delete(ev.event.index);
     } else if (ev.type === 'assistant') {
       // A message arrives once per content block, each time with the whole message's usage.
       if (ev.message?.id && ev.message.usage) {
@@ -203,7 +287,7 @@ function codexReader(cwd) {
     const item = object(ev.item);
     const done = ev.type === 'item.completed';
     if (done && item.type === 'tool_call') out.called = true; // what it ran, if anything, comes as an item of its own
-    if (!done && ev.type !== 'item.started' && !(ev.type === 'item.updated' && item.type === 'todo_list')) return out;
+    if (!done && ev.type !== 'item.started' && !(ev.type === 'item.updated' && (item.type === 'todo_list' || item.type === 'reasoning'))) return out;
     const id = String(item.id || item.type);
     if (item.type === 'agent_message') {
       // Progress notes are not part of the reply.
@@ -214,6 +298,7 @@ function codexReader(cwd) {
       }
     } else if (item.type === 'reasoning') {
       if (done) out.thinking = plain(item.text);
+      else if (ev.type === 'item.updated' && text(item.delta ?? item.text)) out.thinkingDelta = text(item.delta ?? item.text);
     } else if (item.type === 'todo_list') {
       if (list(item.items).length) out.tools = [{ id, name: 'Plan', target: '', input: { todos: list(item.items) }, done: true, ok: true }];
     } else if (item.type && item.type !== 'error' && item.type !== 'tool_call') {
@@ -246,7 +331,12 @@ function agyReader(cwd) {
     const out = text(body.conversation_id) ? { sessionId: body.conversation_id } : {};
     if (ev.event === 'step_update' && body.step_type === 'agent_response') {
       out.delta = text(body.text_delta);
+      if (text(body.thought_delta)) out.thinkingDelta = text(body.thought_delta);
+      else if (body.state === 'DONE' && text(body.thought)) out.thinking = plain(body.thought);
       if (body.state === 'DONE' && body.usage) calls += 1;
+    } else if (ev.event === 'step_update' && body.step_type === 'thinking') {
+      if (text(body.text_delta ?? body.thought_delta)) out.thinkingDelta = text(body.text_delta ?? body.thought_delta);
+      else if (body.state === 'DONE' && text(body.text ?? body.thought)) out.thinking = plain(body.text ?? body.thought);
     } else if (ev.event === 'step_update' && body.step_type === 'tool') {
       const info = object(body.tool_info);
       const error = text(info.error?.message) || text(info.error);

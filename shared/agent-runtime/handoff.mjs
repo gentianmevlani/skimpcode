@@ -5,6 +5,7 @@
 
 const HANDOFF_LABELS = Object.freeze({
   skimmer: 'Agent SKIM1.0',
+  'bloody-skimmer': 'Bloody SKIM1.0',
   'claude-code': 'Claude Code',
   claude: 'Claude Code',
   codex: 'Codex',

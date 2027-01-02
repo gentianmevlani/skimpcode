@@ -12,6 +12,7 @@ interface PickerProfile {
 
 interface PickerState {
   readonly openrouterDefaultModel?: string;
+  readonly configuredKeys: Readonly<Record<string, boolean>>;
   readonly skimmerActive: boolean;
   readonly agents: AgentAccount[];
   readonly profiles: PickerProfile[];
@@ -29,7 +30,7 @@ interface PickerStore {
   readonly listeners: Set<() => void>;
 }
 
-const EMPTY: PickerState = { skimmerActive: false, agents: [], profiles: [], served: [], cloud: [], files: [], loading: false };
+const EMPTY: PickerState = { configuredKeys: {}, skimmerActive: false, agents: [], profiles: [], served: [], cloud: [], files: [], loading: false };
 const STALE_MS = 30_000;
 const stores = new WeakMap<IslxDesktop, PickerStore>();
 
@@ -62,7 +63,11 @@ function refreshStore(desk: IslxDesktop, force = false, bypassUiStale = false) {
   if (desk.providerKeys) {
     tasks.push(Promise.resolve(desk.providerKeys()).catch(() => undefined).then(keys => {
       if (!current() || !keys) return;
-      store.state = { ...store.state, openrouterDefaultModel: keys.openrouterDefaultModel };
+      const configuredKeys: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(keys)) {
+        if (v && typeof v === 'object' && 'configured' in v) configuredKeys[k] = Boolean((v as { configured?: boolean }).configured);
+      }
+      store.state = { ...store.state, openrouterDefaultModel: keys.openrouterDefaultModel, configuredKeys };
       emit(store);
     }));
   }
@@ -183,14 +188,13 @@ export function usePickerModels() {
     if (d) refreshStore(d, force === true);
   }, []);
 
-  const { skimmerActive, agents, profiles, served, cloud, files, loading } = state;
+  const { configuredKeys, skimmerActive, agents, profiles, served, cloud, files, loading } = state;
   const models = [...served, ...cloud];
   for (const agent of agents) {
     if (!agent.signedIn) continue;
-    if (agent.id === 'cursor') models.push({ provider: 'cursor', id: 'cursor-ask', label: 'Cursor · Ask' });
     if (agent.id === 'opencode') for (const id of OPENCODE_MODELS) models.push({ provider: 'opencode', id, label: id });
   }
-  const providers = pickerOptions.filter(p => models.some(m => m.provider === p.id));
+  const providers = pickerOptions.filter(p => p.id !== 'cursor' && models.some(m => m.provider === p.id));
   const offline = files.flatMap(r => r.models.filter(m => !served.some(s => s.id === m.name))
     .map(m => ({
       id: 'offline|' + r.id + '|' + m.name,
@@ -199,5 +203,5 @@ export function usePickerModels() {
       detail: r.id === 'ollama' ? 'Start Ollama' : r.id === 'lmstudio' ? 'Start LM Studio server' :
         r.id === 'gpt4all' ? 'Start GPT4All server' : 'Cache or file · no matching chat server',
     })));
-  return { openrouterDefaultModel: state.openrouterDefaultModel, skimmerActive, agents, models, profiles, providers, offline, loading, refresh };
+  return { openrouterDefaultModel: state.openrouterDefaultModel, configuredKeys, skimmerActive, agents, models, profiles, providers, offline, loading, refresh };
 }

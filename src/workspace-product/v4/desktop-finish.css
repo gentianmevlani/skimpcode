@@ -220,8 +220,6 @@
 }
 .v4 :is(.home-hero__ask, .conversation) .composer {
   border-radius: 20px;
-  border-color: var(--border-structural);
-  box-shadow: var(--surface-shadow);
 }
 .v4 .work .v4-rail { border-color: var(--border-subtle); }
 .v4 .work .v4-thread-title { font-weight: 500; }

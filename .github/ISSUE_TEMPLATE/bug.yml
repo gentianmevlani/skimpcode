@@ -34,6 +34,6 @@ body:
     id: version
     attributes:
       label: SkimpCode and macOS versions
-      placeholder: SkimpCode 1.2.3, macOS 26.1
+      placeholder: SkimpCode 1.3.0, macOS 26.1
     validations:
       required: true

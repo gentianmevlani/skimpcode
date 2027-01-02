@@ -18,15 +18,24 @@ import { WidgetResizeHandles } from './WidgetResizeHandles';
 import type { Box } from './free-layout';
 import {
   DEFAULT_LAYOUT,
+  DESKTOP_DEFAULT_LAYOUT,
   WIDGET_CATALOG,
+  addDesktopWidget,
   addWidget,
+  clampDesktopLayout,
   tidyLayout,
+  cycleDesktopSize,
   cycleSize,
+  loadDesktopLayout,
   loadLayout,
+  moveDesktopWidget,
   moveWidget,
+  nudgeDesktopWidget,
   nudgeWidget,
   removeWidget,
+  resizeDesktopWidget,
   resizeWidget,
+  saveDesktopLayout,
   saveLayout,
   sizeOfWidget,
   feedOf,
@@ -97,18 +106,26 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
 }) {
   const { snap } = ctx;
   const now = useNow(30_000);
-  const [layout, setLayout] = useState<HomeWidget[]>(loadLayout);
-  useEffect(() => { saveLayout(layout); }, [layout]);
+  const [desktopMaxRows, setDesktopMaxRows] = useState(28);
+  const [layout, setLayout] = useState<HomeWidget[]>(() => (transparentDesktop ? loadDesktopLayout() : loadLayout()));
   useEffect(() => {
-    const refresh = () => setLayout(loadLayout());
+    if (transparentDesktop) saveDesktopLayout(layout);
+    else saveLayout(layout);
+  }, [layout, transparentDesktop]);
+  useEffect(() => {
+    const refresh = () => setLayout(transparentDesktop ? loadDesktopLayout() : loadLayout());
     window.addEventListener('skimp-home-layout', refresh);
     return () => window.removeEventListener('skimp-home-layout', refresh);
-  }, []);
+  }, [transparentDesktop]);
+  useEffect(() => {
+    if (!transparentDesktop) return;
+    setLayout((l) => (l.some((w) => w.row + w.h > desktopMaxRows) ? clampDesktopLayout(l, desktopMaxRows) : l));
+  }, [transparentDesktop, desktopMaxRows]);
   const [customize, setCustomize] = useState<CustomizeTab | null>(null);
   const customizeButton = useRef<HTMLButtonElement>(null);
   const editing = customize !== null;
-  // Finished arranging: close any holes removed widgets left.
-  useEffect(() => { if (!editing) setLayout((l) => tidyLayout(l)); }, [editing]);
+  // Finished arranging: close any holes removed widgets left (Window Home only; Desktop Mode keeps free 2D placement).
+  useEffect(() => { if (!editing && !transparentDesktop) setLayout((l) => tidyLayout(l)); }, [editing, transparentDesktop]);
   const finishEditing = () => {
     setCustomize(null);
     requestAnimationFrame(() => customizeButton.current?.focus({ preventScroll: true }));
@@ -221,15 +238,15 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
             onHero={changeHero}
             defaultTitle={`${greeting}.`}
             layout={layout}
-            onAdd={(kind) => setLayout((l) => addWidget(l, kind as WidgetKind))}
+            onAdd={(kind) => setLayout((l) => (transparentDesktop ? addDesktopWidget(l, kind as WidgetKind, desktopMaxRows) : addWidget(l, kind as WidgetKind)))}
             onAddApp={async () => {
               try {
-                if ((await addApps()) > 0) setLayout((l) => addWidget(l, 'apps'));
+                if ((await addApps()) > 0) setLayout((l) => (transparentDesktop ? addDesktopWidget(l, 'apps', desktopMaxRows) : addWidget(l, 'apps')));
               } catch (err) {
                 ctx.toast(errText(err));
               }
             }}
-            onResetLayout={() => setLayout([...DEFAULT_LAYOUT])}
+            onResetLayout={() => setLayout(transparentDesktop ? clampDesktopLayout([...DESKTOP_DEFAULT_LAYOUT], desktopMaxRows) : [...DEFAULT_LAYOUT])}
           />
         ) : null}
         {/* Customize sits pinned at the window's top right, above everything that scrolls; on the desktop, in the top bar. */}
@@ -252,11 +269,12 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
             <header
               ref={heroRef}
               className={`home-hero has-board ${showWall ? 'has-wall' : ''} ${customize === 'card' ? 'is-setting' : ''}`}
+              data-canvas-hit={transparentDesktop && showWall ? 'true' : undefined}
               style={{ ['--hero-dim' as string]: hero.dim, ['--hero-squeeze' as string]: heroSqueeze, ['--clock-size' as string]: hero.clockSize / 100 }}
             >
               {showWall ? <HeroBackdrop id={wall.id} wallA={hero.wallA} wallB={hero.wallB} /> : null}
               <div className="home-hero__main">
-                <div className="home-hero__intro">
+                <div className="home-hero__intro" data-canvas-hit={transparentDesktop && editing ? 'true' : undefined}>
                   <HeroClock style={hero.clock} face={hero.clockFace} analogFace={hero.analogFace} seconds={hero.seconds} showDate={showPart('date')} />
                   {showPart('greeting') ? <h1 className="home-hero__title" data-grid-avoid>{hero.title.trim() ? heroTitle(hero.title, null) : `${greeting}.`}</h1> : null}
                   {showPart('lede') ? (
@@ -266,7 +284,7 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
                   ) : null}
                 </div>
                 {showPart('chips') ? (
-                  <div className="home-hero__ask" data-grid-avoid>
+                  <div className="home-hero__ask" data-grid-avoid data-canvas-hit={transparentDesktop ? 'true' : undefined}>
                     <Composer
                       key={snap.project.repoPath}
                       ctx={ctx}
@@ -283,28 +301,38 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
             {transparentDesktop ? null : <HeroResizeGrip card={heroRef} value={heroSqueeze} onChange={setHeroSqueeze} onCommit={saveHeroSqueeze} />}
           </div>
 
-          <div className="home-sectionbar home-sectionbar--widgets home-rise" style={{ ['--i' as string]: 2 }}>
-            <h2 className="home-sectionbar__title">{editing ? 'Arrange your home' : 'Your home'}</h2>
-          </div>
+          {transparentDesktop ? null : (
+            <div className="home-sectionbar home-sectionbar--widgets home-rise" style={{ ['--i' as string]: 2 }}>
+              <h2 className="home-sectionbar__title">{editing ? 'Arrange your home' : 'Your home'}</h2>
+            </div>
+          )}
 
           {layout.length === 0 ? (
-            <div className="home-widgets__empty">
-              <strong>Your home is empty</strong>
+            <div className="home-widgets__empty" data-canvas-hit={transparentDesktop ? 'true' : undefined}>
+              <strong>Your {transparentDesktop ? 'desktop' : 'home'} is empty</strong>
               <span>Add widgets back from Customize, or reset to the default layout.</span>
-              <button type="button" className="btn btn--sm" onClick={() => setLayout([...DEFAULT_LAYOUT])}>Reset layout</button>
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => setLayout(transparentDesktop ? clampDesktopLayout([...DESKTOP_DEFAULT_LAYOUT], desktopMaxRows) : [...DEFAULT_LAYOUT])}
+              >
+                Reset layout
+              </button>
             </div>
           ) : (
             <FreeWidgetGrid<HomeWidget>
               items={layout}
               onMoveStart={(id) => {
                 const original = layout;
-                return (col, row) => setLayout(moveWidget(original, id, col, row));
+                return (col, row) => setLayout(transparentDesktop ? moveDesktopWidget(original, id, col, row, desktopMaxRows) : moveWidget(original, id, col, row));
               }}
-              onMoveEnd={() => setLayout((l) => tidyLayout(l))}
+              onMoveEnd={() => { if (!transparentDesktop) setLayout((l) => tidyLayout(l)); }}
               cardStyle={(id) => colorOf.get(id)}
-              onNudge={(id, dx, dy) => setLayout((l) => nudgeWidget(l, id, dx, dy))}
+              onNudge={(id, dx, dy) => setLayout((l) => (transparentDesktop ? nudgeDesktopWidget(l, id, dx, dy, desktopMaxRows) : nudgeWidget(l, id, dx, dy)))}
               editable={editing}
               dragHeaders={transparentDesktop}
+              desktopCanvas={transparentDesktop}
+              onMaxRowsChange={transparentDesktop ? setDesktopMaxRows : undefined}
               gap={14}
               radius={transparentDesktop && widgetStyle === 'classic' ? 20 : widgetStyle === 'glass' ? 26 : widgetStyle === 'bento' ? 10 : widgetStyle === 'ink' ? 4 : 18}
               className={`home-widgets ${editing ? 'is-editing' : ''}`}
@@ -313,12 +341,13 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
                   item={item}
                   compact={tiny}
                   editing={editing}
-                  onResize={() => setLayout((l) => cycleSize(l, item.id))}
+                  maxRows={transparentDesktop ? desktopMaxRows : undefined}
+                  onResize={() => setLayout((l) => (transparentDesktop ? cycleDesktopSize(l, item.id, desktopMaxRows) : cycleSize(l, item.id)))}
                   onStartResize={() => {
                     const original = layout;
-                    return (box) => setLayout(resizeWidget(original, item.id, box.w, box.h, box));
+                    return (box) => setLayout(transparentDesktop ? resizeDesktopWidget(original, item.id, box, desktopMaxRows) : resizeWidget(original, item.id, box.w, box.h, box));
                   }}
-                  onEndResize={() => setLayout((l) => tidyLayout(l))}
+                  onEndResize={() => { if (!transparentDesktop) setLayout((l) => tidyLayout(l)); }}
                   neighbours={layout.filter((w) => w.id !== item.id)}
                   onRemove={() => setLayout((l) => removeWidget(l, item.id))}
                   onColor={() => { setColorTarget(item.id); setCustomize('look'); requestAnimationFrame(() => document.querySelector('.wc')?.scrollIntoView({ block: 'start' })); }}
@@ -334,10 +363,11 @@ export function HomePage({ ctx, transparentDesktop = false, customizeSlot = null
   );
 }
 
-function WidgetFrame({ item, compact, editing, neighbours, onResize, onStartResize, onEndResize, onRemove, onColor, children }: {
+function WidgetFrame({ item, compact, editing, maxRows, neighbours, onResize, onStartResize, onEndResize, onRemove, onColor, children }: {
   item: HomeWidget;
   compact: boolean;
   editing: boolean;
+  maxRows?: number;
   onResize: () => void;
   neighbours: readonly Box[];
   onStartResize: () => (box: Box) => void;
@@ -408,7 +438,7 @@ function WidgetFrame({ item, compact, editing, neighbours, onResize, onStartResi
         </div>
       ) : null}
       <button type="button" className="home-widget__grip" data-widget-grip aria-label={`Move ${item.label}`} title="Drag to move, or use the arrow keys"><i /></button>
-      <WidgetResizeHandles item={item} neighbours={neighbours} onStart={onStartResize} onEnd={onEndResize} />
+      <WidgetResizeHandles item={item} neighbours={neighbours} maxRows={maxRows} onStart={onStartResize} onEnd={onEndResize} />
     </div>
   );
 }

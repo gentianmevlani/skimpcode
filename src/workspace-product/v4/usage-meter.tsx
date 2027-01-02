@@ -21,7 +21,7 @@ const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 /** Known model context windows used only when a provider omits `contextWindow` on a turn or before turn 1. */
 export function knownContextWindow(providerId: string, modelId?: string | null): number | null {
   const m = (modelId ?? '').toLowerCase();
-  if (providerId === 'gemini-cli' || providerId === 'gemini' || providerId === 'skimmer' || /gemini-4/.test(m)) return 1_000_000;
+  if (providerId === 'gemini-cli' || providerId === 'gemini' || providerId === 'skimmer' || providerId === 'bloody-skimmer' || /gemini-4/.test(m)) return 1_000_000;
   if (providerId === 'claude-code' || /claude/.test(m)) return 200_000;
   if (providerId === 'codex' || /gpt-6|gpt-5/.test(m)) return 272_000;
   if (providerId === 'cerebras' || /gpt-oss|qwen-3/.test(m)) return 131_072;
@@ -304,7 +304,7 @@ export function PlanMeter({
         >
           <UsageDonut percent={ringPct} secondaryPercent={secondary?.usedPercent ?? null} size={18} tone={tone} />
           {label}
-          {plan.plan && providerId !== 'skimmer' ? ` ${plan.plan.charAt(0).toUpperCase()}${plan.plan.slice(1)}` : ''}
+          {plan.plan && providerId !== 'skimmer' && providerId !== 'bloody-skimmer' ? ` ${plan.plan.charAt(0).toUpperCase()}${plan.plan.slice(1)}` : ''}
           {plan.limits.map((l) => ` · ${l.windowMinutes >= 10080 ? 'week' : `${Math.round(l.windowMinutes / 60)}h`} ${l.usedPercent}%`).join('')}
           {x ? ` · ${x.toFixed(1)}× via SkimpCode` : ''}
         </button>
@@ -316,8 +316,8 @@ export function PlanMeter({
                 <span className="plan-meter-pop__pct">{ringPct}%</span>
               </div>
               <div className="plan-meter-pop__title">
-                <strong>{label}{plan.plan && providerId !== 'skimmer' ? ` ${plan.plan.charAt(0).toUpperCase()}${plan.plan.slice(1)}` : ''}</strong>
-                <small>{providerId !== 'skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? modelId : 'Account quota'}</small>
+                <strong>{label}{plan.plan && providerId !== 'skimmer' && providerId !== 'bloody-skimmer' ? ` ${plan.plan.charAt(0).toUpperCase()}${plan.plan.slice(1)}` : ''}</strong>
+                <small>{providerId !== 'skimmer' && providerId !== 'bloody-skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? modelId : 'Account quota'}</small>
               </div>
               {islxDesktop()?.providerUsage ? (
                 <button
@@ -382,7 +382,7 @@ export function PlanMeter({
         ? `${label} · ${compactTokens(totalTokens)}`
         : `${label} · 0%`;
   const tooltip = [
-    `${label}${providerId !== 'skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? ` (${modelId})` : ''}`,
+    `${label}${providerId !== 'skimmer' && providerId !== 'bloody-skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? ` (${modelId})` : ''}`,
     ctxWindow
       ? `Context window: ${compactTokens(ctxTokens)} / ${compactTokens(ctxWindow)} (${ctxPct}% used)`
       : totalTokens > 0
@@ -413,7 +413,7 @@ export function PlanMeter({
             </div>
             <div className="plan-meter-pop__title">
               <strong>{label}</strong>
-              <small>{providerId !== 'skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? modelId : 'Context usage'}</small>
+              <small>{providerId !== 'skimmer' && providerId !== 'bloody-skimmer' && modelId && modelId !== 'default' && modelId !== 'auto' ? modelId : 'Context usage'}</small>
             </div>
           </div>
           <div className="plan-meter-pop__rows">

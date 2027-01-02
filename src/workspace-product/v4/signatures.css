@@ -86,9 +86,6 @@
     > div:first-child, > div:nth-child(4) { padding-left: 20px; }
   }
   .mc-tape dt + dd { color: var(--accent); }
-  /* A narrow chat (split view, or beside a tool) is plain sand: the water would lie under its words. */
-  .conversation { background: var(--t-canvas); }
-  .chat-pane-slot:not(.has-panel) > .conversation:not(.in-pane) { background: linear-gradient(90deg, transparent, #f6eae3eb 24% 76%, transparent), var(--material); background-size: auto, var(--tile); }
 }
 
 /* ---------- Tide: the same coast after dark. Deep teal lit from the surface, clay keys, a blush second colour. ---------- */
@@ -258,7 +255,6 @@
   --tab: #1d6353; --tab-ink: #fff; --tab-cut: none;
   --btn-cut: 0 0 0 1px #fff, 0 0 0 2px #b69042aa;
   .mc-hero { background: var(--seam) 100% 0 no-repeat, var(--card); }
-  .chat-pane-slot:not(.has-panel) > .conversation:not(.in-pane) { background: var(--seam) 100% 44px no-repeat; }
   .mc-switch [aria-pressed="true"] { background: var(--t-secondary); color: var(--t-on-secondary); box-shadow: inset 0 0 0 1px #b6904288; }
   .v4-new-task, .skimmer-starters button { box-shadow: inset 0 0 0 3px var(--t-rail), inset 0 0 0 4px #b69042; }
   .mc-tape { border-block: 1px solid #b69042; }
@@ -271,7 +267,7 @@
   --skimmer: var(--accent);
   --sheen: linear-gradient(transparent, transparent);
   --m-line: color-mix(in srgb, var(--t-text) 13%, transparent);
-  :is(.conversation, .home-hero__ask, .artifact, .page, .vc, .modal) { --radius-sm: min(var(--rc), 8px); --radius: min(var(--rc), 12px); --radius-lg: min(var(--r), 18px); --field-radius: min(var(--r), 20px); }
+  :is(.home-hero__ask, .artifact, .page, .vc, .modal) { --radius-sm: min(var(--rc), 8px); --radius: min(var(--rc), 12px); --radius-lg: min(var(--r), 18px); --field-radius: min(var(--r), 20px); }
 
   /* headings */
   &[data-type="theme"] :is(.mc-hero h1, .page-head h1, .vc h1, .thread-welcome h2, .v4-set-head h2, .mc :is(.mc-fleet, .mc-pad, .mc-outlook) h2, .hp-card h2, .home-hero__title, .modal h2) {
@@ -290,6 +286,8 @@
   .mc-burn .ck-area:not([data-columns]) .ck-axis { inset-inline: 24px; span { padding: 1px 8px; border-radius: 6px; background: color-mix(in srgb, var(--t-chrome) 88%, transparent); color: var(--text); } }
   .mc-pad form { border-radius: min(var(--r), 16px); }
   .btn, .mc-quiet, .mc-pad .btn, .hp-btn { border-radius: var(--rc); }
+  /* The chat has one corner style in every theme (conversation.css). */
+  .conversation .btn { border-radius: var(--radius-sm); }
   .btn:not(.primary, .btn--primary, .danger) { background: color-mix(in srgb, var(--t-text) 8%, transparent); }
   .btn:not(.primary, .btn--primary, .danger):hover:not(:disabled) { background: color-mix(in srgb, var(--t-text) 14%, transparent); }
   :is(.v4-plan, .cloud-skimmer) { border-color: var(--m-line); background: var(--t-canvas); }

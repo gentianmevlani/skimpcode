@@ -76,9 +76,9 @@ function Card({
         <small>{page.tagline}</small>
       </button>
       <div className="tl-actions">{locked ? <UpgradeButton toast={ctx.toast} title={`${page.name} comes with Agent SKIM1.0. Opens the secure Stripe checkout in your browser`} /> : <>
-        <button type="button" className="hp-btn is-main" data-testid={`start-${page.slug}`} aria-label={`Open ${page.name} in the agent workspace`} disabled={busy || giving} onClick={() => void start()}>{busy ? 'Opening…' : 'Open in workspace'}</button>
-        <button type="button" className="hp-btn" data-testid={`give-template-${page.slug}`} aria-label={`Give ${page.name} to the agent`} disabled={busy || giving} onClick={give}>Give to agent</button>
-        <button type="button" className="hp-btn" data-testid={`pin-template-${kind}-${page.slug}`} aria-pressed={inLibrary} aria-label={inLibrary ? `Remove ${page.name} from Library` : `Add ${page.name} to Library`} onClick={toggleLibrary}>{inLibrary ? 'In Library' : 'Add to Library'}</button>
+        <button type="button" className="hp-btn" data-testid={`start-${page.slug}`} aria-label={`Start ${page.name} as a new project`} disabled={busy || giving} onClick={() => void start()}>{busy ? 'Starting…' : 'Start project'}</button>
+        <button type="button" className="mc-quiet" data-testid={`give-template-${page.slug}`} aria-label={`Give ${page.name} to the agent`} disabled={busy || giving} onClick={give}>Give to agent</button>
+        <button type="button" className="mc-quiet" data-testid={`pin-template-${kind}-${page.slug}`} aria-pressed={inLibrary} aria-label={inLibrary ? `Remove ${page.name} from Library` : `Add ${page.name} to Library`} onClick={toggleLibrary}>{inLibrary ? 'In Library' : 'Add to Library'}</button>
       </>}</div>
     </article>
   );
@@ -127,7 +127,7 @@ export function Preview({
             setGiving(true);
             void giveStarterToAgent(ctx, page, file === 'index' ? '' : `, starting with ${file}.html,`).finally(() => { setGiving(false); close(); });
           }}>Give to agent</button>
-          <button type="button" className="hp-btn is-main" data-testid="use-template" disabled={busy || giving} onClick={() => void start().then((started) => { if (started) close(); })}>{busy ? 'Opening…' : 'Open in agent workspace'}</button>
+          <button type="button" className="hp-btn is-main" data-testid="use-template" disabled={busy || giving} onClick={() => void start().then((started) => { if (started) close(); })}>{busy ? 'Starting…' : 'Start project'}</button>
           </>}
           <button type="button" className="hp-btn" data-testid="close-template" onClick={close}>Close</button>
         </header>
@@ -141,15 +141,19 @@ export function Preview({
 export function Templates({
   ctx,
   starters,
+  q = '',
+  forcedKind,
 }: {
   readonly ctx: V4Ctx;
+  readonly q?: string;
   readonly starters?: readonly WorkspaceStarter[] | null;
+  readonly forcedKind?: Page;
 }) {
   const [fetched, setFetched] = useState<readonly WorkspaceStarter[]>([]);
-  const [kind, setKind] = useState<Page>('index');
-  const [q, setQ] = useState('');
+  const [pickedKind, setKind] = useState<Page>('index');
   const [open, setOpen] = useState<WorkspaceStarter | null>(null);
   const userLib = useUserLibrary();
+  const kind = forcedKind ?? pickedKind;
   useEffect(() => {
     if (starters !== undefined) return;
     void window.islx?.listStarters?.().then((rows) => setFetched(rows as readonly WorkspaceStarter[]), (e) => ctx.toast(errText(e), 'error'));
@@ -164,17 +168,16 @@ export function Templates({
     const added = userLib.toggle(starterToTemplateLibraryItem(page, kind, file));
     ctx.toast(added ? `Added ${page.name} to your Library.` : `Removed ${page.name} from your Library.`);
   };
+  const label = forcedKind === 'dashboard' ? 'Dashboards' : forcedKind === 'index' ? 'Landing pages' : 'Templates';
   return (
-    <section className="hp-card tl-wall tl-templates" aria-label="Templates">
-      <header>
-        <div><h2>Templates</h2><p>Finished pages. Preview live, start a project, or add to your Library</p></div>
-        <div className="tl-head-controls">
-          <input type="search" className="tl-search" data-testid="tools-templates-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search templates" aria-label="Search templates" />
-          <div className="mc-switch" role="group" aria-label="Kind of page">{PAGES.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={kind === id} data-testid={`templates-${id}`} onClick={() => setKind(id)}>{label}<small>{pages.filter((p) => isKind(p, id) && matches(p)).length}</small></button>
+    <section className="hp-card tl-wall tl-templates" aria-label={label}>
+      {forcedKind ? null : (
+        <header>
+          <div className="mc-switch" role="group" aria-label="Kind of page">{PAGES.map(([id, labelText]) => (
+            <button key={id} type="button" aria-pressed={kind === id} data-testid={`templates-${id}`} onClick={() => setKind(id)}>{labelText}<small>{pages.filter((p) => isKind(p, id) && matches(p)).length}</small></button>
           ))}</div>
-        </div>
-      </header>
+        </header>
+      )}
       {shown.length ? (
         <div className="tl-sites-wall">{shown.map((page, i) => (
           <Card

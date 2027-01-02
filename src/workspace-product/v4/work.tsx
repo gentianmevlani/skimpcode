@@ -23,7 +23,9 @@ import {
 } from '../workspaceClient';
 import { markdownTable } from './chat-data';
 import { ChatTable, ChatWidget, WIDGET_FENCES, offerChoices, splitFences } from './chat-widgets';
-import { LiveSteps, SkimWork, TurnActivity, PlanChecklist, SkimmerPulseStrip, StepList, foldNarration, formatSubSecond, latestPlan, segmentTurn } from './turn-timeline';
+import { ChangedFiles } from './changed-files';
+import { codeTokens } from './code-tokens';
+import { SkimWork, TurnActivity, PlanChecklist, SkimmerPulseStrip, StepList, foldNarration, formatSubSecond, latestPlan, segmentTurn } from './turn-timeline';
 import { ProofStrip } from './turn-proof';
 import { ConcurrentEditsNotice, OfflineNotice } from './concurrent-edits';
 import { PlanMeter, TurnBenefit, TurnUsage } from './usage-meter';
@@ -35,7 +37,7 @@ import { TestAppButton } from './test-app';
 import { CreativeSurface } from './creative';
 import { useKept } from './modes/use-kept';
 import { openDemoRecorder } from './demo/DemoRecorderDialog';
-import { cloudAccount, islxDesktop, readPrefs, recheckSeat, seatOf, useCloudAccount, usePrefs, type AgentAccount, type GitBranches } from './desktop';
+import { cloudAccount, islxDesktop, readPrefs, recheckSeat, runBridge, seatOf, useCloudAccount, usePrefs, type AgentAccount, type GitBranches, type RunState } from './desktop';
 import { startUpgrade, UpgradeButton } from './upgrade';
 import { BackgroundAgents, ChangesPane, ThreadTerminal } from './engineering';
 import { MODES, errText, skippedText, type ModeId, type V4Ctx } from './model';
@@ -60,8 +62,8 @@ const codebaseHits = (prompt: string): Promise<SemanticHit[]> => {
   return sem ? sem('search', prompt.replace(/@codebase\b/g, '').trim()).then(h => (h ?? []).slice(0, 8), () => []) : Promise.resolve([]);
 };
 import { draftFrom, readDraft, readPromptHistory, rememberPrompt, saveDraft, smartPaste } from './composer-helpers';
-import { agentPhase } from './tool-activity';
-import { MoreMenu, ToolDock, canPickElements, onBrowserTerminalToggle, requestAppPreview, requestElementPick, useAgentBrowserReveal, useAppPreviewReveal, usePickReveal, type ToolId } from './tools';
+import { agentPhase, stepLine } from './tool-activity';
+import { MoreMenu, ToolDock, canPickElements, answeringAppUrl, isAppBuildOrRunPrompt, isAppWaiting, onBrowserTerminalToggle, requestAppPreview, requestAppStage, requestElementPick, useAgentBrowserReveal, useAppPreviewReveal, useAppStageReveal, usePickReveal, type ToolId } from './tools';
 
 /* ---------------- Resizable layout ---------------- */
 
@@ -181,6 +183,9 @@ function Splitter({
 interface ThreadPanel {
   readonly open: boolean;
   readonly full: boolean;
+  /** Full-workspace App Stage: the running app fills the entire workspace with the prompt box docked at the bottom. */
+  readonly appStage?: boolean;
+  readonly stageUrl?: string | null;
   readonly mode: ModeId;
   readonly tool: ToolId | null;
   /** True once this thread's terminal has been opened, keeping its shell mounted while hidden. */
@@ -228,10 +233,29 @@ export function WorkPage({
   const updatePanel = useCallback<UpdatePanel>((id, patch) => {
     setPanels((prev) => new Map(prev).set(id, { ...(prev.get(id) ?? closedPanel), ...patch }));
   }, []);
+  const dismissedStageUrls = useRef(new Map<string, string>());
+  const enterAppStage = useCallback((id: string, url?: string | null, force = false) => {
+    const cleanUrl = url?.trim() || null;
+    if (!force && cleanUrl && dismissedStageUrls.current.get(id) === cleanUrl) return;
+    if (force) dismissedStageUrls.current.delete(id);
+    updatePanel(id, {
+      open: true,
+      full: true,
+      appStage: true,
+      mode: 'engineering',
+      tool: 'browser',
+      ...(cleanUrl ? { stageUrl: cleanUrl } : {}),
+    });
+  }, [updatePanel]);
+  const exitAppStage = useCallback((id: string, currentUrl?: string | null, keepOpen = true) => {
+    if (currentUrl) dismissedStageUrls.current.set(id, currentUrl);
+    updatePanel(id, keepOpen ? { open: true, full: false, appStage: false } : { open: false, full: false, appStage: false });
+  }, [updatePanel]);
   const revealBrowser = (id: string) => updatePanel(id, toolPanel('browser'));
   useAgentBrowserReveal(revealBrowser);
   usePickReveal(revealBrowser);
   useAppPreviewReveal(revealBrowser);
+  useAppStageReveal((id, url) => enterAppStage(id, url));
 
   useEffect(() => {
     if (!panels.size) return;
@@ -465,8 +489,74 @@ export function WorkPage({
     }
   }, [modeRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (composerDraft && panel.full) updatePanel(activeId, { full: false });
+    if (composerDraft && panel.full && !panel.appStage) updatePanel(activeId, { full: false });
   }, [composerDraft]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-promote into Full-Workspace App Stage (app fills viewport + bottom prompt box) the moment a runnable app answers.
+  useEffect(() => {
+    const r = runBridge();
+    if (!r || !root || root === '.') return undefined;
+    const handleState = (raw: unknown) => {
+      const s = raw as RunState | null;
+      if (!s || s.root !== root) return;
+      if (s.phase === 'running' && s.url) {
+        const targetId = client.getSnapshot().activeConversationId;
+        if (targetId) enterAppStage(targetId, s.url);
+      }
+    };
+    if (typeof r.state === 'function') {
+      void r.state(root).then(handleState, () => undefined);
+    }
+    return typeof r.onState === 'function' ? r.onState(handleState) : undefined;
+  }, [root, client, enterAppStage]);
+
+  // When a turn finishes building/updating a runnable web app, automatically launch or stage its live preview.
+  const prevWorkingTurns = useRef(new Map<string, string>());
+  useEffect(() => {
+    for (const conv of snap.conversations) {
+      const last = conv.turns.at(-1);
+      const id = conv.conversationId;
+      if (!last) continue;
+      if (conv.isWorking) {
+        prevWorkingTurns.current.set(id, last.turnId);
+        continue;
+      }
+      if (prevWorkingTurns.current.get(id) !== last.turnId) continue;
+      prevWorkingTurns.current.delete(id);
+      if (last.error || last.lifecycleState === 'FAILED' || last.lifecycleState === 'CANCELLED') continue;
+      const changed = Boolean(
+        last.checkpoint?.affectedFiles.length ||
+        last.steps.some((s) => s.diff || /^(?:write|edit|multi_?edit|create|apply_patch)/i.test(s.label)),
+      );
+      const wantsApp = isAppWaiting(id) || isAppBuildOrRunPrompt(last.prompt);
+      const r = runBridge();
+      const convRoot = projectOf(conv, root);
+      const checkAndStage = async () => {
+        const liveUrl = await answeringAppUrl(last, changed);
+        if (liveUrl) {
+          enterAppStage(id, liveUrl);
+          return;
+        }
+        if (!changed || !r || !convRoot || convRoot === '.') return;
+        if (typeof r.state === 'function') {
+          const cur = await r.state(convRoot);
+          if (cur?.phase === 'running' && cur.url) {
+            enterAppStage(id, cur.url);
+            return;
+          }
+        }
+        if (!wantsApp || typeof r.prepare !== 'function') return;
+        const prepared = await r.prepare(convRoot);
+        if (prepared?.plan?.mode === 'web') {
+          const started = await r.start(convRoot);
+          if (started?.phase === 'running' && started.url) {
+            enterAppStage(id, started.url);
+          }
+        }
+      };
+      void checkAndStage().catch(() => undefined);
+    }
+  }, [snap.conversations, root, enterAppStage]);
   useEffect(() => {
     const reset = () => {
       setLayout(readLayout());
@@ -543,7 +633,7 @@ export function WorkPage({
   const paneCols = colWeights.map((w) => `minmax(${colMin}px, ${w}fr)`).join(' ');
   const layoutKey = `${width}:${rail ? railW : 0}:${singlePane ? layout.convW : 0}:${visiblePanes.map((id) => {
     const st = panels.get(id);
-    return `${id}=${st?.open ? (st.full ? 'f' : (st.ratio ?? 0.48).toFixed(3)) : '0'}`;
+    return `${id}=${st?.open ? (st.appStage ? 's' : st.full ? 'f' : (st.ratio ?? 0.48).toFixed(3)) : '0'}`;
   }).join(',')}`;
 
   return (
@@ -697,6 +787,10 @@ export function WorkPage({
                   compact={slotCompact}
                   isPrimaryThread={id === activeId}
                   openExternalFile={openExternalFile}
+                  openFile={(path, line) => openFileForThread(id, path, root, line)}
+                  composerDraft={id === composerDraft?.conversationId ? composerDraft : null}
+                  onEnterStage={(url) => enterAppStage(id, url, true)}
+                  onExitStage={(keepOpen) => exitAppStage(id, state.stageUrl, keepOpen)}
                   layoutKey={layoutKey}
                 />
               ) : null}
@@ -1338,6 +1432,57 @@ const PROVIDER_MODELS: Readonly<Record<string, readonly { readonly id: string; r
   skimmer: [
     { id: 'auto', label: 'Auto' },
   ],
+  'bloody-skimmer': [
+    { id: 'auto', label: 'Auto · Blood' },
+  ],
+  tokenpass: [
+    { id: 'zai/glm-5.3', label: 'GLM 5.3 · goes furthest' },
+    { id: 'zai/glm-5.4', label: 'GLM 5.4' },
+    { id: 'deepseek/deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash' },
+    { id: 'moonshotai/kimi-k3', label: 'Kimi K3' },
+    { id: 'moonshotai/kimi-k3.1-pro', label: 'Kimi K3.1 Pro' },
+    { id: 'amazon/ergo-1.0', label: 'Amazon Ergo 1.0' },
+    { id: 'zai/glm-5.3-flash', label: 'GLM 5.3 Flash' },
+  ],
+  groq: [
+    { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile' },
+    { id: 'moonshotai/kimi-k2-instruct', label: 'Kimi K2 Instruct' },
+    { id: 'qwen/qwen3-32b', label: 'Qwen 3 32B' },
+    { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B' },
+    { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', label: 'Llama 4 Maverick' },
+  ],
+  fireworks: [
+    { id: 'accounts/fireworks/models/deepseek-v3p1', label: 'DeepSeek V3.1' },
+    { id: 'accounts/fireworks/models/kimi-k2-instruct', label: 'Kimi K2 Instruct' },
+    { id: 'accounts/fireworks/models/qwen3-coder-480b-a35b-instruct', label: 'Qwen 3 Coder 480B' },
+    { id: 'accounts/fireworks/models/glm-4p5', label: 'GLM 4.5' },
+    { id: 'accounts/fireworks/models/llama-v3p3-70b-instruct', label: 'Llama 3.3 70B' },
+  ],
+  together: [
+    { id: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', label: 'Llama 3.3 70B Turbo' },
+    { id: 'deepseek-ai/DeepSeek-V3.1', label: 'DeepSeek V3.1' },
+    { id: 'Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8', label: 'Qwen 3 Coder 480B' },
+    { id: 'moonshotai/Kimi-K2-Instruct', label: 'Kimi K2 Instruct' },
+  ],
+  deepseek: [
+    { id: 'deepseek-chat', label: 'DeepSeek Chat (V3)' },
+    { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner (R1)' },
+  ],
+  openai: [
+    { id: 'gpt-5.2', label: 'GPT-5.2' },
+    { id: 'gpt-5.2-mini', label: 'GPT-5.2 Mini' },
+    { id: 'o3', label: 'o3' },
+    { id: 'gpt-4.1', label: 'GPT-4.1' },
+  ],
+  anthropic: [
+    { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+    { id: 'claude-opus-4-6', label: 'Claude Opus 4.6' },
+    { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' },
+  ],
+  google: [
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+  ],
   // xAI key, else OpenRouter as x-ai/<id> (electron/workspace-host-ipc.ts hostedRoute).
   grok: [
     { id: 'grok-4.7', label: 'Grok 4.7' },
@@ -1439,7 +1584,9 @@ function Conversation({
   const threadRef = useRef<HTMLDivElement>(null);
   const turns = thread?.turns ?? [];
   const firstShown = useRecentFirst(id, turns.length);
-  const inviting = !turns.length && !thread?.archivedAt && (thread?.providerId ?? snap.activeModelConfig.providerId) === 'skimmer';
+  const activeProvider = thread?.providerId ?? snap.activeModelConfig.providerId;
+  const inviting = !turns.length && !thread?.archivedAt && (activeProvider === 'skimmer' || activeProvider === 'bloody-skimmer');
+  const invitingBloody = activeProvider === 'bloody-skimmer';
   const queue = thread?.pendingQueue ?? [];
   const [filesOpen, setFilesOpen] = useState(false);
   const [xrayOpen, setXrayOpen] = useState(false);
@@ -1599,8 +1746,8 @@ function Conversation({
         {turns.length === 0 && !thread?.archivedAt ? (
           <div className="thread-welcome">
             {inviting ? (
-              <div className="skimmer-hero" role="img" aria-label="Agent SKIM1.0">
-                <Skimmer mood="idle" />
+              <div className={`skimmer-hero${invitingBloody ? ' is-bloody' : ''}`} role="img" aria-label={invitingBloody ? 'Bloody SKIM1.0' : 'Agent SKIM1.0'}>
+                <Skimmer variant={invitingBloody ? 'bloody' : 'default'} mood="idle" />
               </div>
             ) : (
               <span className="assistant-avatar">
@@ -1624,6 +1771,7 @@ function Conversation({
             openFile={showFile}
             showChange={showChange}
             continuation={turns[i - 1]?.prompt === t.prompt && t.steps.some(step => step.label.startsWith('Plan change('))}
+            handedOff={t.lifecycleState === 'FAILED' && !t.assistantText.trim() && turns[i + 1]?.prompt === t.prompt && turns[i + 1]!.steps.some(step => step.label.startsWith('Plan change('))}
             latest={i === turns.length - 1}
             reply={turns[i + 1]?.prompt}
             suggest={t === suggestion}
@@ -1685,9 +1833,23 @@ function ThreadMenu({ children }: { readonly children: ReactNode }) {
   );
 }
 
-/** The thread's provider, in its own official mark. Skimmer is his own face, always still; a provider with no mark shows none. */
+/** The thread's provider mark stays still beside a finished reply. */
 function ProviderMark({ providerId, working = false }: { readonly providerId: string; /** Thinking: the mark moves in its own way while light runs along its outline. */ readonly working?: boolean }) {
-  if (providerId === 'skimmer') return <span className="provider-mark skimmer-mark" role="img" aria-label="Agent SKIM1.0"><Skimmer face still mood="idle" /></span>;
+  if (providerId === 'skimmer') {
+    if (!working) return <span className="provider-mark skimmer-mark" role="img" aria-label="Agent SKIM1.0"><Skimmer face still mood="idle" /></span>;
+    return (
+      <span className="provider-mark skimmer-mark" data-thinking role="img" aria-label="Agent SKIM1.0">
+        <Skimmer face mood="working" />
+      </span>
+    );
+  }
+  if (providerId === 'bloody-skimmer') {
+    return (
+      <span className="provider-mark skimmer-mark bloody-skimmer-mark" data-thinking={working || undefined} role="img" aria-label="Bloody SKIM1.0">
+        <Skimmer variant="bloody" face still={!working} mood={working ? 'working' : 'idle'} />
+      </span>
+    );
+  }
   const logo = PROVIDER_LOGOS[providerId];
   if (!logo) return <span className="provider-mark is-letter" role="img" aria-label={providerLabel(providerId)}>{providerLabel(providerId).charAt(0)}</span>;
   const paths = logo.paths.map((d) => <path key={d.slice(0, 24)} d={d} />);
@@ -1770,7 +1932,7 @@ const CodeBlock = memo(function CodeBlock({ code, lang }: { readonly code: strin
       <pre className="v4-code" data-lang={lang || undefined}>{lang === 'diff' ? code.split(/(?<=\n)/).map((line, i) => {
         const kind = /^(\+(?!\+\+ )|-(?!-- ))/.exec(line)?.[0];
         return kind ? <span key={i} className={kind === '+' ? 'add' : 'del'}>{line}</span> : line;
-      }) : code}</pre>
+      }) : codeTokens(code, lang).map((t, i) => (t.kind ? <span key={i} className={`syn-${t.kind}`}>{t.text}</span> : t.text))}</pre>
       <CopyButton className="v4-code-copy" label="Copy code" text={() => code} />
     </div>
   );
@@ -1939,6 +2101,7 @@ const TurnView = memo(function TurnView({
   latest = false,
   reply,
   continuation = false,
+  handedOff = false,
   suggest = false,
 }: {
   readonly ctx: V4Ctx;
@@ -1951,6 +2114,8 @@ const TurnView = memo(function TurnView({
   /** The user's next message in this chat. */
   readonly reply?: string;
   readonly continuation?: boolean;
+  /** True when this turn hit a usage limit and the very next turn seamlessly took over with the same prompt. */
+  readonly handedOff?: boolean;
   readonly suggest?: boolean;
 }) {
   const { client, snap } = ctx;
@@ -1975,16 +2140,33 @@ const TurnView = memo(function TurnView({
   const lastSteps = segments.findLastIndex((seg) => seg.kind === 'steps');
   const offer = useMemo(() => (latest && turn.completedAt && !turn.error && !turn.inspection ? offerChoices(turn.assistantText) : null),
     [latest, turn.completedAt, turn.error, turn.inspection, turn.assistantText]);
-  const skimmer = provider === 'skimmer';
+  const skimmer = provider === 'skimmer' || provider === 'bloody-skimmer';
+  const bloody = provider === 'bloody-skimmer';
   const working = isLiveWorking && !approval && !turn.clarification && !turn.error;
   // Scope is already listed as clickable file chips. Keep raw failures and output inspectable.
   const transcript = expanded ? segments.flatMap(seg => seg.kind === 'steps' ? seg.steps : [])
     .filter(step => !skimmer || !step.ok || step.output || !/^Skimmer · Files\(.+\)$/.test(step.label)) : [];
   const plan = useMemo(() => latestPlan(turn.steps), [turn.steps]);
-  // A turn that changed files ends in one result card: files, checks, receipt. Otherwise checks and receipt stand alone.
+  // A turn that changed files ends in one line that opens to files, checks and receipt. Otherwise checks and receipt stand alone.
   const card = Boolean(ckpt && ckpt.affectedFiles.length > 0);
   const lesson = ckpt?.status === 'ROLLED_BACK' ? undefined : turn.repairLesson;
   const proof = <ProofStrip steps={turn.steps} openFile={openFile} turnId={turn.turnId} root={ctx.snap.project.repoPath} latest={latest} files={!card} openVibe={() => ctx.go('vibecheck')} />;
+  // While an agent works, its one line sits where the reply is growing. Skim shows its own steps there, so its line stays on top.
+  const atEnd = working && !skimmer;
+  const activityLine = turn.inspection ? null : (
+    <TurnActivity steps={activity} working={working} stopped={turn.lifecycleState === 'CANCELLED'}
+      writing={Boolean(turn.assistantText) && segments.at(-1)?.kind === 'text'}
+      expanded={expanded} panelId={panelId} toggle={toggle} since={turn.createdAt} />
+  );
+  const activityPanel = (
+    <div className="activity-panel" id={panelId} hidden={!expanded}>
+      {expanded && <>
+        <StepList steps={transcript} working={working} flat />
+        {turn.completedAt && turn.totalWallMs > 0 && <small>Elapsed {formatSubSecond(turn.totalWallMs)}</small>}
+      </>}
+    </div>
+  );
+  const savedLink = suggest ? <SavedReviewLink ctx={ctx} turn={turn} /> : null;
   const receiptLine =
     turn.completedAt && (turn.receiptId || turn.executionPath) ? (
       <div className="turn-meta">
@@ -2022,9 +2204,22 @@ const TurnView = memo(function TurnView({
           </div>
         </details>
         <TurnBenefit turn={turn} />
-        {suggest ? <SavedReviewLink ctx={ctx} turn={turn} /> : null}
+        {card ? null : savedLink}
       </div>
     ) : null;
+
+  // Seamless failover: when a usage limit silently handed off to the next turn, render only the user bubble
+  // here so the backup agent's reply immediately follows as one uninterrupted exchange.
+  if (handedOff) {
+    return continuation ? null : (
+      <div className="message message-user" data-role="user">
+        <CopyButton className="v4-prompt-copy" label="Copy prompt" text={() => turn.prompt} />
+        <div className="bubble user" title={clock(turn.createdAt)}>
+          <div>{withPills(turn.prompt, files, openFile)}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -2034,36 +2229,27 @@ const TurnView = memo(function TurnView({
           <div>{withPills(turn.prompt, files, openFile)}</div>
         </div>
       </div>}
-      <div className="message message-assistant" data-role="assistant" data-skimmer={skimmer || undefined} data-working={working || undefined}>
+      <div className="message message-assistant" data-role="assistant" data-skimmer={skimmer || undefined} data-bloody={bloody || undefined} data-working={working || undefined}>
         <div className="message-head">
           <span className="assistant-avatar" style={working ? { '--mark': PROVIDER_LOGOS[provider]?.color } as CSSProperties : undefined}>
             <ProviderMark providerId={provider} working={working} />
           </span>
           <strong>{providerLabel(provider)}</strong>
-          {!turn.inspection && (
-            <TurnActivity steps={activity} working={working} stopped={turn.lifecycleState === 'CANCELLED'}
-              writing={Boolean(turn.assistantText) && segments.at(-1)?.kind === 'text'}
-              expanded={expanded} panelId={panelId} toggle={toggle} since={turn.createdAt} />
-          )}
+          {atEnd ? null : activityLine}
           {turn.completedAt ? <small>{clock(turn.completedAt)}</small> : null}
           {turn.completedAt && turn.assistantText.trim() ? (
             <CopyButton className="v4-reply-copy" label="Copy reply" text={() => turn.assistantText.trim()} />
           ) : null}
         </div>
         <div className="bubble">
-          <div className="activity-panel" id={panelId} hidden={!expanded}>
-            {expanded && <>
-              {skimmer && <SkimmerPulseStrip steps={turn.steps} working={working} openFile={openFile} />}
-              <StepList steps={transcript} working={working} flat />
-              {turn.completedAt && turn.totalWallMs > 0 && <small>Elapsed {formatSubSecond(turn.totalWallMs)}</small>}
-            </>}
-          </div>
+          {skimmer && <SkimmerPulseStrip steps={turn.steps} working={working} openFile={openFile} bloody={bloody} since={turn.createdAt} />}
+          {atEnd ? null : activityPanel}
           <PlanChangeLine turn={turn} />
           {plan ? <PlanChecklist items={plan} working={isLiveWorking} /> : null}
           {turn.inspection ? <InspectionAnswer inspection={turn.inspection} openFile={openFile} /> : segments.map((seg, i) =>
             seg.kind === 'steps' ? (
               // Everyone else's steps stay in the panel and the live lines below.
-              skimmer && !expanded ? <SkimWork key={seg.key} steps={seg.steps} working={working && i === lastSteps} /> : null
+              skimmer && !expanded ? <SkimWork key={seg.key} steps={seg.steps} working={working && i === lastSteps} bloody={bloody} /> : null
             ) : (
               <div key={seg.key} className="reply-prose">
                 <Prose
@@ -2082,7 +2268,7 @@ const TurnView = memo(function TurnView({
               </div>
             ),
           )}
-          {working && !expanded && !skimmer ? <LiveSteps steps={segments.flatMap((seg) => (seg.kind === 'steps' ? seg.steps : []))} /> : null}
+          {atEnd ? <div className="live-line">{activityLine}{activityPanel}</div> : null}
           {offer ? <ChatWidget raw={offer} streaming={false} ctx={ctx} conversationId={thread.conversationId} /> : null}
           {!isLiveWorking && !card ? proof : null}
           {turn.error ? <div className="turn-error" role="alert"><Icon name="warning" /><span>{errText(turn.error)}</span></div> : null}
@@ -2136,54 +2322,19 @@ const TurnView = memo(function TurnView({
           {approval ? <ApprovalCard ctx={ctx} approvalId={approval.approvalId} /> : null}
 
           {card && ckpt ? (
-            <div className="receipt" data-testid="verified-change-card">
-              <div className="row between">
-                <span className="title">
-                  <Icon name="git" /> {ckpt.affectedFiles.length} {ckpt.affectedFiles.length === 1 ? 'file' : 'files'} changed
-                </span>
-                <Tag tone={ckpt.status === 'ROLLED_BACK' ? 'amber' : 'green'}>{ckpt.status === 'ROLLED_BACK' ? 'Undone' : ckpt.appliedToCheckout ? 'Applied' : ckpt.status.toLowerCase()}</Tag>
-              </div>
-              {ckpt.affectedFiles.slice(0, 6).map((f) => (
-                <div className="line" key={f.relPath}>
-                  <Icon name="file" />
-                  <button type="button" className="v4-link" onClick={() => openFile(f.relPath)}>
-                    {f.relPath}
-                  </button>
-                  <span className="mono">
-                    <span className="green">+{f.additions}</span> <span style={{ color: 'var(--red)' }}>−{f.deletions}</span>
-                  </span>
-                </div>
-              ))}
-              {ckpt.affectedFiles.length > 6 ? (
-                <div className="line">
-                  <button type="button" className="v4-link dim" onClick={() => showChange(ckpt.checkpointId)}>
-                    +{ckpt.affectedFiles.length - 6} more {ckpt.affectedFiles.length - 6 === 1 ? 'file' : 'files'}
-                  </button>
-                </div>
-              ) : null}
-              {isLiveWorking ? null : proof}
-              <div className="receipt-foot">
-                {receiptLine ?? <span>Checkpoint {short(ckpt.checkpointId, 5)}</span>}
-                <span className="row" style={{ gap: 6 }}>
-                  <button type="button" className="btn small" onClick={() => showChange(ckpt.checkpointId)}>
-                    Review diff
-                  </button>
-                  {ckpt.status !== 'ROLLED_BACK' && ckpt.appliedToCheckout ? (
-                    <button
-                      type="button"
-                      className="btn small danger"
-                      data-testid="undo-turn-btn"
-                      onClick={() =>
-                        void client.executeRollback(ckpt.checkpointId).then((r) => ctx.toast(r.ok ? 'Change undone. Files restored.' : `Undo blocked: ${r.reason ?? 'conflict'}`))
-                      }
-                    >
-                      Undo
-                    </button>
-                  ) : null}
-                </span>
-              </div>
-            </div>
+            <ChangedFiles
+              ckpt={ckpt}
+              steps={turn.steps}
+              turnId={turn.turnId}
+              live={isLiveWorking}
+              proof={isLiveWorking ? null : proof}
+              receipt={receiptLine ?? <span>Checkpoint {short(ckpt.checkpointId, 5)}</span>}
+              openFile={openFile}
+              review={() => showChange(ckpt.checkpointId)}
+              undo={() => void client.executeRollback(ckpt.checkpointId).then((r) => ctx.toast(r.ok ? 'Change undone. Files restored.' : `Undo blocked: ${r.reason ?? 'conflict'}`))}
+            />
           ) : null}
+          {card && receiptLine && savedLink ? <div className="turn-meta">{savedLink}</div> : null}
 
           <ScopeGuardNotice guard={turn.scopeGuard} openFile={openFile} />
           <ReviewButton turn={turn} open={reviewOpen} onToggle={() => setReviewOpen((o) => !o)} />
@@ -2426,6 +2577,12 @@ function repairTurn(thread: ConversationThread | undefined, snap: V4Ctx['snap'])
   return last;
 }
 
+const BLOODY_SKIMMER_STARTERS = [
+  ['code', 'Inspect effects', 'What effects and fails does main have in this Blood project?'],
+  ['checkcircle', 'Repair & verify Blood', 'Check this Blood project, repair any compiler or effect issues, and verify all tests pass.'],
+  ['git', 'Review Blood changes', 'Review my uncommitted Blood changes for ownership, linear resource handling, and missing tests.'],
+] as const;
+
 const SKIMMER_STARTERS = [
   ['code', 'Explore project', 'Walk me through this project. Start with the entry points and explain how to run it locally.'],
   ['git', 'Review changes', 'Review my uncommitted changes for bugs and missing tests. Show file and line references. Leave the files unchanged.'],
@@ -2566,15 +2723,36 @@ export function Composer({
   };
   const accountDetail = (id: string) => {
     if (id === 'skimmer') return picker.skimmerActive ? 'Active seat' : 'Paid seat';
+    if (id === 'bloody-skimmer') return picker.skimmerActive ? 'Active seat · Blood' : 'Paid seat · Blood';
     const agent = picker.agents.find(a => a.id === id);
-    if (!agent) return undefined;
-    if (!agent.installed) return 'CLI not installed';
-    if (!agent.signedIn) return 'Not signed in';
-    const planLabel = agent.plan ? capPlan(agent.plan) : agent.method ?? 'Signed in';
-    if (id === 'claude-code' && agent.plan && /^pro$/i.test(agent.plan) && agent.extraUsage === true) {
-      return `${planLabel} · Extra usage`;
+    if (agent) {
+      if (!agent.installed) return 'CLI not installed';
+      if (!agent.signedIn) return 'Not signed in';
+      const planLabel = agent.plan ? capPlan(agent.plan) : agent.method ?? 'Signed in';
+      if (id === 'claude-code' && agent.plan && /^pro$/i.test(agent.plan) && agent.extraUsage === true) {
+        return `${planLabel} · Extra usage`;
+      }
+      return planLabel;
     }
-    return planLabel;
+    const keyMap: Readonly<Record<string, string>> = {
+      tokenpass: 'tokenpass',
+      groq: 'groq',
+      fireworks: 'fireworks',
+      cerebras: 'cerebras',
+      together: 'together',
+      deepseek: 'deepseek',
+      openrouter: 'openrouter',
+      openai: 'openai',
+      anthropic: 'anthropic',
+      google: 'google',
+      grok: 'xai',
+    };
+    const keyId = keyMap[id];
+    if (keyId && keyId in picker.configuredKeys) {
+      if (id === 'grok' && !picker.configuredKeys.xai && picker.configuredKeys.openrouter) return 'Via OpenRouter';
+      return picker.configuredKeys[keyId] ? 'Ready · key saved' : 'Add key';
+    }
+    return undefined;
   };
   const claudeAgent = picker.agents.find((a) => a.id === 'claude-code');
   const modelId = providerId !== ownProvider ? 'auto' : newThread ? homeModel.modelId : thread?.modelId ?? snap.activeModelConfig.modelId;
@@ -2598,7 +2776,8 @@ export function Composer({
       : (firstEnabledModel?.id ?? option.modelId);
   const enhanceProvider = providerId === 'claude-code' ? 'Claude Code (Haiku)'
     : providerId === 'skimmer' ? 'Agent SKIM1.0'
-    : providerId === 'openrouter' || providerId === 'cerebras' || providerId === 'grok' ? providerLabel(providerId) : null;
+    : providerId === 'bloody-skimmer' ? 'Bloody SKIM1.0'
+    : ['openrouter', 'cerebras', 'grok', 'groq', 'fireworks', 'tokenpass', 'together', 'deepseek', 'openai', 'anthropic', 'google'].includes(providerId) ? providerLabel(providerId) : null;
   useEffect(() => {
     setEnhancePhase('idle');
     preEnhanceText.current = '';
@@ -2888,7 +3067,8 @@ export function Composer({
   useDismiss(menu, menuRef, () => setMenu(false));
 
   const [skimmerFlash, setSkimmerFlash] = useState(0);
-  const isSkimmer = providerId === 'skimmer';
+  const isBloody = providerId === 'bloody-skimmer';
+  const isSkimmer = providerId === 'skimmer' || isBloody;
   // A thread in its own worktree tests that checkout, not the project's.
   const testRoot = thread?.checkoutPath || (snap.project.repoPath && snap.project.repoPath !== '.' ? snap.project.repoPath : null);
   /** Sends what a test found. Words already in the box are not sent or lost: the findings join them there. */
@@ -3313,9 +3493,9 @@ export function Composer({
                   label: m.label,
                   lead: <ProviderMark providerId={m.providerId} />,
                   detail: accountDetail(m.id),
-                  ...(m.id === 'skimmer' && seatLocked && { onUpgrade: () => startUpgrade(ctx.toast) }),
+                  ...((m.id === 'skimmer' || m.id === 'bloody-skimmer') && seatLocked && { onUpgrade: () => startUpgrade(ctx.toast) }),
                 })),
-                ...picker.providers.map(p => ({
+                ...picker.providers.filter(p => p.id !== 'cursor').map(p => ({
                   id: p.id,
                   label: p.label,
                   lead: <ProviderMark providerId={p.id} />,
@@ -3371,7 +3551,7 @@ export function Composer({
               );
             })() : null}
             {buildApp ? null : <PlanModeButton active={planOn} onToggle={togglePlan} />}
-            {isSkimmer && seatLocked ? <UpgradeButton toast={ctx.toast} title="Agent SKIM1.0 needs a paid seat and your own Claude Code, Codex or Antigravity subscription or Vercel Token Pass. Opens the secure Stripe checkout in your browser" />
+            {isSkimmer && seatLocked ? <UpgradeButton toast={ctx.toast} title={`${providerId === 'bloody-skimmer' ? 'Bloody SKIM1.0' : 'Agent SKIM1.0'} needs a paid seat and your own Claude Code, Codex or Antigravity subscription or Vercel Token Pass. Opens the secure Stripe checkout in your browser`} />
               : isSkimmer && !buildApp ? <TestAppButton root={testRoot} onFix={fixTested} /> : null}
             {/* Off, Ultracode lives in the Effort menu; the toggle shows only while it is on. */}
             {ULTRACODE_PROVIDERS.has(providerId) && effort === 'ultra' ? (
@@ -3468,8 +3648,8 @@ export function Composer({
         />
       </div>
       {isSkimmer && !newThread && !thread?.turns.length && !working && !buildApp && (
-        <div className="skimmer-starters" style={text ? { visibility: 'hidden' } : undefined} role="group" aria-label="Start a draft">
-          {SKIMMER_STARTERS.map(([icon, label, prompt]) => (
+        <div className={`skimmer-starters${isBloody ? ' is-bloody' : ''}`} style={text ? { visibility: 'hidden' } : undefined} role="group" aria-label="Start a draft">
+          {(isBloody ? BLOODY_SKIMMER_STARTERS : SKIMMER_STARTERS).map(([icon, label, prompt]) => (
             <button type="button" key={label} title={prompt} onClick={() => {
               setText(prompt);
               area.current?.focus();
@@ -3491,7 +3671,7 @@ const ThreadComposer = memo(Composer, (a, b) => sameButWords(a.ctx.snap, b.ctx.s
 
 
 const Artifact = memo(function Artifact({
-  ctx: workspace, id, panel, updatePanel, focusPane, visible, compact, isPrimaryThread, openExternalFile, layoutKey,
+  ctx: workspace, id, panel, updatePanel, focusPane, visible, compact, isPrimaryThread, openExternalFile, openFile, composerDraft, onEnterStage, onExitStage, layoutKey,
 }: {
   readonly ctx: V4Ctx;
   readonly id: string;
@@ -3502,6 +3682,10 @@ const Artifact = memo(function Artifact({
   readonly compact: boolean;
   readonly isPrimaryThread: boolean;
   readonly openExternalFile: (path: string) => void;
+  readonly openFile: (path: string, line?: number) => void;
+  readonly composerDraft: { readonly nonce: number; readonly text: string } | null;
+  readonly onEnterStage: (url?: string | null) => void;
+  readonly onExitStage: (keepOpen?: boolean) => void;
   readonly layoutKey: string;
 }) {
   const last = useRef<V4Ctx['snap'] | null>(null);
@@ -3512,9 +3696,9 @@ const Artifact = memo(function Artifact({
   const activeTool: ToolId = panel.tool ?? 'terminal';
   const full = panel.full || compact;
   const spec = MODES.find((m) => m.id === mode) ?? MODES[0]!;
-  const setMode = (next: ModeId) => updatePanel(id, next === 'engineering' ? toolPanel(activeTool) : { mode: next, tool: null });
-  const openTool = (next: ToolId) => updatePanel(id, toolPanel(next));
-  const closePanel = () => updatePanel(id, { open: false, full: false });
+  const setMode = (next: ModeId) => updatePanel(id, next === 'engineering' ? toolPanel(activeTool) : { mode: next, tool: null, appStage: false });
+  const openTool = (next: ToolId) => updatePanel(id, { ...toolPanel(next), ...(next !== 'browser' ? { appStage: false } : {}) });
+  const closePanel = () => onExitStage(false);
   const checkpoints = snap.recoveryCheckpoints.filter((c) => c.conversationId === id);
   const awaiting = checkpoints.filter((c) => c.status === 'AWAITING_APPROVAL').length;
   const ctx = {
@@ -3525,21 +3709,51 @@ const Artifact = memo(function Artifact({
       recoveryCheckpoints: checkpoints,
     },
   };
-  const toggleChat = () => updatePanel(id, compact ? { open: false, full: false } : { full: !panel.full });
-  const chatLabel = full ? 'Show conversation' : 'Hide conversation';
   const showBrowser = mode === 'engineering' && activeTool === 'browser';
   const showTerminal = mode === 'engineering' && activeTool === 'terminal';
   const showChanges = mode === 'engineering' && activeTool === 'changes';
   const showAgents = mode === 'engineering' && activeTool === 'agents';
   const showDeploy = mode === 'engineering' && activeTool === 'deploy';
   const keepTerminalMounted = panel.terminal || showTerminal;
+  const inAppStage = Boolean(visible && showBrowser && full && panel.appStage);
+  const thread = snap.conversations.find((c) => c.conversationId === id);
+  const lastTurn = thread?.turns.at(-1);
+  const stageWorking = Boolean(thread?.isWorking);
+  const stageProvider = lastTurn?.providerId ?? thread?.providerId ?? snap.activeModelConfig.providerId;
+  const stageActiveStep = stageWorking && lastTurn ? lastTurn.steps.findLast((s) => s.detail === 'Running' && s.ok === undefined) : undefined;
+  const stageStatusLine = stageActiveStep
+    ? stepLine(stageActiveStep, true)
+    : stageWorking
+      ? `${providerLabel(stageProvider)} is coding…`
+      : '';
+  const toggleChat = () => {
+    if (inAppStage) { onExitStage(true); return; }
+    updatePanel(id, compact ? { open: false, full: false, appStage: false } : { full: !panel.full, appStage: false });
+  };
+  const chatLabel = inAppStage ? 'Back to chat & build stream' : full ? 'Show conversation' : 'Hide conversation';
 
   return (
-    <section className={`artifact ${showBrowser && visible ? 'tool-open' : ''}`} aria-label={`${spec.title} panel`} hidden={!visible} data-conversation={id}>
+    <section
+      className={`artifact ${showBrowser && visible ? 'tool-open' : ''}${inAppStage ? ' is-app-stage' : ''}`}
+      aria-label={inAppStage ? 'Live app workspace' : `${spec.title} panel`}
+      hidden={!visible}
+      data-conversation={id}
+      data-app-stage={inAppStage || undefined}
+      data-testid={inAppStage ? 'app-stage' : undefined}
+    >
       {visible ? (
-        <div className="mode-switcher" role="toolbar" aria-label="Workspace tools">
-          <button type="button" className="icon-btn" onClick={toggleChat} title={chatLabel} aria-label={chatLabel} aria-expanded={!full} data-testid="chat-toggle">
-            {full ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        <div className={`mode-switcher${inAppStage ? ' is-stage' : ''}`} role="toolbar" aria-label="Workspace tools">
+          <button
+            type="button"
+            className={inAppStage ? 'btn small app-stage-chat-btn' : 'icon-btn'}
+            onClick={toggleChat}
+            title={chatLabel}
+            aria-label={chatLabel}
+            aria-expanded={!full}
+            data-testid={inAppStage ? 'stage-exit-chat' : 'chat-toggle'}
+          >
+            {full ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={16} />}
+            {inAppStage ? <span>Chat</span> : null}
           </button>
           <div className="surface-tabs" role="tablist" aria-label="Thread tools">
             <button
@@ -3615,8 +3829,43 @@ const Artifact = memo(function Artifact({
       ) : null}
       {showBrowser ? (
         <Activity mode={visible ? 'visible' : 'hidden'}>
-          <ToolDock ctx={ctx} tool="browser" onClose={closePanel} hideHead layoutKey={layoutKey} />
+          <ToolDock
+            ctx={ctx}
+            tool="browser"
+            onClose={closePanel}
+            hideHead
+            layoutKey={`${layoutKey}:${inAppStage ? (stageWorking ? 'sw' : 's') : 'p'}`}
+            stageMode={inAppStage}
+            stageUrl={panel.stageUrl}
+            onToggleStage={() => (inAppStage ? onExitStage(true) : onEnterStage(panel.stageUrl))}
+            onReadyUrl={(readyUrl) => {
+              if (!panel.appStage) requestAppStage(id, readyUrl);
+            }}
+          />
         </Activity>
+      ) : null}
+      {inAppStage ? (
+        <div className="app-stage-dock" data-testid="app-stage-dock">
+          {stageWorking && stageStatusLine ? (
+            <div className={`app-stage-ticker${stageProvider === 'bloody-skimmer' ? ' is-bloody' : ''}`} role="status" data-testid="app-stage-ticker">
+              <span className="app-stage-ticker-avatar">
+                <ProviderMark providerId={stageProvider} working />
+              </span>
+              <span className="app-stage-ticker-line">{stageStatusLine}</span>
+              <button type="button" className="btn small" onClick={() => onExitStage(true)}>
+                Show live build
+              </button>
+            </div>
+          ) : null}
+          <ThreadComposer
+            ctx={ctx}
+            thread={thread}
+            modeTitle="Live App"
+            composerDraft={composerDraft}
+            openFile={(p) => openFile(p)}
+            openTool={openTool}
+          />
+        </div>
       ) : null}
       <div className="surface-shell" role="tabpanel" aria-label={spec.title}>
         {keepTerminalMounted ? (

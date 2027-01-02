@@ -126,6 +126,24 @@ export function turnProof(steps: readonly TurnStepTraceItem[]): TurnProof | null
 const KIND_LABEL: Readonly<Record<CheckKind, string>> = { tests: 'Tests', typecheck: 'Typecheck', build: 'Build', lint: 'Lint' };
 const STATUS_LABEL: Readonly<Record<CheckStatus, string>> = { passed: 'Passed', failed: 'Failed', stale: 'Ran before the last change', 'not-run': 'Not run', unverified: 'Unverified' };
 
+export interface ProofWord { readonly text: string; readonly status: CheckStatus }
+
+/** The proof in a few words: every check that did not pass, and the tests that did. Another check speaks only when no tests ran. */
+export function proofWords(proof: TurnProof | null): readonly ProofWord[] {
+  const checks = proof?.checks ?? [];
+  const good = checks.find((c) => c.kind === 'tests' && c.status === 'passed') ?? (checks.every((c) => c.status === 'passed') ? checks[0] : undefined);
+  return checks.filter((c) => c === good || c.status !== 'passed').map(({ kind, status, detail }) => {
+    const name = KIND_LABEL[kind];
+    const count = kind === 'tests' ? /^(\d+) passed$/.exec(detail)?.[1] : undefined;
+    return {
+      status,
+      text: status === 'failed' ? `${name}: ${/fail|error/i.test(detail) ? detail : 'failed'}`
+        : status === 'passed' ? (count ? `${count} ${count === '1' ? 'test' : 'tests'} passed` : `${name} passed`)
+        : `${name} ${STATUS_LABEL[status].toLowerCase()}`,
+    };
+  });
+}
+
 /* ---------- VibeCheck over the files a turn changed (electron/vibecheck.ts) ----------
  * Results live for the app session, keyed by turn, so scrolling a thread never re-scans. */
 type VibeState = { readonly status: 'running' } | { readonly status: 'done'; readonly scan: VibeScan } | { readonly status: 'error'; readonly error: string };
@@ -156,6 +174,14 @@ const ADVISORY: Readonly<Record<VibeScan['verdict'], { readonly cls: CheckStatus
   BLOCK: { cls: 'failed', word: 'Issues detected' },
   UNVERIFIED: { cls: 'unverified', word: 'Unverified' },
 };
+
+/** What Code Check found in a turn's files, once it has run. Nothing to say when it found nothing. */
+export function useCodeCheckWord(turnId: string): ProofWord | null {
+  const state = useSyncExternalStore(subscribeVibe, () => vibeScans.get(turnId) ?? null);
+  if (state?.status !== 'done' || !state.scan.findings.length) return null;
+  const n = state.scan.findings.length;
+  return { status: (ADVISORY[state.scan.verdict] ?? ADVISORY.UNVERIFIED).cls, text: `Code Check: ${n} ${n === 1 ? 'finding' : 'findings'}` };
+}
 
 function VibeCheckProof({ turnId, root, files, auto, openFile, openVibe }: { readonly turnId: string; readonly root: string; readonly files: readonly string[]; readonly auto: boolean; readonly openFile?: (p: string) => void; readonly openVibe?: () => void }) {
   const state = useSyncExternalStore(subscribeVibe, () => vibeScans.get(turnId) ?? null);

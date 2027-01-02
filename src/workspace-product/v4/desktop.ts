@@ -1,8 +1,10 @@
-import type { HarnessBoard, LaunchReport, ModelInfo, PageLook, RailwayDomain, RailwaySite, RailwayStatus, SavedComponent, SpaceInfo, WeeklyPicks } from '../../../shared/tools';
+import type { AiStatsSnapshot } from '../../../shared/ai-stats';
+import type { HarnessBoard, LaunchReport, ModelInfo, PageLook, RailwayDomain, RailwaySite, RailwayStatus, SavedComponent, SpaceInfo } from '../../../shared/tools';
 import type { FilmRequest, ShotPlan } from '../../../shared/storyboard';
 import type { MotionRecipe } from '../../../shared/motion';
 import type { AppTestPlan, AppTestReport } from '../../../shared/app-test';
 import type { BoostFacts } from '../../../shared/business-boost';
+import type { RoastFacts } from '../../../shared/site-roast';
 import type { DemoBridge } from '../../../shared/demo-recorder';
 import type { KitAsk, LaunchKit } from '../../../shared/launch-kit';
 import type { SocialAsk, SocialDraft, SocialDrafts } from '../../../shared/social-write';
@@ -23,6 +25,7 @@ import type { PulseAnswer, PulseRequest } from '../../../shared/pulse-sites';
 import type { FeedId, FeedOptions, FeedResult } from '../../../shared/feeds/integration-feeds';
 import type { PinnedApp, PublicFeedId, PublicFeedRead } from '../../../shared/feeds/public-feeds';
 import type { Briefing } from '../../../shared/feeds/briefing';
+import { benchOf, type ModelBench } from '../../../shared/model-bench';
 export type { FeedCatalogEntry, FeedId, FeedOptions, FeedResult };
 export type { VibeFinding, VibeScan };
 export type { DownloadedSkill, MarketplaceCatalog, MarketplaceInstall, MarketplaceListing, MarketplaceResult, MarketplaceVariant, MarketplaceVerification };
@@ -38,8 +41,7 @@ export interface OpenRouterModel {
   /** Listing date (epoch ms), weights published, AA intelligence index (0-100) and Design Arena coding Elo, from OpenRouter. */
   readonly created?: number | null;
   readonly openWeight?: boolean;
-  /** domains: AA finance, strategy & ops, legal, healthcare, engineering, economics indexes, in that order. */
-  readonly bench?: { readonly intelligence: number | null; readonly codeElo: number | null; readonly domains: readonly (number | null)[] } | null;
+  readonly bench?: ModelBench | null;
 }
 
 export interface AgentAccount { readonly id: 'claude-code' | 'codex' | 'gemini-cli' | 'cursor' | 'opencode'; readonly label: string; readonly installed: boolean; readonly signedIn: boolean; readonly email: string | null; readonly plan: string | null; readonly method: string | null; readonly extraUsage?: boolean | null; readonly overageModels?: readonly string[]; readonly models?: readonly { readonly id: string; readonly label: string }[] }
@@ -58,6 +60,9 @@ export interface ProviderKeys {
   readonly elevenlabs?: { readonly configured: boolean; readonly source: KeySource };
   readonly xai?: { readonly configured: boolean; readonly source: KeySource };
   readonly tokenpass?: { readonly configured: boolean; readonly source: KeySource };
+  readonly fireworks?: { readonly configured: boolean; readonly source: KeySource };
+  readonly together?: { readonly configured: boolean; readonly source: KeySource };
+  readonly deepseek?: { readonly configured: boolean; readonly source: KeySource };
   readonly allowEnvKeyOptIn: boolean;
   readonly zeroApiSpend: boolean;
   readonly subscriptionsOnly?: boolean;
@@ -99,7 +104,7 @@ export interface GithubRepo {
   readonly defaultBranch: string;
   readonly pushedAt: string | null;
 }
-export type KeyProvider = 'openrouter' | 'cerebras' | 'openai' | 'groq' | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass';
+export type KeyProvider = 'openrouter' | 'cerebras' | 'openai' | 'groq' | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass' | 'fireworks' | 'together' | 'deepseek';
 
 export type CreateKind = 'image' | 'logo' | 'video' | 'song' | 'voice' | 'document' | 'site' | 'slides';
 /** A website / deck crew's plan and who is building which section. */
@@ -172,21 +177,19 @@ export interface IslxDesktop extends DarwinShadowBridge {
   /** One idea as a post for each network, or a search for each. Writes only; nothing is sent. */
   components?: {
     (op: 'list'): Promise<SavedComponent[]>;
-    (op: 'save', what: { readonly url?: string; readonly text?: string; readonly name?: string }): Promise<SavedComponent>;
     (op: 'remove', what: { readonly id: string }): Promise<void>;
-    /** Copies saved components (or one) into the open project; the answer is where. */
-    (op: 'put', what?: { readonly id: string }): Promise<string>;
+    /** Copies a saved component into the open project; the answer is where. */
+    (op: 'put', what: { readonly id: string }): Promise<string>;
     /** The same for an app or a template. */
     (op: 'give', what: { readonly slug: string; readonly kind: string }): Promise<string>;
-    (op: 'week'): Promise<WeeklyPicks>;
     /** A picture of a public page as a data address, or null when it cannot be had. */
     (op: 'shot', page: { readonly url: string }): Promise<string | null>;
-    /** What the window shows in this box, as a data address. */
-    (op: 'picture', box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }): Promise<string>;
-    (op: 'models'): Promise<ModelInfo[]>;
-    (op: 'spaces'): Promise<SpaceInfo[]>;
-    (op: 'harnesses'): Promise<HarnessBoard>;
+    (op: 'models', opts?: { readonly force?: boolean }): Promise<ModelInfo[]>;
+    (op: 'spaces', opts?: { readonly force?: boolean }): Promise<SpaceInfo[]>;
+    (op: 'harnesses', opts?: { readonly force?: boolean }): Promise<HarnessBoard>;
+    (op: 'stats', opts?: { readonly force?: boolean }): Promise<AiStatsSnapshot>;
     (op: 'launch', page: { readonly url: string }): Promise<LaunchReport>;
+    (op: 'roast', page: { readonly url: string }): Promise<RoastFacts>;
     /** What a site says about the business behind it. */
     (op: 'business', page: { readonly url: string }): Promise<BoostFacts>;
     /** Measures a page and leaves its look in the project. `guest`: the id of the site open in the window. */
@@ -494,19 +497,10 @@ async function fetchCatalog(force: boolean): Promise<OpenRouterModel[]> {
         free: m.id.endsWith(':free') || (promptUsdPerM === 0 && completionUsdPerM === 0),
         created: Number(m.created) > 0 ? Number(m.created) * 1000 : null,
         openWeight: m.is_open_weight === true,
-        bench: browserBench(m.benchmarks),
+        bench: benchOf(m.benchmarks),
       };
     });
 }
-
-const browserScore = (v: unknown): number | null => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
-const browserBench = (raw: unknown): OpenRouterModel['bench'] => {
-  const b = raw as { artificial_analysis?: Record<string, unknown>; design_arena?: Record<string, unknown>[] } | null;
-  const code = (Array.isArray(b?.design_arena) ? b.design_arena : []).find((e) => e?.arena === 'models' && e?.category === 'codecategories');
-  const aa = b?.artificial_analysis;
-  const domains = ['finance_and_accounting', 'strategy_and_ops', 'legal', 'healthcare_and_medical', 'engineering', 'economics'].map((d) => browserScore(aa?.[`${d}_index`]));
-  return b ? { intelligence: browserScore(aa?.intelligence_index), codeElo: browserScore(code?.elo), domains } : null;
-};
 
 export function loadOpenRouterCatalog(force = false): Promise<OpenRouterModel[]> {
   if (!catalogPromise || force) {
@@ -557,9 +551,22 @@ export const seatOf = (_view: CloudAccountView | null): boolean | null => true;
 export const recheckSeat = (): void => undefined;
 
 /** The open project's own dev server (electron/workspace-preview.ts). */
-export type RunState = { root: string; phase: string; url: string | null; error: string | null };
+export type RunState = {
+  root: string;
+  phase: string;
+  url: string | null;
+  error: string | null;
+  plan?: { label: string; mode: 'web' | 'desktop' | 'process'; commandDisplay: string } | null;
+};
 type RunBridge = {
-  start(root: string): Promise<RunState>; state(root: string): Promise<RunState>; onState(l: (s: unknown) => void): () => void;
+  prepare?(root: string, opts?: { regenerate?: boolean }): Promise<RunState>;
+  start(root: string, opts?: { restart?: boolean }): Promise<RunState>;
+  stop?(root: string): Promise<RunState>;
+  state(root: string): Promise<RunState>;
+  /** The first of these local addresses that serves a page, or null. */
+  answers?(urls: readonly string[]): Promise<string | null>;
+  onState(l: (s: unknown) => void): () => void;
+  reload?(): Promise<void>;
   /** Test app (electron/app-test.ts). */
   test?: {
     plan(root: string): Promise<AppTestPlan>;

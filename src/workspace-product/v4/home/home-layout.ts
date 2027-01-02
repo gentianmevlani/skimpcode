@@ -5,7 +5,7 @@
 import type { WidgetSize } from './draggable-widget-grid';
 import { FEED_DESCRIPTIONS, isFeedId, WIDGET_FEED_IDS, type FeedId } from '../../../../shared/feeds/integration-feeds';
 import { getIntegration } from '../../../../shared/feeds/integrations';
-import { autoPlace, compact, FINER, firstFit, moveInLayout, overlaps, GRID_COLUMNS, MIN_H, MIN_W, PRESETS, sizeFor, type Placed } from './free-layout';
+import { autoPlace, clampLayoutToBounds, compact, FINER, firstFit, firstFitInBounds, moveFreeInBounds, moveInLayout, overlaps, resizeFreeInBounds, GRID_COLUMNS, MIN_H, MIN_W, PRESETS, sizeFor, type Box, type Placed } from './free-layout';
 
 /** X and LinkedIn have a widget of their own that shows the owner's feed, not the analytics behind a developer key. */
 type WidgetFeedId = Exclude<FeedId, 'x' | 'linkedin'>;
@@ -154,7 +154,20 @@ export const DEFAULT_LAYOUT: readonly HomeWidget[] = [
   make('social-linkedin', { col: 0, row: 88, w: 48, h: 52 }),
 ];
 
+/**
+ * Single-screen, zero-scroll Desktop Mode default layout.
+ * Leaves the center wallpaper and right-edge Finder folder strip open and directly clickable,
+ * and fits comfortably within one Mac screen without scrolling.
+ */
+export const DESKTOP_DEFAULT_LAYOUT: readonly HomeWidget[] = [
+  make('date', { col: 0, row: 0, w: 10, h: 10 }),
+  make('notes', { col: 0, row: 10, w: 10, h: 14 }),
+  make('calendar', { col: 28, row: 0, w: 12, h: 14 }),
+  make('threads', { col: 28, row: 14, w: 12, h: 10 }),
+];
+
 const STORAGE_KEY = 'islx.v4.home.widgets.v5';
+export const DESKTOP_STORAGE_KEY = 'islx.v4.desktop.widgets.v1';
 /** Layouts saved on the 12-column grid. */
 const COARSE_KEY = 'islx.v4.home.widgets.v4';
 /** The old default board, as saved: someone who never touched it gets the new one. */
@@ -252,6 +265,65 @@ export function addWidget(layout: readonly HomeWidget[], kind: WidgetKind): Home
 
 export function removeWidget(layout: readonly HomeWidget[], id: string): HomeWidget[] {
   return layout.filter((w) => w.id !== id);
+}
+
+export function loadDesktopLayout(): HomeWidget[] {
+  try {
+    const raw = localStorage.getItem(DESKTOP_STORAGE_KEY);
+    if (raw) {
+      const parsed = sanitizeLayout(JSON.parse(raw));
+      if (parsed) return parsed;
+    }
+  } catch {
+    // unreadable or storage blocked: fall back to the desktop default
+  }
+  return [...DESKTOP_DEFAULT_LAYOUT];
+}
+
+export function saveDesktopLayout(layout: readonly HomeWidget[]): boolean {
+  try {
+    localStorage.setItem(DESKTOP_STORAGE_KEY, JSON.stringify(layout.map(({ kind, col, row, w, h }) => ({ kind, col, row, w, h }))));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function addDesktopWidget(layout: readonly HomeWidget[], kind: WidgetKind, maxRows: number): HomeWidget[] {
+  if (layout.some((w) => w.kind === kind)) return [...layout];
+  const preset = PRESETS[WIDGET_CATALOG[kind].sizes[0]!];
+  return [...layout, make(kind, firstFitInBounds(layout, preset.w, preset.h, maxRows))];
+}
+
+export const moveDesktopWidget = (layout: readonly HomeWidget[], id: string, col: number, row: number, maxRows: number): HomeWidget[] =>
+  moveFreeInBounds(layout, id, col, row, maxRows);
+
+export const resizeDesktopWidget = (layout: readonly HomeWidget[], id: string, box: Box, maxRows: number): HomeWidget[] =>
+  resizeFreeInBounds(layout, id, box, maxRows);
+
+export const clampDesktopLayout = (layout: readonly HomeWidget[], maxRows: number): HomeWidget[] =>
+  clampLayoutToBounds(layout, maxRows);
+
+export function nudgeDesktopWidget(layout: readonly HomeWidget[], id: string, dx: number, dy: number, maxRows: number): HomeWidget[] {
+  const me = layout.find((w) => w.id === id);
+  if (!me) return [...layout];
+  return moveFreeInBounds(layout, id, me.col + dx, me.row + dy, maxRows);
+}
+
+/** Next preset size that fits inside the visible desktop bounds without applying upward gravity. */
+export function cycleDesktopSize(layout: readonly HomeWidget[], id: string, maxRows: number): HomeWidget[] {
+  const me = layout.find((w) => w.id === id);
+  if (!me) return [...layout];
+  const sizes = WIDGET_CATALOG[me.kind].sizes;
+  const current = sizes.findIndex((s) => PRESETS[s].w === me.w && PRESETS[s].h === me.h);
+  for (let step = 1; step <= sizes.length; step++) {
+    const preset = PRESETS[sizes[(current + step) % sizes.length]!];
+    const h = Math.min(preset.h, Math.max(MIN_H, Math.floor(maxRows)));
+    const next = resizeFreeInBounds(layout, id, { col: me.col, row: me.row, w: preset.w, h }, maxRows);
+    const updated = next.find((w) => w.id === id);
+    if (updated && (updated.w !== me.w || updated.h !== me.h)) return next;
+  }
+  return [...layout];
 }
 
 /** Moves a widget to a cell; neighbours make room (moveInLayout). */

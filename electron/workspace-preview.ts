@@ -4,6 +4,7 @@
 import { BrowserWindow, WebContentsView, ipcMain, type WebContents } from 'electron';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { freePort } from '../agent-hub/preview.js';
 import { agentEnv } from '../agent-hub/runtimes/env.js';
@@ -153,6 +154,32 @@ export function registerWorkspacePreview(
     }
   };
 
+  /** The first of these local addresses that serves a page. A server that was just started gets a few seconds. */
+  const firstPage = async (urls: readonly unknown[]): Promise<string | null> => {
+    const local = urls.flatMap((raw) => {
+      try {
+        const u = new URL(String(raw));
+        if (!/^https?:$/.test(u.protocol) || u.hostname !== '127.0.0.1') return [];
+        const other = new URL(u);
+        other.hostname = 'localhost'; // some dev servers listen on ::1 only
+        return [String(raw), other.href];
+      } catch { return []; }
+    });
+    for (let tries = 0; local.length && tries < 8; tries++) {
+      if (tries) await new Promise((r) => setTimeout(r, 500));
+      const pages = await Promise.all(local.map(async (url) => {
+        try {
+          const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(2500) });
+          void r.body?.cancel().catch(() => undefined);
+          return (r.status >= 300 && r.status < 400) || (r.ok && /text\/html/i.test(r.headers.get('content-type') ?? ''));
+        } catch { return false; }
+      }));
+      const hit = pages.indexOf(true);
+      if (hit >= 0) return local[hit]!;
+    }
+    return null;
+  };
+
   const start = async (root: string, restart: boolean): Promise<AppState> => {
     if (!root.startsWith('/') || !existsSync(root)) throw new Error('Open a repository first.');
     if (restart) {
@@ -185,7 +212,7 @@ export function registerWorkspacePreview(
     if (states.get(root) !== detecting) return states.get(root)!;
     const assignedUrl = `http://127.0.0.1:${port}`;
     const slug = `repo-${port}`;
-    const extraDirs = [...searchDirs(), dirname(process.execPath)];
+    const extraDirs = [...searchDirs(), join(homedir(), '.blood', 'bin'), dirname(process.execPath)];
     const env: NodeJS.ProcessEnv = {
       ...agentEnv(process.env, { extraPath: extraDirs }),
       JARGONAUT_PROJECT_ROOT: root,
@@ -335,6 +362,7 @@ export function registerWorkspacePreview(
       listeners.add(event.sender);
       return states.get(String(root)) ?? idle(String(root));
     },
+    appAnswers: (_e, urls) => firstPage(Array.isArray(urls) ? urls.slice(0, 6) : []),
     studioPreviewShow: (_e, slug, rect) => {
       const url = urls.get(String(slug));
       const win = mainWindow();

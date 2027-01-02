@@ -4,7 +4,7 @@
  */
 import { BrowserWindow, session, shell, webContents, type Session, type WebContents } from 'electron';
 import { isMailPartition, MAIL_WEB_PROVIDERS, mailPartition } from '../../shared/feeds/mail-sites.js';
-import { INSPIRATION_IDS, INSPIRATION_SITES, inspirationPartition, type InspirationId } from '../../shared/feeds/inspiration-sites.js';
+import { INSPIRATION_IDS, INSPIRATION_SITES, inspirationPartition } from '../../shared/feeds/inspiration-sites.js';
 import { siteDestination, SOCIAL_NETWORKS, SOCIAL_SITES, socialPartition, type EmbeddedSite, type SocialSite } from '../../shared/feeds/social-sites.js';
 
 const GUEST = { sandbox: true, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: false, webSecurity: true, webviewTag: false } as const;
@@ -32,9 +32,6 @@ export function siteSession(partition: string): Session {
   }
   return ses;
 }
-
-/** Reads an address the way the site's own page in the app would, sign-in included. */
-export const readFromSite = (id: InspirationId, url: string): Promise<Response> => siteSession(inspirationPartition(id)).fetch(url, { signal: AbortSignal.timeout(60_000) });
 
 /**
  * A page to look at for Home › Tools: the site open in the window, by its id, or any https address the owner typed,

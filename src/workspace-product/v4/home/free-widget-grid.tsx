@@ -11,7 +11,7 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { MotionConfig, motion, useDragControls } from 'motion/react';
 
-import { contentSize, FINER, GRID_COLUMNS, needsPreview, type Placed } from './free-layout';
+import { contentSize, FINER, GRID_COLUMNS, MIN_H, needsPreview, type Placed } from './free-layout';
 import { CellContext, useLiquidBox, type WidgetSize } from './draggable-widget-grid';
 import './free-widget-grid.css';
 
@@ -33,8 +33,12 @@ export interface FreeWidgetGridProps<T extends FreeGridItem> {
   cardStyle?: (id: string) => CSSProperties | undefined;
   /** Customize is open: the whole widget drags and the cells show. */
   editable?: boolean;
-  /** Desktop mode: grabbing a widget's non-interactive header area drags it directly without entering Customize. */
+  /** Desktop mode: grabbing any non-interactive part of a widget drags it directly across your desktop. */
   dragHeaders?: boolean;
+  /** Desktop mode: fixed single-screen canvas filling the viewport height with zero scrolling and click-through hit attrs. */
+  desktopCanvas?: boolean;
+  /** Reports how many vertical grid rows fit in the visible desktop viewport. */
+  onMaxRowsChange?: (maxRows: number) => void;
   gap?: number;
   radius?: number;
   /** Empty rows kept below the lowest widget while editing, so there is room to drop into. */
@@ -67,6 +71,7 @@ const Cell = memo(function Cell({
   item,
   editable,
   dragHeaders,
+  desktopCanvas,
   held,
   handlers,
   hintId,
@@ -81,6 +86,7 @@ const Cell = memo(function Cell({
   tiny: boolean;
   editable: boolean;
   dragHeaders: boolean;
+  desktopCanvas: boolean;
   held: boolean;
   handlers: Handlers;
   hintId: string;
@@ -111,6 +117,7 @@ const Cell = memo(function Cell({
       role="listitem"
       data-slot="widget"
       data-widget-id={item.id}
+      data-canvas-hit={desktopCanvas ? 'true' : undefined}
       tabIndex={editable ? 0 : undefined}
       aria-label={item.label ?? 'Widget'}
       aria-describedby={editable ? hintId : undefined}
@@ -127,10 +134,11 @@ const Cell = memo(function Cell({
         const target = e.target as HTMLElement;
         const onGrip = Boolean(target.closest('[data-widget-grip]'));
         const onInteractive = Boolean(
-          target.closest('button, a, input, textarea, select, [role="button"], [data-widget-control], [contenteditable="true"]'),
+          target.closest('button, a, input, textarea, select, [role="button"], [data-widget-control], [contenteditable="true"], webview'),
         );
         const onHeader = dragHeaders && Boolean(target.closest('.hw__head, .hb-accounts__head')) && !onInteractive;
-        if (!onGrip && !onHeader && (!editable || target.closest('[data-widget-control]'))) return;
+        const onDesktopBody = desktopCanvas && !onInteractive;
+        if (!onGrip && !onHeader && !onDesktopBody && (!editable || target.closest('[data-widget-control]'))) return;
         controls.start(e);
       }}
       onKeyDown={(e) => handlers.key(e, item.id)}
@@ -160,11 +168,11 @@ const Cell = memo(function Cell({
   );
 });
 
-export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onMoveEnd, onNudge, renderItem, cardStyle, editable = true, dragHeaders = false, gap = 14, radius = 18, spareRows = 24, className = '' }: FreeWidgetGridProps<T>) {
+export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onMoveEnd, onNudge, renderItem, cardStyle, editable = true, dragHeaders = false, desktopCanvas = false, onMaxRowsChange, gap = 14, radius = 18, spareRows = 24, className = '' }: FreeWidgetGridProps<T>) {
   const grid = useRef<HTMLDivElement | null>(null);
   const hintId = useId();
-  /** Column and row pitch in pixels, the space between widgets included. */
-  const [metrics, setMetrics] = useState({ column: 0, row: 0 });
+  /** Column and row pitch in pixels, the space between widgets included, plus visible row count for desktop canvas. */
+  const [metrics, setMetrics] = useState({ column: 0, row: 0, maxRows: 28 });
 
   useIsoLayoutEffect(() => {
     const el = grid.current;
@@ -175,13 +183,20 @@ export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onM
       if (width < 1) return;
       const column = width / GRID_COLUMNS;
       const row = rowPitch(column, gap);
-      setMetrics((was) => (Math.abs(was.column - column) < 0.1 && was.row === row ? was : { column, row }));
+      const hostHeight = el.parentElement?.clientHeight || el.clientHeight;
+      const maxRows = desktopCanvas && hostHeight > row ? Math.max(MIN_H, Math.floor(hostHeight / row)) : 28;
+      setMetrics((was) => (Math.abs(was.column - column) < 0.1 && was.row === row && was.maxRows === maxRows ? was : { column, row, maxRows }));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    if (desktopCanvas && el.parentElement) observer.observe(el.parentElement);
     return () => observer.disconnect();
-  }, [gap]);
+  }, [gap, desktopCanvas]);
+
+  useEffect(() => {
+    if (desktopCanvas && metrics.row > 0) onMaxRowsChange?.(metrics.maxRows);
+  }, [desktopCanvas, metrics.maxRows, metrics.row, onMaxRowsChange]);
 
   const latest = useRef({ items, metrics, onMoveStart, onMoveEnd, onNudge });
   latest.current = { items, metrics, onMoveStart, onMoveEnd, onNudge };
@@ -237,7 +252,7 @@ export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onM
         const track = (e: PointerEvent) => { drag.y = e.clientY; };
         window.addEventListener('pointermove', track);
         window.addEventListener('pointerup', () => (swallowUntil.current = performance.now() + 300), { once: true, capture: true });
-        let scroller = grid.current?.parentElement ?? null;
+        let scroller = desktopCanvas ? null : grid.current?.parentElement ?? null;
         while (scroller && !(/auto|scroll/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) scroller = scroller.parentElement;
         const tick = () => {
           if (dragging.current !== drag) return window.removeEventListener('pointermove', track);
@@ -272,15 +287,19 @@ export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onM
 
   const bottom = items.reduce((n, p) => Math.max(n, p.row + p.h), 0);
   const showCells = editable || held !== null;
-  const rows = bottom + (showCells ? spareRows : 0);
+  const rows = desktopCanvas ? Math.max(metrics.maxRows, MIN_H) : bottom + (showCells ? spareRows : 0);
   const landing = items.find((p) => p.id === held);
   // Stack previews once a two-hundred-pixel card would be under 84 pixels.
   // Customize still edits the saved grid.
-  const stacked = !editable && metrics.column > 0 && 2 * FINER * metrics.column - gap < 84;
+  const stacked = !editable && !desktopCanvas && metrics.column > 0 && 2 * FINER * metrics.column - gap < 84;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`fgrid ${showCells ? 'is-editing' : ''} ${className}`} style={{ '--widget-radius': `${radius}px` } as CSSProperties}>
+      <div
+        className={`fgrid ${desktopCanvas ? 'is-desktop-canvas ' : ''}${showCells ? 'is-editing' : ''} ${className}`}
+        data-canvas-dragging={desktopCanvas && held !== null ? 'true' : undefined}
+        style={{ '--widget-radius': `${radius}px` } as CSSProperties}
+      >
         {editable ? (
           <p id={hintId} className="sr-only">
             Drag a widget anywhere and the others make room. With a keyboard, hold Alt and press the arrow keys.
@@ -312,6 +331,7 @@ export function FreeWidgetGrid<T extends FreeGridItem>({ items, onMoveStart, onM
               item={item}
               editable={editable}
               dragHeaders={dragHeaders}
+              desktopCanvas={desktopCanvas}
               held={held === item.id}
               handlers={handlers}
               hintId={hintId}

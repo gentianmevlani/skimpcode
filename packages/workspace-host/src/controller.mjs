@@ -1727,7 +1727,7 @@ export class IslxWorkspaceController {
     }
     const { conv, session } = await this._ensureConversationRecord(conversationId);
     const needsSeat = () => this.options.skimmerExclusive && typeof this.options.skimmerSeat === 'function' &&
-      (session.providerId === 'skimmer' || (input.customRunner && input.customRunner === this.options.buildApp)) &&
+      (session.providerId === 'skimmer' || session.providerId === 'bloody-skimmer' || (input.customRunner && input.customRunner === this.options.buildApp)) &&
       !this.options.skimmerSeat();
     // The seat is remembered from the last look, and they may have signed in or paid since. Asked here, before the checks below, so none of them goes stale.
     const seatProblem = needsSeat() ? await this.options.skimmerSeatProblem?.() : null;
@@ -1747,7 +1747,7 @@ export class IslxWorkspaceController {
     const turnProviderId = session.providerId;
     const turnModelId = session.modelId;
     const turnOwner = session.resumeOwner;
-    const isSkimmer = !input.customRunner && turnProviderId === 'skimmer';
+    const isSkimmer = !input.customRunner && (turnProviderId === 'skimmer' || turnProviderId === 'bloody-skimmer');
     // Checked here, not in the composer: whatever a window asks for, only Skimmer builds from an ISL contract.
     if (this.options.skimmerExclusive && turnProviderId !== 'skimmer' && input.customRunner && input.customRunner === this.options.buildApp) {
       return { ok: false, code: 'SKIMMER_REQUIRED', reason: 'Only Agent SKIM1.0 can build a full-stack app. Switch this thread to Agent SKIM1.0 and try again.' };
@@ -1759,7 +1759,9 @@ export class IslxWorkspaceController {
         reason: seatProblem ||
           (input.customRunner === this.options.buildApp
             ? 'Building full-stack apps with ISL requires Agent SKIM1.0. Sign in or subscribe in Settings › Billing & plan.'
-            : 'Agent SKIM1.0 requires an active subscription. Sign in or subscribe in Settings › Billing & plan.'),
+            : session.providerId === 'bloody-skimmer'
+              ? 'Bloody SKIM1.0 requires a paid Agent SKIM1.0 subscription. Sign in or subscribe in Settings › Billing & plan.'
+              : 'Agent SKIM1.0 requires an active subscription. Sign in or subscribe in Settings › Billing & plan.'),
       };
     }
 

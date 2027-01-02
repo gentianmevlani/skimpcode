@@ -9,10 +9,12 @@ const LABELS: Record<ResizeEdge, string> = {
 };
 
 /** Each gesture works from one snapshot so dragging back restores displaced neighbours. */
-export function WidgetResizeHandles({ item, neighbours, onStart, onEnd }: {
+export function WidgetResizeHandles({ item, neighbours, maxRows, onStart, onEnd }: {
   item: Box & { label: string };
   /** The other widgets: a dragged edge lines up with theirs when it comes close. */
   neighbours: readonly Box[];
+  /** Desktop Mode: clamp bottom-edge resizes inside the visible desktop height. */
+  maxRows?: number;
   onStart: () => (box: Box) => void;
   onEnd: () => void;
 }) {
@@ -37,15 +39,18 @@ export function WidgetResizeHandles({ item, neighbours, onStart, onEnd }: {
     const row = parseFloat(style.gridAutoRows);
     if (!(column > 0 && row > 0)) return;
     const cols = [0, GRID_COLUMNS, ...neighbours.flatMap((n) => [n.col, n.col + n.w])];
-    const rows = neighbours.flatMap((n) => [n.row, n.row + n.h]);
+    const rows = [0, ...(maxRows ? [maxRows] : []), ...neighbours.flatMap((n) => [n.row, n.row + n.h])];
     const aligned = (box: Box): Box => {
       let { col, row: top } = box;
       let right = col + box.w;
-      let bottom = top + box.h;
+      let bottom = maxRows ? Math.min(maxRows, top + box.h) : top + box.h;
       if (edge.includes('w')) col = Math.min(snapTo(col, cols), right - MIN_W);
       if (edge.includes('e')) right = Math.max(snapTo(right, cols), col + MIN_W);
       if (edge.includes('n')) top = Math.min(snapTo(top, rows), bottom - MIN_H);
-      if (edge.includes('s')) bottom = Math.max(snapTo(bottom, rows), top + MIN_H);
+      if (edge.includes('s')) {
+        bottom = Math.max(snapTo(bottom, rows), top + MIN_H);
+        if (maxRows) bottom = Math.min(maxRows, bottom);
+      }
       return { col, row: top, w: right - col, h: bottom - top };
     };
     const startX = e.clientX;

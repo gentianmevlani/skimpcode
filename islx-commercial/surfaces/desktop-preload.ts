@@ -175,8 +175,8 @@ const islxBridge = {
   /** Pull request for the open project: status · draft · create · review · post. */
   pr: (op: 'status' | 'draft' | 'create' | 'review' | 'post', payload?: Record<string, unknown>): Promise<any> =>
     ipcRenderer.invoke('islx:pr', op, payload),
-  /** Home › Tools: the component folder, and Railway for the open project. */
-  components: (op: 'list' | 'save' | 'remove' | 'put' | 'week' | 'match' | 'shot' | 'picture' | 'models' | 'spaces' | 'launch' | 'harnesses' | 'give' | 'business', payload?: Record<string, unknown>): Promise<any> =>
+  /** Home › Tools & Stats: components, live model/harness/media leaderboards, and Railway for the open project. */
+  components: (op: 'list' | 'remove' | 'put' | 'match' | 'shot' | 'models' | 'spaces' | 'launch' | 'roast' | 'harnesses' | 'stats' | 'give' | 'business', payload?: Record<string, unknown>): Promise<any> =>
     ipcRenderer.invoke('islx:components', op, payload),
   railway: (op: 'status' | 'install' | 'login' | 'deploy' | 'domains' | 'add-domain' | 'logs', payload?: Record<string, unknown>): Promise<any> =>
     ipcRenderer.invoke('islx:railway', op, payload),
@@ -556,6 +556,7 @@ const wholestackRepoStudio = {
     ipcRenderer.invoke('workspace:appStart', root, options),
   stop: (root: string) => ipcRenderer.invoke('workspace:appStop', root),
   state: (root: string) => ipcRenderer.invoke('workspace:appState', root),
+  answers: (urls: readonly string[]) => ipcRenderer.invoke('workspace:appAnswers', urls),
   onState: listen('workspace:app-state'),
   reload: () => ipcRenderer.invoke('workspace:appReload'),
   test: {

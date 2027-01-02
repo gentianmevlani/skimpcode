@@ -27,7 +27,7 @@ import {
   parseDiodb,
   parseHnStories,
   parseHnVideos,
-  parseImmunefi,
+  parseRecentImmunefi,
   parseYahoo,
   yahooUrl,
   type PinnedApp,
@@ -37,10 +37,10 @@ import {
 } from '../../shared/feeds/public-feeds.js';
 
 import { BRIEFING_SOURCES, MAX_INTERESTS, briefingPrompt, gather, parseEntries, readBriefing, type Briefing } from '../../shared/feeds/briefing.js';
-import { LAUNCHES_URL, PLUGIN_URLS, SKILLS_URL, TRENDING_URL, parseLaunches, parsePlugins, parseSkills, parseTrending } from '../../shared/feeds/latest-feeds.js';
+import { LAUNCHES_URL, PLUGIN_URLS, SKILLS_TRENDING_URL, TRENDING_URL, filterRecent24h, parseLaunches, parsePlugins, parseSkills24h, parseTrending } from '../../shared/feeds/latest-feeds.js';
 
 const exec = promisify(execFile);
-const TTL: Readonly<Record<PublicFeedId, number>> = { hackertube: 30 * 60_000, news: 10 * 60_000, 'ai-news': 15 * 60_000, hackathons: 60 * 60_000, bounties: 6 * 60 * 60_000, markets: 60_000, immunefi: 60 * 60_000, repos: 60 * 60_000, skills: 6 * 60 * 60_000, plugins: 6 * 60 * 60_000, launches: 15 * 60_000 };
+const TTL: Readonly<Record<PublicFeedId, number>> = { hackertube: 30 * 60_000, news: 5 * 60_000, 'ai-news': 15 * 60_000, hackathons: 15 * 60_000, bounties: 60 * 60_000, markets: 60_000, immunefi: 15 * 60_000, repos: 15 * 60_000, skills: 15 * 60_000, plugins: 15 * 60_000, launches: 10 * 60_000 };
 const TIMEOUT_MS = 10_000;
 const MAX_BYTES = 3_000_000;
 const MAX_THUMB_BYTES = 250_000;
@@ -205,10 +205,10 @@ export function createPublicFeedsHost(deps: PublicFeedsDeps) {
     // These answer something that looks like a browser.
     const page = (url: string) => body(url, MAX_BYTES, { 'user-agent': 'Mozilla/5.0 (Macintosh) SkimpCode/1.0', accept: 'text/html, application/xml, application/json' });
     if (id === 'repos') return parseTrending(await page(TRENDING_URL));
-    if (id === 'skills') return parseSkills(await page(SKILLS_URL));
-    if (id === 'launches') return parseLaunches(await page(LAUNCHES_URL));
+    if (id === 'skills') return parseSkills24h(await page(SKILLS_TRENDING_URL));
+    if (id === 'launches') return filterRecent24h(parseLaunches(await page(LAUNCHES_URL)));
     if (id === 'plugins') { const [installs, market] = await Promise.all(PLUGIN_URLS.map(page)); return parsePlugins(JSON.parse(installs!), JSON.parse(market!)); }
-    if (id === 'immunefi') return parseImmunefi(JSON.parse(await body(IMMUNEFI_URL, MAX_IMMUNEFI_BYTES)));
+    if (id === 'immunefi') return parseRecentImmunefi(JSON.parse(await body(IMMUNEFI_URL, MAX_IMMUNEFI_BYTES)));
     const json: unknown = JSON.parse(await body(feedUrls(id, Date.now() / 1000)));
     if (id === 'hackertube') {
       const videos = parseHnVideos(json);

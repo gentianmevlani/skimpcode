@@ -20,7 +20,7 @@ export const V4_PAGES: readonly (readonly [V4PageId, string, string])[] = [
 
 /** The two places in the Modes title bar, in ⌘1–2 order. */
 export const MODE_PAGES = [
-  ['home', 'Home', 'Dashboard, Canvas, Social, Analytics, Latest, Tools and My Business'],
+  ['home', 'Home', 'Dashboard, Stats, Canvas, Social, Analytics, Latest, Tools and My Business'],
   ['work', 'Command', 'Your agents, the conversation and what needs you'],
 ] as const;
 

@@ -2,7 +2,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { AiStatsSnapshot } from '../shared/ai-stats.js';
 import type { HarnessBoard, ModelInfo, SpaceInfo } from '../shared/tools.js';
+import { createAiStatsLive } from './ai-stats.js';
 
 const DAY = 86_400_000;
 const jpeg = (data: Buffer) => `data:image/jpeg;base64,${data.toString('base64')}`;
@@ -21,12 +23,30 @@ export function readModels(raw: unknown): ModelInfo[] {
 const COLORS = new Set(['red', 'yellow', 'green', 'blue', 'indigo', 'purple', 'pink', 'gray']);
 /** Trending holds a few Spaces nobody wants on their front page. */
 const NOT_AT_WORK = /uncensored|nsfw|xxx|undress|face[ _-]?swap/i;
-export function readSpaces(raw: unknown): SpaceInfo[] {
+export function readSpaces(raw: unknown, now = Date.now()): SpaceInfo[] {
   const color = (v: unknown) => (COLORS.has(v as string) ? v as string : 'gray');
-  return list(raw).filter((s) => /^[\w-][\w.-]*\/[\w.-]+$/.test(s.id) && !s.tags?.includes?.('not-for-all-audiences') && !NOT_AT_WORK.test(`${s.id} ${s.cardData?.title} ${s.cardData?.short_description}`)).slice(0, 8).map((s) => ({
-    id: s.id, title: String(s.cardData?.title ?? s.id.split('/')[1]).slice(0, 80), about: String(s.cardData?.short_description ?? '').slice(0, 140),
-    emoji: String(s.cardData?.emoji ?? '').slice(0, 8), from: color(s.cardData?.colorFrom), to: color(s.cardData?.colorTo), likes: Number(s.likes) || 0,
-  }));
+  const cutoff = now - DAY;
+  const parsed = list(raw)
+    .filter((s) => /^[\w-][\w.-]*\/[\w.-]+$/.test(s.id) && !s.tags?.includes?.('not-for-all-audiences') && !NOT_AT_WORK.test(`${s.id} ${s.cardData?.title} ${s.cardData?.short_description}`))
+    .map((s) => {
+      const updatedRaw = Date.parse(String(s.lastModified ?? s.createdAt ?? ''));
+      const updatedAt = Number.isFinite(updatedRaw) ? updatedRaw : undefined;
+      const trendingScore = typeof s.trendingScore === 'number' && Number.isFinite(s.trendingScore) ? s.trendingScore : undefined;
+      const info: SpaceInfo = {
+        id: s.id,
+        title: String(s.cardData?.title ?? s.id.split('/')[1]).slice(0, 80),
+        about: String(s.cardData?.short_description ?? '').slice(0, 140),
+        emoji: String(s.cardData?.emoji ?? '').slice(0, 8),
+        from: color(s.cardData?.colorFrom),
+        to: color(s.cardData?.colorTo),
+        likes: Number(s.likes) || 0,
+        ...(trendingScore !== undefined && { trendingScore }),
+        ...(updatedAt !== undefined && { updatedAt }),
+      };
+      return { info, fresh24h: updatedAt !== undefined && updatedAt >= cutoff, score: trendingScore ?? info.likes };
+    });
+  parsed.sort((a, b) => (Number(b.fresh24h) - Number(a.fresh24h)) || (b.score - a.score) || (b.info.likes - a.info.likes));
+  return parsed.slice(0, 8).map((p) => p.info);
 }
 
 const HARNESS_HUB = 'https://harness-hub-harness-leaderboard.hf.space';
@@ -72,11 +92,11 @@ export function createToolsLive({ dir, take }: { readonly dir: string; /** Opens
     } catch { return old && jpeg(old); }
   };
 
-  /** Asked for again after six hours. */
-  const feed = <T>(url: string, read: (raw: unknown) => T[] | Promise<T[]>) => {
+  /** Asked for again after `ttlMs` (default 2 hours), or immediately when `force` is true. */
+  const feed = <T>(url: string, read: (raw: unknown) => T[] | Promise<T[]>, ttlMs = DAY / 12) => {
     let kept: { at: number; items: T[] } | null = null;
-    return async (): Promise<T[]> => {
-      if (kept && Date.now() - kept.at < DAY / 4) return kept.items;
+    return async (force = false): Promise<T[]> => {
+      if (!force && kept && Date.now() - kept.at < ttlMs) return kept.items;
       const res = await fetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
       const items = res?.ok ? await read(await res.json()) : [];
       if (!items.length) { if (kept) return kept.items; throw new Error(`${new URL(url).hostname} did not answer. Check your internet connection.`); }
@@ -86,12 +106,14 @@ export function createToolsLive({ dir, take }: { readonly dir: string; /** Opens
   };
 
   const board = feed(`${HARNESS_HUB}/api/index`, async (raw) => { const read = readHarnesses(raw); return read ? [await withLogos(read)] : []; });
+  const aiStats = createAiStatsLive({ dir });
 
   return {
     /** A page refused once is not asked again until the app restarts. */
     shot: (url: string) => { let p = asked.get(url); if (!p) asked.set(url, p = shoot(url)); return p; },
     models: feed('https://openrouter.ai/api/v1/models', readModels),
-    spaces: feed('https://huggingface.co/api/spaces?sort=trendingScore&limit=30&full=true', readSpaces),
-    harnesses: async (): Promise<HarnessBoard> => (await board())[0]!,
+    spaces: feed('https://huggingface.co/api/spaces?sort=trendingScore&limit=50&full=true', readSpaces, 15 * 60_000),
+    harnesses: async (force = false): Promise<HarnessBoard> => (await board(force))[0]!,
+    stats: (force = false): Promise<AiStatsSnapshot> => aiStats.read(force),
   };
 }

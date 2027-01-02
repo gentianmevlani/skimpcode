@@ -83,7 +83,7 @@ describe('universal agent handoff after running out of tokens', () => {
     expect(availableTakeoverApis(stateDir, ['google', 'openrouter'])).toEqual(['openrouter']);
 
     store.configure({ zeroApiSpend: false });
-    expect(availableTakeoverApis(stateDir, ['google', 'openrouter'])).toEqual(['google', 'openrouter']);
+    expect(availableTakeoverApis(stateDir, ['google', 'openrouter'])).toEqual(['openrouter', 'google']);
 
     const mockFetch = vi.fn(async (url: string) => {
       if (String(url).endsWith('/api/tags')) {
@@ -349,15 +349,22 @@ describe('universal agent handoff after running out of tokens', () => {
     }
   });
 
-  it('exports DEFAULT_TAKEOVER_ORDER chaining subscriptions, free API, metered APIs, and local Ollama reserve', () => {
+  it('exports DEFAULT_TAKEOVER_ORDER chaining subscriptions, Token Pass, fast and free APIs, metered APIs, and local Ollama reserve', () => {
     expect(DEFAULT_TAKEOVER_ORDER).toEqual([
       'skimmer',
       'claude-code',
       'codex',
       'gemini-cli',
+      'tokenpass',
       'openrouter',
-      'google',
+      'groq',
+      'fireworks',
       'cerebras',
+      'together',
+      'deepseek',
+      'google',
+      'openai',
+      'anthropic',
       'grok',
       'ollama',
     ]);

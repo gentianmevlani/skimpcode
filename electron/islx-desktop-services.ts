@@ -3,6 +3,7 @@ import { agentSessions as countAgentSessions, reviewSources } from './agent-sess
 import { createBuilderReview } from './builder-review.js';
 import { migrationService } from './morf-migration.js';
 import type { MorfRequest } from '../shared/morf-migration.js';
+import { benchOf, type ModelBench } from '../shared/model-bench.js';
 /**
  * Desktop services behind the SkimpCode v4 workspace (`electron/islx-desktop-services.ts`).
  *
@@ -60,8 +61,8 @@ let ownName: Promise<string> | undefined;
 
 type VoiceKeyProvider = 'openai' | 'groq';
 /** Keys this module stores itself (OpenRouter and Cerebras live in SmartRouterStore). */
-export type StoredKeyProvider = VoiceKeyProvider | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass';
-const KEY_ENV: Readonly<Record<StoredKeyProvider, string>> = { openai: 'OPENAI_API_KEY', groq: 'GROQ_API_KEY', github: 'GITHUB_TOKEN', anthropic: 'ANTHROPIC_API_KEY', google: 'GEMINI_API_KEY', higgsfield: 'HF_KEY', elevenlabs: 'ELEVENLABS_API_KEY', xai: 'XAI_API_KEY', tokenpass: 'TOKEN_PASS_API_KEY' };
+export type StoredKeyProvider = VoiceKeyProvider | 'github' | 'anthropic' | 'google' | 'higgsfield' | 'elevenlabs' | 'xai' | 'tokenpass' | 'fireworks' | 'together' | 'deepseek';
+const KEY_ENV: Readonly<Record<StoredKeyProvider, string>> = { openai: 'OPENAI_API_KEY', groq: 'GROQ_API_KEY', github: 'GITHUB_TOKEN', anthropic: 'ANTHROPIC_API_KEY', google: 'GEMINI_API_KEY', higgsfield: 'HF_KEY', elevenlabs: 'ELEVENLABS_API_KEY', xai: 'XAI_API_KEY', tokenpass: 'TOKEN_PASS_API_KEY', fireworks: 'FIREWORKS_API_KEY', together: 'TOGETHER_API_KEY', deepseek: 'DEEPSEEK_API_KEY' };
 const VOICE_ENGINES: Readonly<Record<VoiceKeyProvider, { label: string; url: string; model: string; env: string }>> = {
   openai: { label: 'OpenAI', url: 'https://api.openai.com/v1/audio/transcriptions', model: 'gpt-4o-mini-transcribe', env: 'OPENAI_API_KEY' },
   groq: { label: 'Groq', url: 'https://api.groq.com/openai/v1/audio/transcriptions', model: 'whisper-large-v3-turbo', env: 'GROQ_API_KEY' },
@@ -80,29 +81,8 @@ export interface OpenRouterCatalogModel {
   /** Listing date (epoch ms), weights published, and the scores OpenRouter carries (see benchOf). */
   readonly created?: number | null;
   readonly openWeight?: boolean;
-  readonly bench?: { readonly intelligence: number | null; readonly codeElo: number | null; readonly domains: readonly (number | null)[] } | null;
+  readonly bench?: ModelBench | null;
 }
-
-/** Artificial Analysis domain indexes, in the order the model board plots them. */
-export const BENCH_DOMAINS = ['finance_and_accounting', 'strategy_and_ops', 'legal', 'healthcare_and_medical', 'engineering', 'economics'] as const;
-
-const num = (raw: unknown, max: number): number | null => {
-  const n = Number(raw);
-  return raw != null && Number.isFinite(n) && n >= 0 && n <= max ? n : null;
-};
-
-/**
- * Artificial Analysis intelligence index (0-100) and Design Arena's coding Elo, from OpenRouter's `benchmarks`.
- * OpenRouter also has AA coding/agentic index slots, but leaves them null for every model (checked 2026-12-11).
- */
-const benchOf = (raw: unknown): OpenRouterCatalogModel['bench'] => {
-  const b = raw as { artificial_analysis?: Record<string, unknown>; design_arena?: unknown } | null;
-  const arena = Array.isArray(b?.design_arena) ? (b.design_arena as Record<string, unknown>[]) : [];
-  const code = arena.find((e) => e?.arena === 'models' && e?.category === 'codecategories');
-  const aa = b?.artificial_analysis;
-  const out = { intelligence: num(aa?.intelligence_index, 100), codeElo: num(code?.elo, 4000), domains: BENCH_DOMAINS.map((d) => num(aa?.[`${d}_index`], 100)) };
-  return out.intelligence !== null || out.codeElo !== null ? out : null;
-};
 
 const perMillion = (raw: unknown): number | null => {
   const n = Number(raw);
@@ -186,6 +166,9 @@ export function registerIslxDesktopServices(opts: {
       elevenlabs: voice('elevenlabs'),
       xai: voice('xai'),
       tokenpass: voice('tokenpass'),
+      fireworks: voice('fireworks'),
+      together: voice('together'),
+      deepseek: voice('deepseek'),
       allowEnvKeyOptIn: router.allowsEnvKeys(),
       zeroApiSpend: snap.config.zeroApiSpend,
       subscriptionsOnly: snap.config.mode === 'subscriptions-only',
@@ -469,7 +452,7 @@ export function registerIslxDesktopServices(opts: {
       const value = typeof key === 'string' ? key : null;
       if (provider === 'openrouter') router.setOpenRouterApiKey(value, { allowDisposablePlain: disposable });
       else if (provider === 'cerebras') router.setCerebrasApiKey(value, { allowDisposablePlain: disposable });
-      else if (provider === 'openai' || provider === 'groq' || provider === 'github' || provider === 'anthropic' || provider === 'google' || provider === 'higgsfield' || provider === 'elevenlabs' || provider === 'xai' || provider === 'tokenpass') writeVoiceKey(provider, value);
+      else if (provider === 'openai' || provider === 'groq' || provider === 'github' || provider === 'anthropic' || provider === 'google' || provider === 'higgsfield' || provider === 'elevenlabs' || provider === 'xai' || provider === 'tokenpass' || provider === 'fireworks' || provider === 'together' || provider === 'deepseek') writeVoiceKey(provider, value);
       else throw new Error('Unknown provider.');
       return providerKeys();
     },

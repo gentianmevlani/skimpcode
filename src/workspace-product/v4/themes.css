@@ -34,10 +34,12 @@
 .v4 :is(.theme-swatch, .theme-dot) { --tile: auto; }
 /* Each theme's own material, second colour and shape: signatures.css (Blueprint: blueprint.css). */
 
-.v4 :is(.main, .conversation, .theme-swatch, .theme-dot, .cx, .morf-home .home-shell[data-home-theme="wholestack"]) {
+.v4 :is(.main, .theme-swatch, .theme-dot, .cx, .morf-home .home-shell[data-home-theme="wholestack"]) {
   background: var(--material), var(--light), var(--t-canvas);
   background-size: var(--tile, auto), auto, auto;
 }
+/* Words get a plain ground: no theme draws behind a conversation. */
+.v4 .conversation { background: var(--t-canvas); }
 .v4 .side { background: var(--sheen), var(--t-rail); border-color: var(--border-subtle); }
 .v4 .titlebar { background: var(--sheen), var(--t-chrome); }
 .v4 .v4-rail { background: color-mix(in oklab, var(--t-rail) 55%, var(--t-canvas)); }

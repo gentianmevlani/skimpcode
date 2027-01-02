@@ -235,18 +235,40 @@ const SIGN_IN_COPY: Record<AgentAccount['id'], string> = {
   codex: 'Your ChatGPT plan, through Codex.',
 };
 
-const KEY_ROWS: readonly { readonly id: KeyProvider; readonly label: string; readonly desc: string; readonly hint: string }[] = [
-  { id: 'openrouter', label: 'OpenRouter', desc: 'Every model on OpenRouter — threads in the composer and Create: GPT Image, FLUX, Veo, Runway, Lyria 4 songs, ElevenLabs v4 voices, Grok.', hint: 'sk-or-…' },
-  { id: 'anthropic', label: 'Anthropic', desc: 'Claude models with your own API key.', hint: 'sk-ant-…' },
-  { id: 'cerebras', label: 'Cerebras', desc: 'Fast open-weight models for routine turns.', hint: 'csk-…' },
-  { id: 'xai', label: 'xAI (Grok)', desc: 'Grok 4.7 threads in the composer and Create: Grok Imagine photos and video, Grok Voice. Without it, Grok runs on your OpenRouter key.', hint: 'xai-…' },
-  { id: 'openai', label: 'OpenAI', desc: 'GPT models and voice dictation (gpt-4o-mini-transcribe).', hint: 'sk-…' },
-  { id: 'groq', label: 'Groq', desc: 'Alternative voice dictation engine for the composer (Whisper large v3 turbo).', hint: 'gsk_…' },
-  { id: 'google', label: 'Google AI (Gemini & Nano Banana)', desc: 'Gemini models and Create (images, logos, photo edits). Key from aistudio.google.com.', hint: 'AIza…' },
-  { id: 'higgsfield', label: 'Higgsfield', desc: 'Create: video generation (Kling on Higgsfield). Paste KEY_ID:KEY_SECRET from cloud.higgsfield.ai.', hint: 'key-id:key-secret' },
-  { id: 'elevenlabs', label: 'ElevenLabs', desc: 'Create: songs and music with ElevenLabs Music.', hint: 'sk_…' },
-  { id: 'github', label: 'GitHub', desc: 'Lists and clones your repositories when opening a workspace. Without a token, SkimpCode uses the GitHub CLI sign-in (gh auth login).', hint: 'github_pat_… or ghp_…' },
+const KEY_ROWS: readonly { readonly id: KeyProvider; readonly label: string; readonly desc: string; readonly hint: string; readonly getUrl?: string }[] = [
+  { id: 'groq', label: 'Groq', desc: 'Ultra-fast coding models (Llama 3.3, Kimi K2, Qwen 3, GPT-OSS) and Whisper voice dictation.', hint: 'gsk_…', getUrl: 'https://console.groq.com/keys' },
+  { id: 'fireworks', label: 'Fireworks', desc: 'Fast open-weight inference (DeepSeek V3.1, Kimi K2, Qwen 3 Coder 480B, GLM 4.5).', hint: 'fw_…', getUrl: 'https://fireworks.ai/account/api-keys' },
+  { id: 'openrouter', label: 'OpenRouter', desc: 'Every model on OpenRouter — threads in the composer and Create: GPT Image, FLUX, Veo, Runway, Lyria 4 songs, ElevenLabs v4 voices, Grok.', hint: 'sk-or-…', getUrl: 'https://openrouter.ai/keys' },
+  { id: 'cerebras', label: 'Cerebras', desc: 'Fast open-weight models for routine turns.', hint: 'csk-…', getUrl: 'https://cloud.cerebras.ai/' },
+  { id: 'together', label: 'Together AI', desc: 'Hosted open-weight coding models (Qwen 3 Coder, DeepSeek V3.1, Llama 3.3, Kimi K2).', hint: 'tgp_v1_…', getUrl: 'https://api.together.xyz/settings/api-keys' },
+  { id: 'deepseek', label: 'DeepSeek', desc: 'Direct DeepSeek Chat (V3) and Reasoner (R1) API.', hint: 'sk-…', getUrl: 'https://platform.deepseek.com/api_keys' },
+  { id: 'anthropic', label: 'Anthropic API', desc: 'Claude models with your own API key.', hint: 'sk-ant-…', getUrl: 'https://console.anthropic.com/settings/keys' },
+  { id: 'openai', label: 'OpenAI API', desc: 'GPT-5.2, o3 models and cloud voice dictation.', hint: 'sk-proj-…', getUrl: 'https://platform.openai.com/api-keys' },
+  { id: 'google', label: 'Google AI (Gemini & Nano Banana)', desc: 'Gemini models and Create (images, logos, photo edits). Key from aistudio.google.com.', hint: 'AIza…', getUrl: 'https://aistudio.google.com/apikey' },
+  { id: 'xai', label: 'xAI (Grok)', desc: 'Grok 4.7 threads in the composer and Create: Grok Imagine photos and video, Grok Voice. Without it, Grok runs on your OpenRouter key.', hint: 'xai-…', getUrl: 'https://console.x.ai/' },
+  { id: 'higgsfield', label: 'Higgsfield', desc: 'Create: video generation (Kling on Higgsfield). Paste KEY_ID:KEY_SECRET from cloud.higgsfield.ai.', hint: 'key-id:key-secret', getUrl: 'https://cloud.higgsfield.ai/' },
+  { id: 'elevenlabs', label: 'ElevenLabs', desc: 'Create: songs and music with ElevenLabs Music.', hint: 'sk_…', getUrl: 'https://elevenlabs.io/app/settings/api-keys' },
+  { id: 'github', label: 'GitHub', desc: 'Lists and clones your repositories when opening a workspace. Without a token, SkimpCode uses the GitHub CLI sign-in (gh auth login).', hint: 'github_pat_… or ghp_…', getUrl: 'https://github.com/settings/tokens' },
 ];
+
+/** Recognizes the provider from common API key prefixes so pasting any key takes one click. */
+export function detectKeyProvider(raw: string): KeyProvider | null {
+  const k = raw.trim();
+  if (!k) return null;
+  if (k.startsWith('vck_')) return 'tokenpass';
+  if (k.startsWith('gsk_')) return 'groq';
+  if (k.startsWith('fw_')) return 'fireworks';
+  if (k.startsWith('sk-or-')) return 'openrouter';
+  if (k.startsWith('sk-ant-')) return 'anthropic';
+  if (k.startsWith('csk-')) return 'cerebras';
+  if (k.startsWith('xai-')) return 'xai';
+  if (k.startsWith('AIza')) return 'google';
+  if (k.startsWith('tgp_v1_')) return 'together';
+  if (k.startsWith('ghp_') || k.startsWith('github_pat_')) return 'github';
+  if (k.startsWith('sk-proj-')) return 'openai';
+  if (k.startsWith('sk_') && !k.startsWith('sk-')) return 'elevenlabs';
+  return null;
+}
 
 const keySourceLabel = (source: string): string =>
   source === 'stored' || source === 'keychain' ? 'Saved in Keychain' : source === 'env' || source === 'environment' ? 'From environment' : source === 'none' ? 'Not set' : source;
@@ -257,9 +279,39 @@ export function AccountConnections({ sources }: { sources: ReturnType<typeof use
   const bundles = useMemo(() => buildEmailBundles(agents, sources.lists, emails), [agents, sources.lists, emails]);
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [quickKey, setQuickKey] = useState('');
+  const [quickTarget, setQuickTarget] = useState<KeyProvider>('groq');
   const [emailDraft, setEmailDraft] = useState('');
   const [note, setNote] = useState('');
+  const detectedProvider = useMemo(() => detectKeyProvider(quickKey), [quickKey]);
+  const effectiveQuickTarget = detectedProvider ?? quickTarget;
   const desk = islxDesktop();
+  const saveQuickKey = async () => {
+    const val = quickKey.trim();
+    if (!desk || !val) return;
+    setBusy(true);
+    try {
+      const target = effectiveQuickTarget;
+      setKeys(await desk.setProviderKey(target, val));
+      setQuickKey('');
+      const label = KEY_ROWS.find((k) => k.id === target)?.label ?? target;
+      setNote(`Saved ${label} key to macOS Keychain — ready in the agent dropdown & seamless failover.`);
+      window.dispatchEvent(new Event('islx:provider-settings-changed'));
+      refresh();
+    } catch { setNote('Could not save the key. Try again.'); }
+    finally { setBusy(false); }
+  };
+  const connectAllInstalled = async () => {
+    const missing = agents.filter((a) => a.installed && !a.signedIn && a.id !== 'cursor');
+    if (!desk || !missing.length) return;
+    setBusy(true);
+    try {
+      for (const a of missing) await desk.agentSignIn?.(a.id);
+      sources.expectLogin();
+      setNote(`Opened sign-in for ${missing.map((a) => a.label).join(', ')}. Return here to auto-detect.`);
+    } catch { setNote('Could not start sign-in. Try again.'); }
+    finally { setBusy(false); }
+  };
   const signIn = async (id: AgentAccount['id'], switchAccount = false) => {
     setBusy(true);
     try {
@@ -378,8 +430,15 @@ export function AccountConnections({ sources }: { sources: ReturnType<typeof use
         <button type="button" className="hb-add__btn" disabled={busy || checking || !desk} onClick={() => { setNote(''); refresh(); }}>Check again</button>
       </div>
       <section>
-        <h3>Coding agents</h3>
-        <p className="hb-add__hint">Add a second login and it can take over when the first runs out of usage.</p>
+        <div className="hb-sec-head">
+          <h3>Coding agents</h3>
+          {agents.some((a) => a.installed && !a.signedIn && a.id !== 'cursor') ? (
+            <button type="button" className="hb-add__btn hb-add__btn--accent" disabled={busy || checking || !desk} onClick={() => void connectAllInstalled()}>
+              Connect all installed
+            </button>
+          ) : null}
+        </div>
+        <p className="hb-add__hint">Sign in to multiple accounts or API keys — when one hits a usage limit, the next seamlessly takes over without dropping your chat.</p>
         <ul>
           {agents.map((g) => (
             <Fragment key={g.id}>
@@ -520,14 +579,53 @@ export function AccountConnections({ sources }: { sources: ReturnType<typeof use
           ) : null}
         </details>
       ) : null}
-      <details className="account-more account-keys">
-        <summary>API keys &amp; GitHub{((n) => n ? ` · ${n} saved` : '')(KEY_ROWS.filter(k => keys?.[k.id]?.configured).length)}</summary>
-        <p className="hb-add__hint">Optional. Saving a key does not verify access. API use can incur charges.</p>
+      <details className="account-more account-keys" open>
+        <summary>API keys &amp; Token Pass{((n) => n ? ` · ${n} saved` : '')(KEY_ROWS.filter(k => keys?.[k.id]?.configured).length)}</summary>
+        <p className="hb-add__hint">Paste any key below — SkimpCode auto-detects Vercel Token Pass, Groq, Fireworks, OpenRouter, Cerebras, Together, Anthropic, OpenAI, Google, xAI, and GitHub and stores it encrypted in your Keychain.</p>
+        <form
+          className="hb-quick-key"
+          data-testid="quick-paste-key-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveQuickKey();
+          }}
+        >
+          <input
+            type="password"
+            autoComplete="off"
+            aria-label="Paste any API key"
+            placeholder="Paste any key (vck_…, gsk_…, fw_…, sk-or-…, sk-ant-…, AIza…)"
+            value={quickKey}
+            disabled={!desk || busy}
+            onChange={(e) => setQuickKey(e.target.value)}
+          />
+          <select
+            aria-label="Provider for pasted key"
+            value={effectiveQuickTarget}
+            disabled={!desk || busy || Boolean(detectedProvider)}
+            onChange={(e) => setQuickTarget(e.target.value as KeyProvider)}
+          >
+            {KEY_ROWS.map((k) => (
+              <option key={k.id} value={k.id}>
+                {detectedProvider === k.id ? `Detected: ${k.label}` : k.label}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="hb-add__btn hb-add__btn--accent" disabled={!desk || busy || !quickKey.trim()}>
+            Quick Save
+          </button>
+        </form>
         <ul>{KEY_ROWS.map(k => {
           const state = keys?.[k.id];
           return <li key={k.id} className="hb-add__row">
-            <div><strong>{k.label}</strong><span>{state ? keySourceLabel(state.source) : 'Status unavailable'}</span>
-              <small>{k.desc}</small></div>
+            <div>
+              <strong>
+                {k.label}
+                {k.getUrl ? <> · <a className="hb-key-link" href={k.getUrl} target="_blank" rel="noreferrer">Get key ↗</a></> : null}
+              </strong>
+              <span>{state ? keySourceLabel(state.source) : 'Status unavailable'}</span>
+              <small>{k.desc}</small>
+            </div>
             <form className="hb-add__key" onSubmit={e => { e.preventDefault(); void saveKey(k.id); }}>
               <input type="password" autoComplete="off" placeholder={state?.configured ? 'Replace key' : k.hint}
                 aria-label={k.label + ' API key'} value={drafts[k.id] ?? ''} disabled={!desk || busy}

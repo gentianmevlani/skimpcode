@@ -9,6 +9,7 @@ import { errText, type V4Ctx } from '../model';
 import { knownProjects } from '../projects';
 import { Delta, PulseBoard } from './PulseBoard';
 import { PulseSites } from './PulseSites';
+import { PostHogPage } from './PostHogPage';
 import { useKept } from './use-kept';
 import './pages.css';
 
@@ -59,7 +60,7 @@ const EXAMPLE = [
 ] as const;
 const sum = (list: readonly number[]) => list.reduce((n, v) => n + v, 0);
 
-function ExampleBoard({ ctx, signedIn, sites }: { readonly ctx: V4Ctx; readonly signedIn: boolean | undefined; /** The form to add a site is on this page. */ readonly sites: boolean }) {
+function ExampleBoard({ ctx, signedIn, sites, onOpenPostHog }: { readonly ctx: V4Ctx; readonly signedIn: boolean | undefined; /** The form to add a site is on this page. */ readonly sites: boolean; readonly onOpenPostHog: () => void }) {
   const [at, setAt] = useState(0);
   const picked = EXAMPLE[at]!;
   const show = (e: (typeof EXAMPLE)[number], v: number) => formatValue(v, 'money' in e ? 'money' : 'count', 'USD');
@@ -68,8 +69,11 @@ function ExampleBoard({ ctx, signedIn, sites }: { readonly ctx: V4Ctx; readonly 
     <section className="hp-card an-main an-example" aria-label="Example numbers" data-testid="analytics-example">
       <header>
         <h2>See if your sites are up or down this week</h2>
-        <p>{signedIn === false ? 'Sign in and Pulse counts visits to your sites, without cookies.' : sites ? 'Add your site below and your own numbers take the place of these.' : 'Connect a source and your own numbers take the place of these.'}</p>
-        {signedIn === false && sites ? <button type="button" className="hp-btn is-main" onClick={() => void cloudAccount({ type: 'signIn' }).then((v) => { if (v.error) ctx.toast(v.error, 'error'); }, (e: unknown) => ctx.toast(errText(e), 'error'))}>Sign in to Pulse</button> : null}
+        <p>{signedIn === false ? 'Connect your own PostHog, Stripe, or Search Console, or sign in to Pulse for cookie-free visits.' : sites ? 'Add your site below, or connect PostHog to see your own numbers here.' : 'Connect PostHog or another source and your own numbers take the place of these.'}</p>
+        <div className="an-example__acts">
+          <button type="button" className="hp-btn" data-testid="example-connect-posthog" onClick={onOpenPostHog}>Connect PostHog</button>
+          {signedIn === false && sites ? <button type="button" className="hp-btn is-main" onClick={() => void cloudAccount({ type: 'signIn' }).then((v) => { if (v.error) ctx.toast(v.error, 'error'); }, (e: unknown) => ctx.toast(errText(e), 'error'))}>Sign in to Pulse</button> : null}
+        </div>
       </header>
       <div className="an-figures">
         {EXAMPLE.map((e, i) => {
@@ -96,7 +100,9 @@ function ExampleBoard({ ctx, signedIn, sites }: { readonly ctx: V4Ctx; readonly 
 export function Analytics({ ctx }: { readonly ctx: V4Ctx }) {
   const [catalog, publish] = useFeedCatalog();
   const signedIn = undefined as boolean | undefined;
-  const [kept, keep] = useKept<{ project: string }>('islx.v4.analytics', { project: '' });
+  const [kept, keep] = useKept<{ project: string; tab?: 'overview' | 'pulse' | 'posthog' }>('islx.v4.analytics', { project: '', tab: 'overview' });
+  const tab = kept.tab === 'pulse' || kept.tab === 'posthog' ? kept.tab : 'overview';
+  const setTab = (next: 'overview' | 'pulse' | 'posthog') => keep({ ...kept, tab: next });
   const [links, setLinks] = useKept<Record<string, Partial<Record<AnalyticsId, string>>>>('islx.v4.analytics.links', {});
   const [tick, setTick] = useState(0);
   const [chart, setChart] = useState('');
@@ -137,6 +143,7 @@ export function Analytics({ ctx }: { readonly ctx: V4Ctx }) {
     if (project) setLinks({ ...links, [project.repoPath]: { ...links[project.repoPath], [id]: view } });
   }, [links, project, setLinks]);
   const pulse = good.pulse?.pulse;
+  const posthogEntry = entries.find((e) => e.id === 'posthog');
   const drop = (id: AnalyticsId) => void islxDesktop()?.feedsDisconnect?.(id).then(publish, (e: unknown) => ctx.toast(errText(e), 'error'));
 
   return (
@@ -146,122 +153,157 @@ export function Analytics({ ctx }: { readonly ctx: V4Ctx }) {
           <option value="">All projects</option>
           {projects.map((p) => <option key={p.repoPath} value={p.repoPath}>{p.name}</option>)}
         </select>
+        <div className="mc-switch an-tabs" role="group" aria-label="Analytics view">
+          <button type="button" aria-pressed={tab === 'overview'} data-testid="analytics-tab-overview" onClick={() => setTab('overview')}>Overview</button>
+          <button type="button" aria-pressed={tab === 'pulse'} data-testid="analytics-tab-pulse" onClick={() => setTab('pulse')}>Pulse</button>
+          <button type="button" aria-pressed={tab === 'posthog'} data-testid="analytics-tab-posthog" onClick={() => setTab('posthog')}>
+            PostHog{posthogEntry?.connected ? ' · Live' : ''}
+          </button>
+        </div>
         <p className="an-week">This week{thisWeek?.length ? ` · ${day(thisWeek[0]!.t)} – ${day(thisWeek.at(-1)!.t)}` : ''}</p>
         {connected.length ? <button type="button" className="mc-quiet" disabled={busy} onClick={() => setTick((n) => n + 1)}>{busy ? 'Reading…' : 'Refresh'}</button> : null}
       </div>
 
-      {figures.length ? (
-        <section className="hp-card an-main" aria-label="Headline numbers">
-          <div className="an-figures">
-            {figures.map(({ f, week }) => (
-              <button key={f.key} type="button" aria-pressed={charted?.f.key === f.key} disabled={!week} onClick={() => setChart(f.key)}>
-                <span>{f.label}</span>
-                <strong>{fmt(f, week ? week.now : f.value)}</strong>
-                {week ? <small><Delta change={week.change} format={(v) => fmt(f, v)} /> vs {fmt(f, week.before)} last week</small>
-                  : <small>{SPAN[f.key] ?? 'Last 30 days'} · no history</small>}
-                {week ? <Spark values={week.days.map((p) => p.v)} /> : null}
-              </button>
-            ))}
-          </div>
-          {charted?.week ? (
-            <div className="an-chart">
-              <p><span data-tone="muted">Last week</span><span data-tone="c1">This week</span></p>
-              <Bars key={charted.f.key} height={200} label={`${charted.f.label} by day, last week and this week`} format={(v) => fmt(charted.f, v)}
-                data={charted.week.days.map((p, i) => ({ label: day(p.t), v: p.v, tone: i < 7 ? 'muted' as const : 'c1' as const }))} />
+      {tab === 'posthog' ? (
+        <PostHogPage
+          ctx={ctx}
+          entry={posthogEntry}
+          publish={publish}
+          tick={tick}
+          onChanged={() => setTick((n) => n + 1)}
+        />
+      ) : tab === 'pulse' ? (
+        <>
+          {pulse ? <PulseBoard key={good.pulse!.view ?? ''} pulse={pulse} one={good.pulse!.view || null} tick={tick} /> : null}
+          {catalog && !good.pulse?.sample ? <PulseSites ctx={ctx} publish={publish} onChange={() => setTick((n) => n + 1)} /> : null}
+          <section className="hp-card ph-bridge" aria-label="PostHog integration">
+            <BrandTile id="posthog" size={28} />
+            <div>
+              <h2>{posthogEntry?.connected ? 'Your PostHog dashboard is live' : 'Prefer PostHog instead of Pulse?'}</h2>
+              <p>{posthogEntry?.connected ? 'Open your custom PostHog page for 24h/7d/30d trends, HogQL events, and your own PostHog dashboards.' : 'Bring your own PostHog Personal API key (US, EU, or self-hosted) for a full custom PostHog dashboard right here.'}</p>
             </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      {pulse ? <PulseBoard key={good.pulse!.view ?? ''} pulse={pulse} one={good.pulse!.view || null} tick={tick} /> : null}
-
-      {!connected.length && (catalog || !islxDesktop()?.feedsCatalog) ? <ExampleBoard ctx={ctx} signedIn={signedIn} sites={Boolean(islxDesktop()?.pulseSites)} /> : null}
-
-      {/* Signed out with nothing connected, the example above already carries the way in. */}
-      {catalog && !good.pulse?.sample && !(signedIn === false && !connected.length) ? <PulseSites ctx={ctx} publish={publish} onChange={() => setTick((n) => n + 1)} /> : null}
-
-      {connected.length ? (
-        <div className="an-sources">
-          {connected.map((id) => {
-            const entry = entries.find((e) => e.id === id)!;
-            const r = shown[id];
-            const off = project !== null && !WHOLE.includes(id) && linkOf(id) === OFF;
-            const views = viewsOf(id);
-            return (
-              <section key={id} className="hp-card an-source" aria-label={entry.name}>
-                <header>
-                  <BrandTile id={id} size={24} />
-                  <h2>{entry.name}</h2>
-                  {project && !WHOLE.includes(id) && views.length ? (
-                    <select aria-label={`${entry.name} for ${project.name}`} value={linkOf(id)} onChange={(e) => link(id, e.target.value)}>
-                      <option value={OFF}>Not linked</option>
-                      {views.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
-                    </select>
-                  ) : <p>{project && WHOLE.includes(id) ? 'Whole account' : r?.ok ? r.account : ''}</p>}
-                </header>
-                {editing === id ? <KeyForm entry={entry} note={null} onDone={(next) => { publish(next); setEditing(null); setTick((n) => n + 1); }} onCancel={() => setEditing(null)} />
-                  : off ? <p className="hp-none">{all.reads[id] ? `Pick what belongs to ${project.name}.` : 'Reading…'}</p>
-                  : !r ? <p className="hp-none" role="status">Reading…</p>
-                  : !r.ok ? <p className="hp-none">{r.message}</p>
-                  : (
-                    <>
-                      <dl>{r.metrics.slice(...(id === 'pulse' && !entry.account ? [3, 6] : [0, 4])).map((m) => <div key={m.key}><dt>{m.label}</dt><dd>{formatValue(m.value, m.format, m.currency)}</dd></div>)}</dl>
-                      {r.items.length ? (
-                        <>
-                          <h3>{r.itemsLabel}</h3>
-                          <ul>{r.items.slice(0, 5).map((i) => (
-                            <li key={i.id}>
-                              {i.url ? <button type="button" onClick={() => void islxDesktop()?.feedsOpen?.(id, i.url!).catch(() => undefined)}>{i.title}</button> : <span>{i.title}</span>}
-                              <b>{i.value ?? i.badge ?? ''}</b>
-                            </li>
-                          ))}</ul>
-                        </>
-                      ) : null}
-                      {r.partial ? <p className="an-partial">{r.partial}</p> : null}
-                    </>
-                  )}
-                <footer>
-                  <span>{r?.ok ? (r.sample ? 'Sample data' : `Read ${relTime(r.fetchedAt)}`) : ''}</span>
-                  {r?.ok && r.dashboardUrl ? <button type="button" className="mc-quiet" onClick={() => void islxDesktop()?.feedsOpen?.(id, r.dashboardUrl).catch(() => undefined)}>Open</button> : null}
-                  {entry.account ? null : (
-                    <>
-                      <button type="button" className="mc-quiet" onClick={() => setEditing(editing === id ? null : id)}>Change</button>
-                      <button type="button" className="mc-quiet" onClick={() => drop(id)}>Disconnect</button>
-                    </>
-                  )}
-                </footer>
-              </section>
-            );
-          })}
-          {stripe ? (
-            <section className="hp-card an-source an-invite" aria-label={stripe.name}>
-              <header><BrandTile id="stripe" size={24} /><h2>{stripe.name}</h2><p>Not connected</p></header>
-              {editing === 'stripe' ? <KeyForm entry={stripe} note={helpOf(stripe)} onDone={(next) => { publish(next); setEditing(null); }} onCancel={() => setEditing(null)} />
-                : <><p className="an-invite-text">{stripe.description}. Read only.</p><button type="button" className="hp-btn" onClick={() => setEditing('stripe')}>Connect Stripe</button></>}
+            <button type="button" className="hp-btn is-main" onClick={() => setTab('posthog')}>
+              {posthogEntry?.connected ? 'Open PostHog page' : 'Integrate PostHog'}
+            </button>
+          </section>
+        </>
+      ) : (
+        <>
+          {figures.length ? (
+            <section className="hp-card an-main" aria-label="Headline numbers">
+              <div className="an-figures">
+                {figures.map(({ f, week }) => (
+                  <button key={f.key} type="button" aria-pressed={charted?.f.key === f.key} disabled={!week} onClick={() => setChart(f.key)}>
+                    <span>{f.label}</span>
+                    <strong>{fmt(f, week ? week.now : f.value)}</strong>
+                    {week ? <small><Delta change={week.change} format={(v) => fmt(f, v)} /> vs {fmt(f, week.before)} last week</small>
+                      : <small>{SPAN[f.key] ?? 'Last 30 days'} · no history</small>}
+                    {week ? <Spark values={week.days.map((p) => p.v)} /> : null}
+                  </button>
+                ))}
+              </div>
+              {charted?.week ? (
+                <div className="an-chart">
+                  <p><span data-tone="muted">Last week</span><span data-tone="c1">This week</span></p>
+                  <Bars key={charted.f.key} height={200} label={`${charted.f.label} by day, last week and this week`} format={(v) => fmt(charted.f, v)}
+                    data={charted.week.days.map((p, i) => ({ label: day(p.t), v: p.v, tone: i < 7 ? 'muted' as const : 'c1' as const }))} />
+                </div>
+              ) : null}
             </section>
           ) : null}
-        </div>
-      ) : null}
 
-      {!catalog ? <p className="hp-none" role="status">{islxDesktop()?.feedsCatalog ? 'Reading your connections…' : 'Analytics need the SkimpCode desktop app.'}</p> : listed.length ? (
-        <section className="hp-card an-connect" aria-label="Connect a service">
-          <header>
-            <h2>{connected.length ? 'Add a source' : 'Connect what measures your projects'}</h2>
-            <p>Read only. Keys stay in your Keychain.</p>
-          </header>
-          <ul>{listed.map((e) => {
-            const id = e.id as AnalyticsId;
-            return (
-              <li key={id} data-open={editing === id || undefined}>
-                <BrandTile id={id} size={32} />
-                <span><strong>{e.name}</strong><small>{e.description}</small></span>
-                {editing === id ? null : <button type="button" className="hp-btn" onClick={() => setEditing(id)}>Connect</button>}
-                {editing === id ? <KeyForm entry={e} note={helpOf(e)} onDone={(next) => { publish(next); setEditing(null); }} onCancel={() => setEditing(null)} /> : null}
-              </li>
-            );
-          })}</ul>
-        </section>
-      ) : null}
+          {pulse ? <PulseBoard key={good.pulse!.view ?? ''} pulse={pulse} one={good.pulse!.view || null} tick={tick} /> : null}
+
+          {!connected.length && (catalog || !islxDesktop()?.feedsCatalog) ? <ExampleBoard ctx={ctx} signedIn={signedIn} sites={Boolean(islxDesktop()?.pulseSites)} onOpenPostHog={() => setTab('posthog')} /> : null}
+
+          {/* Signed out with nothing connected, the example above already carries the way in. */}
+          {catalog && !good.pulse?.sample && !(signedIn === false && !connected.length) ? <PulseSites ctx={ctx} publish={publish} onChange={() => setTick((n) => n + 1)} /> : null}
+
+          {connected.length ? (
+            <div className="an-sources">
+              {connected.map((id) => {
+                const entry = entries.find((e) => e.id === id)!;
+                const r = shown[id];
+                const off = project !== null && !WHOLE.includes(id) && linkOf(id) === OFF;
+                const views = viewsOf(id);
+                return (
+                  <section key={id} className="hp-card an-source" aria-label={entry.name}>
+                    <header>
+                      <BrandTile id={id} size={24} />
+                      <h2>{entry.name}</h2>
+                      {project && !WHOLE.includes(id) && views.length ? (
+                        <select aria-label={`${entry.name} for ${project.name}`} value={linkOf(id)} onChange={(e) => link(id, e.target.value)}>
+                          <option value={OFF}>Not linked</option>
+                          {views.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
+                        </select>
+                      ) : <p>{project && WHOLE.includes(id) ? 'Whole account' : r?.ok ? r.account : ''}</p>}
+                    </header>
+                    {editing === id ? <KeyForm entry={entry} note={null} onDone={(next) => { publish(next); setEditing(null); setTick((n) => n + 1); }} onCancel={() => setEditing(null)} />
+                      : off ? <p className="hp-none">{all.reads[id] ? `Pick what belongs to ${project.name}.` : 'Reading…'}</p>
+                      : !r ? <p className="hp-none" role="status">Reading…</p>
+                      : !r.ok ? <p className="hp-none">{r.message}</p>
+                      : (
+                        <>
+                          <dl>{r.metrics.slice(...(id === 'pulse' && !entry.account ? [3, 6] : [0, 4])).map((m) => <div key={m.key}><dt>{m.label}</dt><dd>{formatValue(m.value, m.format, m.currency)}</dd></div>)}</dl>
+                          {r.items.length ? (
+                            <>
+                              <h3>{r.itemsLabel}</h3>
+                              <ul>{r.items.slice(0, 5).map((i) => (
+                                <li key={i.id}>
+                                  {i.url ? <button type="button" onClick={() => void islxDesktop()?.feedsOpen?.(id, i.url!).catch(() => undefined)}>{i.title}</button> : <span>{i.title}</span>}
+                                  <b>{i.value ?? i.badge ?? ''}</b>
+                                </li>
+                              ))}</ul>
+                            </>
+                          ) : null}
+                          {r.partial ? <p className="an-partial">{r.partial}</p> : null}
+                        </>
+                      )}
+                    <footer>
+                      <span>{r?.ok ? (r.sample ? 'Sample data' : `Read ${relTime(r.fetchedAt)}`) : ''}</span>
+                      {id === 'posthog' ? <button type="button" className="mc-quiet" onClick={() => setTab('posthog')}>Full view</button> : null}
+                      {r?.ok && r.dashboardUrl ? <button type="button" className="mc-quiet" onClick={() => void islxDesktop()?.feedsOpen?.(id, r.dashboardUrl).catch(() => undefined)}>Open</button> : null}
+                      {entry.account ? null : (
+                        <>
+                          <button type="button" className="mc-quiet" onClick={() => setEditing(editing === id ? null : id)}>Change</button>
+                          <button type="button" className="mc-quiet" onClick={() => drop(id)}>Disconnect</button>
+                        </>
+                      )}
+                    </footer>
+                  </section>
+                );
+              })}
+              {stripe ? (
+                <section className="hp-card an-source an-invite" aria-label={stripe.name}>
+                  <header><BrandTile id="stripe" size={24} /><h2>{stripe.name}</h2><p>Not connected</p></header>
+                  {editing === 'stripe' ? <KeyForm entry={stripe} note={helpOf(stripe)} onDone={(next) => { publish(next); setEditing(null); }} onCancel={() => setEditing(null)} />
+                    : <><p className="an-invite-text">{stripe.description}. Read only.</p><button type="button" className="hp-btn" onClick={() => setEditing('stripe')}>Connect Stripe</button></>}
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+
+          {!catalog ? <p className="hp-none" role="status">{islxDesktop()?.feedsCatalog ? 'Reading your connections…' : 'Analytics need the SkimpCode desktop app.'}</p> : listed.length ? (
+            <section className="hp-card an-connect" aria-label="Connect a service">
+              <header>
+                <h2>{connected.length ? 'Add a source' : 'Connect what measures your projects'}</h2>
+                <p>Read only. Keys stay in your Keychain.</p>
+              </header>
+              <ul>{listed.map((e) => {
+                const id = e.id as AnalyticsId;
+                return (
+                  <li key={id} data-open={editing === id || undefined}>
+                    <BrandTile id={id} size={32} />
+                    <span><strong>{e.name}</strong><small>{e.description}</small></span>
+                    {editing === id ? null : <button type="button" className="hp-btn" onClick={() => (id === 'posthog' ? setTab('posthog') : setEditing(id))}>Connect</button>}
+                    {editing === id ? <KeyForm entry={e} note={helpOf(e)} onDone={(next) => { publish(next); setEditing(null); }} onCancel={() => setEditing(null)} /> : null}
+                  </li>
+                );
+              })}</ul>
+            </section>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

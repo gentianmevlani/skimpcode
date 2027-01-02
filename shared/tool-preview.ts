@@ -4,6 +4,8 @@
  * Pure and provider-agnostic, so every adapter can attach it to the step it reports.
  */
 
+import { newestLines } from './agent-runtime/turn.mjs';
+
 export type PlanItemStatus = 'pending' | 'in_progress' | 'completed';
 export interface PlanItem {
   readonly text: string;
@@ -54,7 +56,9 @@ function normalizeStatus(v: unknown, completed?: unknown): PlanItemStatus {
   return 'pending';
 }
 
-export function toolPreview(name: string, input: unknown): ToolPreview {
+/** `live`: the input is still being written. */
+export function toolPreview(name: string, input: unknown, live = false): ToolPreview {
+  const shorten = live ? newestLines : clip;
   if (!input || typeof input !== 'object') return {};
   const i = input as Record<string, unknown>;
   const n = name.toLowerCase();
@@ -74,12 +78,12 @@ export function toolPreview(name: string, input: unknown): ToolPreview {
       if (idx) lines.push('@');
       lines.push(...hunk(a, b));
     });
-    return { diff: clip(lines) };
+    return { diff: shorten(lines) };
   }
 
   if (/write|create/.test(n)) {
     const content = str(i.content) ?? str(i.contents) ?? str(i.file_text);
-    return content === null ? {} : { diff: clip(content.split('\n').map((l) => `+${l}`)) };
+    return content === null ? {} : { diff: shorten(content.split('\n').map((l) => `+${l}`)) };
   }
 
   return {};

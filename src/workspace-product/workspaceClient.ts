@@ -298,6 +298,38 @@ export const WORKSPACE_MODEL_OPTIONS: readonly WorkspaceModelOption[] = [
     billingMode: 'subscription-cli',
   },
   {
+    id: 'gemini-cli',
+    label: 'Antigravity',
+    providerId: 'gemini-cli',
+    modelId: 'gemini-4-neon',
+    sessionLifecycle: 'warm-persistent-acp',
+    billingMode: 'subscription-cli',
+  },
+  {
+    id: 'tokenpass',
+    label: 'Vercel Token Pass',
+    providerId: 'tokenpass',
+    modelId: 'zai/glm-5.3',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
+    id: 'groq',
+    label: 'Groq',
+    providerId: 'groq',
+    modelId: 'llama-3.3-70b-versatile',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
+    id: 'fireworks',
+    label: 'Fireworks',
+    providerId: 'fireworks',
+    modelId: 'accounts/fireworks/models/deepseek-v3p1',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
     id: 'cerebras',
     label: 'Cerebras',
     providerId: 'cerebras',
@@ -306,20 +338,44 @@ export const WORKSPACE_MODEL_OPTIONS: readonly WorkspaceModelOption[] = [
     billingMode: 'metered-api',
   },
   {
-    id: 'grok',
-    label: 'Grok',
-    providerId: 'grok',
-    modelId: 'grok-4.7',
+    id: 'together',
+    label: 'Together AI',
+    providerId: 'together',
+    modelId: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
     sessionLifecycle: 'stateless-context-managed',
     billingMode: 'metered-api',
   },
   {
-    id: 'gemini-cli',
-    label: 'Antigravity',
-    providerId: 'gemini-cli',
-    modelId: 'gemini-4-neon',
-    sessionLifecycle: 'warm-persistent-acp',
-    billingMode: 'subscription-cli',
+    id: 'deepseek',
+    label: 'DeepSeek',
+    providerId: 'deepseek',
+    modelId: 'deepseek-chat',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    providerId: 'openrouter',
+    modelId: 'z-ai/glm-5.3:free',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI API',
+    providerId: 'openai',
+    modelId: 'gpt-5.2',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
+  },
+  {
+    id: 'anthropic',
+    label: 'Anthropic API',
+    providerId: 'anthropic',
+    modelId: 'claude-sonnet-4-6',
+    sessionLifecycle: 'stateless-context-managed',
+    billingMode: 'metered-api',
   },
   {
     id: 'google',
@@ -330,10 +386,10 @@ export const WORKSPACE_MODEL_OPTIONS: readonly WorkspaceModelOption[] = [
     billingMode: 'metered-api',
   },
   {
-    id: 'openrouter',
-    label: 'OpenRouter',
-    providerId: 'openrouter',
-    modelId: 'z-ai/glm-5.3:free',
+    id: 'grok',
+    label: 'Grok',
+    providerId: 'grok',
+    modelId: 'grok-4.7',
     sessionLifecycle: 'stateless-context-managed',
     billingMode: 'metered-api',
   },
@@ -2105,7 +2161,7 @@ export class WorkspaceHostClient {
     };
 
     this.streamReceiver = new BrowserStreamReceiver({
-      batchWindowMs: 24,
+      batchWindowMs: 12,
       onBatch: (batch) => this.applyStreamBatch(batch),
       onGapOrEpochChange: (info) => {
         void this.recoverStreamGap(info);
@@ -3843,22 +3899,23 @@ export class WorkspaceHostClient {
           const argPath =
             p.args && typeof p.args === 'object' ? String((p.args as Record<string, unknown>).path ?? '') : String(p.target ?? '');
           const preview = stepPreview(p);
+          const nextStep: TurnStepTraceItem = {
+            id: toolId,
+            kind: 'tool',
+            label: `${toolName}${argPath ? `(${argPath})` : ''}`,
+            detail: 'Running',
+            at: typeof p.at === 'number' ? p.at : 0,
+            ...(typeof p.output === 'string' ? { output: p.output } : {}),
+            ...preview,
+          };
           updateTurnInConv(
             ev.conversationId,
             ev.requestId,
             (turn) => ({
               ...turn,
-              steps: [
-                ...turn.steps.filter((s) => s.id !== toolId),
-                {
-                  id: toolId,
-                  kind: 'tool',
-                  label: `${toolName}${argPath ? `(${argPath})` : ''}`,
-                  detail: 'Running',
-                  at: typeof p.at === 'number' ? p.at : turn.assistantText.length,
-                  ...preview,
-                },
-              ],
+              steps: turn.steps.some((s) => s.id === toolId)
+                ? turn.steps.map((s) => (s.id === toolId ? { ...s, ...nextStep, at: s.at ?? nextStep.at } : s))
+                : [...turn.steps, { ...nextStep, at: typeof p.at === 'number' ? p.at : turn.assistantText.length }],
             }),
             { activePhaseLabel: toolName === 'Thought' ? 'Thinking' : `${toolName} ${argPath}`.trim() },
           );

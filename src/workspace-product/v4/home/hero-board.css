@@ -158,3 +158,49 @@
 .account-more[open] { padding-bottom: 12px; }
 .account-local strong { display: block; margin: 6px 0 4px; font-size: 12.5px; font-weight: 600; }
 .account-local li { color: var(--fg-3); font-size: 12px; line-height: 1.6; }
+.hb-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hb-quick-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--t-canvas) 65%, transparent);
+}
+.hb-quick-key input {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--t-canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+.hb-quick-key select {
+  flex: 0 1 auto;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--t-canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+.hb-key-link {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 450;
+  text-decoration: none;
+}
+.hb-key-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

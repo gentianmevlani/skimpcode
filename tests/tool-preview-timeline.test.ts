@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import { toolPreview } from '../shared/tool-preview';
 import type { TurnStepTraceItem } from '../src/workspace-product/workspaceClient';
-import { PlanChecklist, StepList, groupSteps, latestPlan } from '../src/workspace-product/v4/turn-timeline';
+import { PlanChecklist, StepList, diffStats, groupSteps, latestPlan } from '../src/workspace-product/v4/turn-timeline';
 
 const step = (id: string, label: string, extra: Partial<TurnStepTraceItem> = {}): TurnStepTraceItem => ({
   id, kind: 'tool', label, detail: 'Completed', ok: true, ...extra,
@@ -26,6 +26,19 @@ it('builds a trimmed diff for Claude Edit, MultiEdit, edit_file and Write', () =
   expect(toolPreview('edit_file', { edits: [{ target: 'one', replacement: 'two' }] }).diff).toBe('-one\n+two');
   expect(toolPreview('Write', { content: 'l1\nl2' }).diff).toBe('+l1\n+l2');
   expect(toolPreview('Bash', { command: 'ls' })).toEqual({});
+});
+
+it('keeps the newest code in view while a long file is written, and still counts every line', () => {
+  const content = Array.from({ length: 800 }, (_, i) => `line ${i + 1}`).join('\n');
+  const live = toolPreview('Write', { content }, true).diff!;
+  expect(live.split('\n').at(-1)).toBe('+line 800');
+  expect(live.split('\n').length).toBeLessThanOrEqual(241);
+  expect(diffStats(live)).toEqual({ added: 800, removed: 0 });
+  const edit = toolPreview('Edit', { old_string: 'a\nb', new_string: content }, true).diff!;
+  expect(edit.split('\n').at(-1)).toBe('+line 800');
+  expect(diffStats(edit)).toEqual({ added: 800, removed: 2 });
+  // Finished steps still start at the top.
+  expect(toolPreview('Write', { content }).diff!.split('\n')[0]).toBe('+line 1');
 });
 
 it('reads a checklist from TodoWrite and Codex todo items', () => {

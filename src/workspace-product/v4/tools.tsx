@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import type { TurnStepTraceItem } from '../workspaceClient';
 import { MODES, type ModeId, type V4Ctx } from './model';
 import { runBridge, type RunState } from './desktop';
+import { COMMAND_TOOL, splitLabel } from './tool-activity';
 import { Icon, useDismiss } from './ui';
 
 /* Conversation browser and terminal tools. */
@@ -70,8 +73,12 @@ export function usePickReveal(open: (conversationId: string) => void) {
 
 /* A thread building an app: the Browser dock opens at once, says what is happening, and shows the app when it answers. */
 const APP_EVENT = 'islx:app-preview';
+const APP_STAGE_EVENT = 'islx:app-stage';
 /** Each thread waiting for one, with the page of it to open first ('' is its front page). */
 const appsComing = new Map<string, string>();
+export function isAppWaiting(conversationId: string): boolean {
+  return appsComing.has(conversationId);
+}
 export function requestAppPreview(conversationId: string, page = '') {
   appsComing.set(conversationId, page);
   window.dispatchEvent(new CustomEvent(APP_EVENT, { detail: conversationId }));
@@ -85,6 +92,55 @@ export function useAppPreviewReveal(open: (conversationId: string) => void) {
     window.addEventListener(APP_EVENT, on);
     return () => window.removeEventListener(APP_EVENT, on);
   }, []);
+}
+/** Promotes a conversation into Full-Workspace App Stage (app fills viewport + bottom prompt box). */
+export function requestAppStage(conversationId: string, url?: string | null) {
+  window.dispatchEvent(new CustomEvent(APP_STAGE_EVENT, { detail: { conversationId, url: url ?? null } }));
+}
+export function useAppStageReveal(open: (conversationId: string, url?: string | null) => void) {
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const on = (e: Event) => {
+      const detail = (e as CustomEvent<{ conversationId: string; url?: string | null }>).detail;
+      if (detail?.conversationId) openRef.current(detail.conversationId, detail.url);
+    };
+    window.addEventListener(APP_STAGE_EVENT, on);
+    return () => window.removeEventListener(APP_STAGE_EVENT, on);
+  }, []);
+}
+
+const LOOPBACK_URL_RE = /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]):(\d{2,5})(\/[^\s'"<>),;`]*)?/gi;
+
+function previewUrlsFromText(text: string): string[] {
+  const found: string[] = [];
+  for (const match of (text ?? '').matchAll(LOOPBACK_URL_RE)) {
+    const port = Number(match[1]);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) continue;
+    const scheme = match[0].toLowerCase().startsWith('https://') ? 'https' : 'http';
+    const rawPath = (match[2] ?? '').replace(/[.,;:!?]+$/, '');
+    found.push(`${scheme}://127.0.0.1:${port}${rawPath}`);
+  }
+  return found.reverse();
+}
+
+/** Local addresses an app may be at, newest first. Only commands start apps: a file or search result that names one does not count. */
+export function previewUrlsFromSteps(steps: readonly TurnStepTraceItem[], assistantText = ''): string[] {
+  const ran = steps.filter((s) => COMMAND_TOOL.test(splitLabel(s.label).name)).reverse();
+  return [...new Set([...ran.flatMap((s) => [...previewUrlsFromText(s.output ?? ''), ...previewUrlsFromText(s.label)]), ...previewUrlsFromText(assistantText)])].slice(0, 6);
+}
+
+/** The address where this turn's app serves a page right now, or null. `trustReply`: the turn was about an app, so its reply may name it. */
+export async function answeringAppUrl(turn: { readonly steps: readonly TurnStepTraceItem[]; readonly assistantText: string }, trustReply: boolean): Promise<string | null> {
+  const urls = previewUrlsFromSteps(turn.steps, trustReply ? turn.assistantText : '');
+  return urls.length ? (await runBridge()?.answers?.(urls)) ?? null : null;
+}
+
+const APP_BUILD_OR_RUN_RE =
+  /\b(?:build|create|make|scaffold|design|generate|run|start|launch|preview|view|show|open|serve)\b[^.!?\n]{0,80}\b(?:app(?:lication)?|site|website|landing\s*page|web\s*page|page|web\s*app|ui|dashboard|game|demo|server|preview|prototype|calculator|todo|timer|tool|widget|canvas|player|editor|store|portal)\b|\b(?:run|preview|view|launch|open|start)\s+(?:it|the\s+app|this\s+app|this)\b/i;
+
+export function isAppBuildOrRunPrompt(prompt: string): boolean {
+  return APP_BUILD_OR_RUN_RE.test(String(prompt ?? ''));
 }
 export function pickedElementPrompt(el: PickedElement): string {
   const text = el.text ? ` "${el.text.slice(0, 80)}"` : '';
@@ -184,61 +240,114 @@ export function ToolDock({
   onClose,
   hideHead,
   layoutKey,
+  stageMode = false,
+  stageUrl,
+  onToggleStage,
+  onReadyUrl,
 }: {
   readonly ctx: V4Ctx;
   readonly tool: ToolId;
   readonly onClose: () => void;
   readonly hideHead?: boolean;
   readonly layoutKey?: string;
+  readonly stageMode?: boolean;
+  readonly stageUrl?: string | null;
+  readonly onToggleStage?: () => void;
+  readonly onReadyUrl?: (url: string) => void;
 }) {
   return (
-    <div className="tool-dock" data-testid={`dock-${tool}`}>
+    <div className={`tool-dock${stageMode ? ' is-stage' : ''}`} data-testid={`dock-${tool}`}>
       {hideHead ? null : (
         <div className="tool-dock-head">
           <strong>Browser</strong>
           <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="x" /></button>
         </div>
       )}
-      <BrowserPane key={ctx.snap.activeConversationId} ctx={ctx} layoutKey={layoutKey} />
+      <BrowserPane
+        key={ctx.snap.activeConversationId}
+        ctx={ctx}
+        layoutKey={layoutKey}
+        stageMode={stageMode}
+        stageUrl={stageUrl}
+        onToggleStage={onToggleStage}
+        onReadyUrl={onReadyUrl}
+      />
     </div>
   );
 }
 
-function BrowserPane({ ctx, layoutKey }: { readonly ctx: V4Ctx; readonly layoutKey?: string }) {
+function BrowserPane({
+  ctx,
+  layoutKey,
+  stageMode = false,
+  stageUrl,
+  onToggleStage,
+  onReadyUrl,
+}: {
+  readonly ctx: V4Ctx;
+  readonly layoutKey?: string;
+  readonly stageMode?: boolean;
+  readonly stageUrl?: string | null;
+  readonly onToggleStage?: () => void;
+  readonly onReadyUrl?: (url: string) => void;
+}) {
   const frame = useRef<HTMLDivElement>(null);
   const lastRect = useRef<string>('');
   const [state, setState] = useState<BrowserState | null>(null);
-  const [url, setUrl] = useState(() => appsComing.has(ctx.snap.activeConversationId) ? '' : 'https://www.google.com/');
+  const [url, setUrl] = useState(() => stageUrl || (appsComing.has(ctx.snap.activeConversationId) ? '' : 'https://www.google.com/'));
   const [witnessRes, setWitnessRes] = useState<{ code: string; url: string; pixelSha: string; domSha: string; stages: readonly { stage: string; ok: boolean; detail: string }[] } | null>(null);
   const [checking, setChecking] = useState(false);
   const id = ctx.snap.activeConversationId;
   const b = useMemo(() => conversationBrowser(id), [id]);
   // Until the app answers, the dock shows its progress: showing the browser now would open the home page.
-  const [coming, setComing] = useState(() => appsComing.has(id));
+  const [coming, setComing] = useState(() => !stageUrl && appsComing.has(id));
   const building = coming && ctx.snap.conversations.some((c) => c.conversationId === id && c.isWorking);
+  const computeFrameBounds = () => {
+    const el = frame.current;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    let height = r.height;
+    // Keep any open popover from the bottom App Stage composer visible above the native WebContentsView.
+    const stageDock = el.closest('.artifact')?.querySelector('.app-stage-dock');
+    if (stageDock) {
+      const pop = stageDock.querySelector('[role="menu"], [role="listbox"], .v4-pop, .composer-pop');
+      if (pop) {
+        const popRect = pop.getBoundingClientRect();
+        if (popRect.top < r.bottom) {
+          height = Math.max(0, popRect.top - r.top - 6);
+        }
+      }
+    }
+    return { x: r.left, y: r.top, width: r.width, height };
+  };
   const syncBounds = () => {
-    if (!b || !frame.current) return;
-    const r = frame.current.getBoundingClientRect();
-    const key = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
+    if (!b) return;
+    const r = computeFrameBounds();
+    if (!r) return;
+    const key = `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`;
     if (key === lastRect.current) return;
     lastRect.current = key;
-    void b.browserBounds({ x: r.left, y: r.top, width: r.width, height: r.height });
+    void b.browserBounds(r);
   };
   useLayoutEffect(() => {
     if (!b || !frame.current || coming) return;
     const el = frame.current;
-    const rect = () => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; };
     let mounted = true;
-    const initial = rect();
+    const initial = computeFrameBounds() ?? { x: 0, y: 0, width: 0, height: 0 };
     lastRect.current = `${Math.round(initial.x)},${Math.round(initial.y)},${Math.round(initial.width)},${Math.round(initial.height)}`;
-    void b.browserShow(initial).then((s) => { if (!mounted) return; setState(s); if (pickWanted === id) void pick(); }, () => undefined);
+    void b.browserShow(initial).then((s) => {
+      if (!mounted) return;
+      setState(s);
+      if (stageUrl && !s.tabs.some((t) => t.id === s.activeId && t.url === stageUrl)) {
+        void b.browserCommand({ kind: 'navigate', input: stageUrl }).then((next) => {
+          if (mounted) setState(next);
+        }, () => undefined);
+      }
+      if (pickWanted === id) void pick();
+    }, () => undefined);
     const sendBounds = () => {
       if (!mounted || !frame.current) return;
-      const r = frame.current.getBoundingClientRect();
-      const key = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
-      if (key === lastRect.current) return;
-      lastRect.current = key;
-      void b.browserBounds({ x: r.left, y: r.top, width: r.width, height: r.height });
+      syncBounds();
     };
     const ro = new ResizeObserver(sendBounds);
     ro.observe(el);
@@ -246,12 +355,19 @@ function BrowserPane({ ctx, layoutKey }: { readonly ctx: V4Ctx; readonly layoutK
     if (work) ro.observe(work);
     const slot = el.closest('.chat-pane-slot');
     if (slot) ro.observe(slot);
+    const dock = el.closest('.artifact')?.querySelector('.app-stage-dock');
+    const mo = dock ? new MutationObserver(sendBounds) : null;
+    if (dock && mo) {
+      ro.observe(dock);
+      mo.observe(dock, { childList: true, subtree: true, attributes: true });
+    }
     window.addEventListener('resize', sendBounds);
     const off = b.onBrowserState((s) => setState(s as BrowserState));
     return () => {
       mounted = false;
       lastRect.current = '';
       ro.disconnect();
+      mo?.disconnect();
       window.removeEventListener('resize', sendBounds);
       off();
       void b.browserHide();
@@ -297,16 +413,33 @@ function BrowserPane({ ctx, layoutKey }: { readonly ctx: V4Ctx; readonly layoutK
     if (s.phase === 'running' && s.url && s.url !== shown.current) {
       shown.current = s.url;
       const page = appsComing.get(id);
-      void b?.browserCommand({ kind: 'navigate', input: page ? new URL(page, s.url).href : s.url }).then(arrived, () => undefined);
+      const targetUrl = page ? new URL(page, s.url).href : s.url;
+      setUrl(targetUrl);
+      appsComing.delete(id);
+      setComing(false);
+      onReadyUrl?.(targetUrl);
+      void b?.browserCommand({ kind: 'navigate', input: targetUrl }).then(arrived, () => undefined);
     }
   };
   const showRunRef = useRef(showRun);
   showRunRef.current = showRun;
   useEffect(() => {
+    if (!stageUrl || stageUrl === shown.current) return;
+    shown.current = stageUrl;
+    setUrl(stageUrl);
+    appsComing.delete(id);
+    setComing(false);
+    void b?.browserCommand({ kind: 'navigate', input: stageUrl }).then(arrived, () => undefined);
+  }, [b, id, stageUrl]);
+  useEffect(() => {
     const r = runBridge();
     if (!b || !r || !root) return undefined;
-    if (requested.current) void r.state(root).then((s) => { if (s.phase === 'running') showRunRef.current(s); }, () => undefined);
-    return r.onState((s) => { if (requested.current && (s as RunState).root === root) showRunRef.current(s as RunState); });
+    if (typeof r.state === 'function') {
+      void r.state(root).then((s) => { if (s?.phase === 'running' && s.url) showRunRef.current(s); }, () => undefined);
+    }
+    return typeof r.onState === 'function'
+      ? r.onState((s) => { if ((s as RunState | null)?.root === root) showRunRef.current(s as RunState); })
+      : undefined;
   }, [b, root]);
   const runProject = () => {
     const r = runBridge();
@@ -399,6 +532,18 @@ function BrowserPane({ ctx, layoutKey }: { readonly ctx: V4Ctx; readonly layoutK
         <button type="button" className="icon-btn" aria-label="Developer tools" title="Developer tools: cookies, storage, network, console" data-testid="browser-devtools" onClick={() => cmd('devtools')}>
           <Icon name="wrench" />
         </button>
+        {onToggleStage ? (
+          <button
+            type="button"
+            className={`icon-btn${stageMode ? ' active' : ''}`}
+            data-testid="browser-stage-toggle"
+            aria-label={stageMode ? 'Exit full workspace app view' : 'Expand app to full workspace'}
+            title={stageMode ? 'Back to split view' : 'Full workspace app view with prompt box'}
+            onClick={onToggleStage}
+          >
+            {stageMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+        ) : null}
         {runBridge() ? (
           <button type="button" className="btn small" data-testid="browser-run" disabled={!root || Boolean(starting)} title={root ? `Start ${root}` : 'Open a project first'} onClick={runProject}>
             {starting ? 'Starting…' : 'Run project'}

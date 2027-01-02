@@ -36,16 +36,16 @@ import * as semantic from '../../electron/semantic-index.js';
 import * as bgAgents from '../../electron/background-agents.js';
 import { agyBrain } from '../../electron/pilot-local-live.js';
 import { registerIslxDesktopServices } from '../../electron/islx-desktop-services.js';
-import { DESK_WIDTH, deskHasNews, iconRects, parseIconSpots, placeDesktopCanvas, type DeskAct, type DeskLayerState, type DeskRect } from '../../shared/desk-layer.js';
+import { DESK_WIDTH, deskHasNews, type DeskAct, type DeskLayerState } from '../../shared/desk-layer.js';
 import { decryptSecretWithInfo } from '../../electron/legacy-safe-storage.js';
-import { hostSocialSites, readFromSite, withPage } from '../../electron/feeds/social-sites.js';
+import { hostSocialSites, withPage } from '../../electron/feeds/social-sites.js';
 import { createComponentFolder } from '../../electron/component-folder.js';
 import { launchReport, takePicture } from '../../electron/launch-report.js';
+import { roastSite } from '../../electron/site-roast.js';
 import { createToolsLive } from '../../electron/tools-live.js';
 import { matchPage } from '../../electron/page-look.js';
-import { createWeeklyPicks } from '../../electron/weekly-picks.js';
 import { createRailway } from '../../electron/railway-deploy.js';
-import { isSocialNetwork, parseSocial, socialPrompt } from '../../shared/social-write.js';
+import { buildProjectProgressBrief, isSocialNetwork, parseSocial, socialPrompt, type ProjectActivity } from '../../shared/social-write.js';
 import { launchKitPrompt, parseLaunchKit } from '../../shared/launch-kit.js';
 import { readBusiness, READ_PAGE } from '../../electron/business-boost.js';
 import { hostMailSites } from '../../electron/feeds/mail-sites.js';
@@ -117,7 +117,7 @@ const isMac = process.platform === 'darwin';
 // Opened from Finder, the app gets PATH=/usr/bin:/bin:/usr/sbin:/sbin. Agent CLIs installed with npm are node
 // scripts (#!/usr/bin/env node), so without their node on PATH they exit with "env: node: No such file".
 if (isMac) {
-  process.env.PATH = [...new Set([...(process.env.PATH ?? '').split(':'), join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', ...versionManagerBins()])]
+  process.env.PATH = [...new Set([...(process.env.PATH ?? '').split(':'), join(os.homedir(), '.blood', 'bin'), join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', ...versionManagerBins()])]
     .filter(Boolean).join(':');
 }
 // Sound may start without a click, such as an agent's preview.
@@ -359,9 +359,11 @@ export const workspaceHostIpc = registerWorkspaceHostIpc({
   }),
 });
 
-// Carries a chat on when its plan runs out of usage (electron/plan-takeover.ts). Off until the owner turns it on.
+// Carries a chat on seamlessly when its plan runs out of usage (electron/plan-takeover.ts).
+// Armed by default on fresh desktop installs (respecting any explicit off toggle saved in plan-takeover.json).
 const planTakeover = new PlanTakeover({
   stateDir,
+  defaultEnabled: true,
   host: async () => (await workspaceHostIpc.getController()) as unknown as TakeoverHost,
   signedIn: async allowed => [
     ...(await signedInPlans(allowed)),
@@ -706,13 +708,36 @@ function toggleStudioView(): void {
 
 /* ---------------- The desktop layer (shared/desk-layer.ts) ----------------
  * One window on the desktop, one level under every normal window. While SkimpCode is a window: small cards at the bottom
- * left with what is running and up to three decisions. As the desktop: the full customizable widget board beside an open
- * right-side strip for Finder's real desktop folders and files. */
+ * left with what is running and up to three decisions. As the desktop: a full-display transparent, click-through widget
+ * surface (like Morf) pinned on the desktop layer — widgets can sit anywhere on your screen with zero scrolling, while
+ * bare desktop wallpaper and Finder folders stay directly clickable everywhere around them. */
 let deskWindow: BrowserWindow | null = null;
 let deskState: DeskLayerState | null = null;
 let deskSize = { width: 0, height: 0 };
-/** Where Finder's icons are. Null until it has answered; the desktop canvas opens immediately with the default gutter and refines on answer. */
-let deskIcons: DeskRect[] | null = null;
+let deskWantsMouse = false;
+let deskPointerTimer: ReturnType<typeof setInterval> | null = null;
+
+function stopDeskPointerPoll(): void {
+  if (deskPointerTimer) {
+    clearInterval(deskPointerTimer);
+    deskPointerTimer = null;
+  }
+}
+
+function startDeskPointerPoll(win: BrowserWindow): void {
+  stopDeskPointerPoll();
+  let lastX = Number.NaN;
+  let lastY = Number.NaN;
+  deskPointerTimer = setInterval(() => {
+    if (win.isDestroyed() || !win.isVisible() || !onDesktop()) return;
+    const pt = screen.getCursorScreenPoint();
+    if (pt.x === lastX && pt.y === lastY) return;
+    lastX = pt.x;
+    lastY = pt.y;
+    const b = win.getBounds();
+    win.webContents.send('islx:pointer', { x: pt.x - b.x, y: pt.y - b.y });
+  }, 40);
+}
 
 function syncDeskLayer(): void {
   if (!isMac || isStudioOnly) return;
@@ -721,12 +746,15 @@ function syncDeskLayer(): void {
   if (desktop && deskState && !deskState.home) {
     if (!studioWindow?.isVisible()) ensureStudioWindow();
     deskWindow?.hide();
+    stopDeskPointerPoll();
     return;
   }
-  if (!desktop && !deskHasNews(deskState)) { deskWindow?.hide(); return; }
+  if (!desktop && !deskHasNews(deskState)) { deskWindow?.hide(); stopDeskPointerPoll(); return; }
   if (!deskWindow || deskWindow.isDestroyed()) {
     const area = screen.getPrimaryDisplay().workArea;
-    const initialBounds = desktop ? placeDesktopCanvas(area, deskIcons ?? []) : { width: DESK_WIDTH, height: 40 };
+    const initialBounds = desktop
+      ? { x: area.x, y: area.y, width: area.width, height: area.height }
+      : { width: DESK_WIDTH, height: 40 };
     const win = new BrowserWindow({
       ...initialBounds, show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
       resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, acceptFirstMouse: true, skipTaskbar: true,
@@ -753,10 +781,19 @@ function syncDeskLayer(): void {
     win.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
     if (desktop) {
       win.setFocusable(true); // A 'desktop' window takes no typing until told to.
-      void readDeskIcons();
-      // ponytail: asks Finder twice a minute; nothing reports an icon being dragged.
-      const timer = setInterval(() => void readDeskIcons(), 30_000);
-      win.on('closed', () => clearInterval(timer));
+      deskWantsMouse = false;
+      // Bare wallpaper passes clicks straight through to macOS Finder; DesktopHome arms mouse events only over hit elements.
+      win.setIgnoreMouseEvents(true, { forward: true });
+      win.webContents.on('render-process-gone', () => {
+        deskWantsMouse = false;
+        if (!win.isDestroyed()) win.setIgnoreMouseEvents(true, { forward: true });
+      });
+      const onDisplayChange = () => { if (onDesktop()) placeDeskLayer(); };
+      screen.on('display-metrics-changed', onDisplayChange);
+      win.on('closed', () => {
+        screen.removeListener('display-metrics-changed', onDisplayChange);
+        stopDeskPointerPoll();
+      });
       win.once('ready-to-show', () => placeDeskLayer());
     } else {
       win.setAlwaysOnTop(true, 'normal', -1);
@@ -772,31 +809,26 @@ function syncDeskLayer(): void {
   placeDeskLayer();
 }
 
-async function readDeskIcons(): Promise<void> {
-  const read = (bin: string, args: string[]) => new Promise<string>((done) => execFile(bin, args, { timeout: 5_000 }, (err, out) => done(err ? '' : out)));
-  const [spots, view] = await Promise.all([
-    read('/usr/bin/osascript', ['-e', 'tell application "Finder" to get desktop position of items of desktop']),
-    read('/usr/bin/defaults', ['read', 'com.apple.finder', 'DesktopViewSettings']),
-  ]);
-  const icons = parseIconSpots(spots);
-  // Even on an empty desktop or denied Finder access, placeDesktopCanvas reserves the right folder strip.
-  deskIcons = iconRects(icons, Number(/iconSize = "?(\d+)/.exec(view)?.[1] ?? 64), screen.getPrimaryDisplay().workArea);
-  if (onDesktop()) placeDeskLayer();
-}
-
 function placeDeskLayer(): void {
   if (!deskWindow || deskWindow.isDestroyed()) return;
   const area = screen.getPrimaryDisplay().workArea;
   if (onDesktop()) {
     if (deskState && !deskState.home) return;
-    deskWindow.setBounds(placeDesktopCanvas(area, deskIcons ?? []));
+    const cur = deskWindow.getBounds();
+    if (cur.x !== area.x || cur.y !== area.y || cur.width !== area.width || cur.height !== area.height) {
+      deskWindow.setBounds({ x: area.x, y: area.y, width: area.width, height: area.height });
+    }
+    if (!deskPointerTimer) startDeskPointerPoll(deskWindow);
   } else {
     if (!deskSize.height || !deskHasNews(deskState)) return;
     deskWindow.setBounds({ ...deskSize, x: area.x + 20, y: area.y + area.height - deskSize.height - 20 });
   }
   if (isBackgroundTest || deskWindow.isVisible()) return;
   deskWindow.showInactive();
-  if (onDesktop()) liftAboveIcons(deskWindow);
+  if (onDesktop()) {
+    liftAboveIcons(deskWindow);
+    deskWindow.setIgnoreMouseEvents(!deskWantsMouse, { forward: true });
+  }
 }
 
 /**
@@ -973,7 +1005,7 @@ export function ensureStudioWindow(targetDomainOrPage?: string, show = true): Br
       const next = restoreStudioBounds(now, workAreas());
       if (next && (next.x !== now.x || next.y !== now.y)) studioWindow.setBounds(next);
     }
-    if (onDesktop()) { placeDeskLayer(); void readDeskIcons(); } else placeDeskLayer();
+    placeDeskLayer();
   };
   screen.on('display-metrics-changed', refit);
   screen.on('display-removed', refit);
@@ -1132,7 +1164,14 @@ registerNativeMusicHandlers((channel, fn) => ipcMain.handle(channel, (_e, ...arg
 });
 
 /* ---------------- Compatibility Surface & Billing IPC Handlers ---------------- */
-ipcMain.on('islx:desktop-interactive', (_event, interactive: unknown) => {
+ipcMain.on('islx:desktop-interactive', (event, interactive: unknown) => {
+  if (fromDesk(event)) {
+    deskWantsMouse = Boolean(interactive);
+    if (deskWindow && !deskWindow.isDestroyed() && onDesktop()) {
+      deskWindow.setIgnoreMouseEvents(!deskWantsMouse, { forward: true });
+    }
+    return;
+  }
   desktopWantsMouse = Boolean(interactive);
   if (desktopWindow && !desktopWindow.isDestroyed()) {
     const ignore = presentationMode === 'passthrough' || !desktopWantsMouse;
@@ -1647,25 +1686,19 @@ ipcMain.handle('islx:takeDeepLinkFix', () => {
   return pending;
 });
 
-// Home › Tools: the component folder, and putting the open project online on the owner's Railway account.
-const componentFolder = createComponentFolder({ dir: join(stateDir, 'components'), fetch: readFromSite });
+// Home › Tools, the components saved in Library, and putting the open project online on the owner's Railway account.
+const componentFolder = createComponentFolder(join(stateDir, 'components'));
 const toolsLive = createToolsLive({ dir: join(stateDir, 'page-pictures'), take: takePicture });
-const weeklyPicks = createWeeklyPicks({ file: join(stateDir, 'weekly-picks.json'), fetch: readFromSite });
-ipcMain.handle('islx:components', async (event, op: unknown, payload: unknown) => {
+ipcMain.handle('islx:components', async (_event, op: unknown, payload: unknown) => {
   const p = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
-  if (op === 'week') return weeklyPicks();
   if (op === 'shot') return toolsLive.shot(text(p.url) ?? '');
-  if (op === 'picture') {
-    const zoom = event.sender.getZoomFactor();
-    const [x, y, width, height] = [p.x, p.y, p.width, p.height].map((v) => Math.round(Number(v) * zoom)) as [number, number, number, number];
-    if (![x, y, width, height].every(Number.isFinite) || width < 1 || height < 1) throw new Error('There is nothing to picture.');
-    return `data:image/jpeg;base64,${(await event.sender.capturePage({ x, y, width, height })).toJPEG(88).toString('base64')}`;
-  }
-  if (op === 'models') return toolsLive.models();
-  if (op === 'spaces') return toolsLive.spaces();
-  if (op === 'harnesses') return toolsLive.harnesses();
+  if (op === 'models') return toolsLive.models(p.force === true);
+  if (op === 'spaces') return toolsLive.spaces(p.force === true);
+  if (op === 'harnesses') return toolsLive.harnesses(p.force === true);
+  if (op === 'stats') return toolsLive.stats(p.force === true);
   if (op === 'launch') return launchReport(text(p.url) ?? '');
+  if (op === 'roast') return roastSite(text(p.url) ?? '');
   if (op === 'business') return readBusiness(text(p.url) ?? '', (url) => withPage({ url }, (page) => page.executeJavaScriptInIsolatedWorld(991, [{ code: READ_PAGE }])));
   if (op === 'match') {
     const root = activeRepoRoot;
@@ -1673,11 +1706,10 @@ ipcMain.handle('islx:components', async (event, op: unknown, payload: unknown) =
     return withPage({ guest: typeof p.guest === 'number' ? p.guest : undefined, url: text(p.url) }, (page) => matchPage(page, root));
   }
   if (op === 'list') return componentFolder.list();
-  if (op === 'save') return componentFolder.save({ url: text(p.url), text: text(p.text), name: text(p.name) });
   if (op === 'remove') return shell.trashItem(componentFolder.pathOf(String(p.id)));
   if (op === 'put') {
     if (!activeRepoRoot) throw new Error('Open a project first.');
-    return componentFolder.put(activeRepoRoot, text(p.id));
+    return componentFolder.put(activeRepoRoot, String(p.id));
   }
   if (op === 'give') {
     if (!activeRepoRoot) throw new Error('Open a project first.');
@@ -1703,6 +1735,24 @@ ipcMain.handle('islx:railway', async (_e, op: unknown, payload: unknown) => {
 });
 
 const projectNotes = () => { try { return activeRepoRoot ? readFileSync(join(activeRepoRoot, 'README.md'), 'utf8').slice(0, 3_000) : ''; } catch { return ''; } };
+const readProjectActivity = (root: string): Promise<ProjectActivity | null> => new Promise((done) => {
+  if (!root || !existsSync(root)) { done(null); return; }
+  const runGit = (args: string[]) => new Promise<string>((ok) => {
+    execFile('git', args, { cwd: root, timeout: 2_500, maxBuffer: 256 * 1024 }, (err, out) => ok(err ? '' : String(out ?? '').trim()));
+  });
+  void Promise.all([
+    runGit(['rev-parse', '--abbrev-ref', 'HEAD']),
+    runGit(['log', '-n', '10', '--since=21 days ago', '--pretty=format:%ad · %s', '--date=short']),
+    runGit(['status', '--short']),
+  ]).then(([branch, logOut, statusOut]) => {
+    const commits = logOut ? logOut.split('\n').map((l) => l.trim()).filter(Boolean) : [];
+    const dirty = statusOut ? statusOut.split('\n').map((l) => l.trim().slice(3)).filter(Boolean).slice(0, 12) : [];
+    let readme = '';
+    try { readme = readFileSync(join(root, 'README.md'), 'utf8').replace(/\s+/g, ' ').trim().slice(0, 600); } catch { /* optional */ }
+    if (!commits.length && !dirty.length && !readme) { done(null); return; }
+    done({ name: basename(root), ...(branch && branch !== 'HEAD' ? { branch } : {}), commits, dirty, ...(readme ? { readme } : {}) });
+  });
+});
 // Canvas › Launch kit (shared/launch-kit.ts): written the same way as a post, and sent nowhere.
 ipcMain.handle('islx:launch-kit', async (_e, ask: unknown) => {
   const { about, url } = (ask && typeof ask === 'object' ? ask : {}) as Record<string, unknown>;
@@ -1710,11 +1760,36 @@ ipcMain.handle('islx:launch-kit', async (_e, ask: unknown) => {
   if (!text) throw new Error('Say what you are launching first.');
   return askSignedInAgent(launchKitPrompt({ about: text, ...(typeof url === 'string' && url.trim() ? { url: url.trim().slice(0, 500) } : {}) }, projectNotes()), parseLaunchKit, 180_000);
 });
-// Home › Social's prompt box (shared/social-write.ts): text only, from whichever agent is signed in. Nothing is posted.
+// Home › Social's prompt box & project-progress post generator (shared/social-write.ts). Drafts only; a person sends.
 ipcMain.handle('islx:social-write', async (_e, ask: unknown, idea: unknown, wanted: unknown) => {
   const networks = (Array.isArray(wanted) ? wanted : []).filter(isSocialNetwork);
+  if (!networks.length) throw new Error('Pick at least one network.');
+  if (ask === 'progress') {
+    let angle = '';
+    let candidatePaths: string[] = [];
+    const raw = typeof idea === 'string' ? idea.trim() : '';
+    if (raw.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw) as { angle?: unknown; paths?: unknown };
+        angle = typeof parsed.angle === 'string' ? parsed.angle.trim().slice(0, 400) : '';
+        if (Array.isArray(parsed.paths)) {
+          candidatePaths = parsed.paths.filter((p): p is string => typeof p === 'string' && p.startsWith('/') && existsSync(p)).slice(0, 5);
+        }
+      } catch {
+        angle = raw.slice(0, 400);
+      }
+    } else {
+      angle = raw.slice(0, 400);
+    }
+    if (!candidatePaths.length && activeRepoRoot) candidatePaths = [activeRepoRoot];
+    const uniqueRoots = [...new Set(candidatePaths.map((p) => resolve(p)))];
+    const activity = (await Promise.all(uniqueRoots.map(readProjectActivity))).filter((x): x is ProjectActivity => x !== null);
+    if (!activity.length) throw new Error('No recent commits or project activity found. Open a Git project first.');
+    const brief = buildProjectProgressBrief(activity, angle);
+    return askSignedInAgent(socialPrompt('progress', brief, networks), (answer) => parseSocial(answer, networks));
+  }
   const text = typeof idea === 'string' ? idea.trim().slice(0, 4_000) : '';
-  if (!text || !networks.length) throw new Error('Say what the post is about and pick a network.');
+  if (!text) throw new Error('Say what the post is about and pick a network.');
   const prompt = socialPrompt(ask === 'leads' || ask === 'adapt' ? ask : 'post', text, networks, projectNotes());
   return askSignedInAgent(prompt, (answer) => parseSocial(answer, networks));
 });
@@ -2500,6 +2575,7 @@ const isQuitting = closeBeforeQuit(app, async () => {
     longJobs?.quit(),
     (async () => {
       if (pointerTimer) clearInterval(pointerTimer);
+      stopDeskPointerPoll();
       globalShortcut.unregisterAll();
     })(),
     automationsManager?.stop(),

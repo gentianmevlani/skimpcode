@@ -50,7 +50,7 @@
   ::selection { background: rgb(27 191 227 / .35); color: var(--t-text); }
 
   /* ---------- square corners, except what is a circle for a reason ---------- */
-  :is(.conversation, .home-hero__ask, .v4-rail, .artifact, .page, .vc, .modal, .morf-home, .my-business-page) { --radius-sm: 0px; --radius: 0px; --radius-lg: 0px; --radius-pill: 0px; --field-radius: 0px; }
+  :is(.home-hero__ask, .v4-rail, .artifact, .page, .vc, .modal, .morf-home, .my-business-page) { --radius-sm: 0px; --radius: 0px; --radius-lg: 0px; --radius-pill: 0px; --field-radius: 0px; }
   :is(.morf-home, .my-business-page) { --radius-scale: 0; --r-control: 0px; --r-xs: 0px; --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-xl: 0px; --r-pill: 0px; }
   .fgrid__grid { --widget-radius: 0px; }
   .switch::after { border-radius: 0; }
@@ -78,12 +78,12 @@
     background: var(--t-canvas);
     box-shadow: none;
   }
-  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card, .need-card, .modal, .main > .page > .panel, .ws-card, .v4-set-section, .biz-card, .conversation .composer, .home-hero__ask .composer, .cx-bar) {
+  :is(.mc-hero, .mc-pad, .mc-fleet, .mc-outlook, .hp-card, .need-card, .modal, .main > .page > .panel, .ws-card, .v4-set-section, .biz-card, .home-hero__ask .composer, .cx-bar) {
     border: 1px solid transparent;
     border-image: var(--frame) 13 / 13px / 6px;
   }
   .cx-bar { background: var(--t-canvas); backdrop-filter: none; box-shadow: none; }
-  :is(.conversation, .home-hero__ask) .composer { background: var(--t-canvas); box-shadow: none; }
+  .home-hero__ask .composer { background: var(--t-canvas); box-shadow: none; }
   .ws-card:hover, .theme-card:has(:checked) { box-shadow: none; border-image: var(--frame-on) 13 / 13px / 6px; }
   .my-business-page .biz-first__ways button { border: 1px solid var(--line-2); background: var(--t-canvas); }
   .my-business-page .biz-first__ways button:hover { border-color: var(--cyan); }
@@ -144,23 +144,22 @@
   .ck-delta { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
   .view-horizon :is(ellipse, path[fill^="url"]) { display: none; }
 
-  /* ---------- chat ---------- */
-  .conversation { --chat-muted: var(--t-muted); }
-  /* Words sit on clean paper, so no grid line runs through a sentence. */
-  .message-assistant, .thread-date { background: var(--t-canvas); box-shadow: 0 0 0 6px var(--t-canvas); }
-  .thread-date { align-self: center; width: fit-content; margin-inline: auto; padding-inline: 8px; }
-  .message.message-user .bubble.user { background: var(--t-canvas); border: 1px solid var(--line-2); box-shadow: none; }
-  .composer-wrap { background: transparent; }
-  .v4-composer-context { background: var(--t-canvas); }
-  .assistant-avatar, .skimmer-hero .skimmer { filter: none; box-shadow: none; }
-  /* SKIM1.0 stands on the landing target from the website. */
-  .skimmer-hero { overflow: visible; background: none; margin-block: clamp(24px, 5vh, 46px); }
-  .skimmer-hero::after { display: none; }
-  .skimmer-hero::before {
-    inset: -30% -110%; mask-image: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 230' fill='none' stroke='%231bbfe3'%3E%3Cg stroke-opacity='.42'%3E%3Ccircle cx='230' cy='115' r='62'/%3E%3Ccircle cx='230' cy='115' r='86'/%3E%3Ccircle cx='230' cy='115' r='106'/%3E%3C/g%3E%3Ccircle cx='230' cy='115' r='110' stroke-opacity='.5' stroke-width='7' stroke-dasharray='1 10.52'/%3E%3Cpath d='M20 115h140M300 115h140' stroke-opacity='.5' stroke-dasharray='26 4 5 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  /* ---------- chat: the drawing stops at its edge. Words get a plain ground, a reading face, and the corners every theme has there ---------- */
+  &[data-type="theme"] .conversation { --conversation-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  .conversation {
+    --chat-muted: var(--t-muted);
+    --line-1: color-mix(in srgb, var(--t-text) 9%, transparent);
+    --line-2: color-mix(in srgb, var(--t-text) 14%, transparent);
+    --line-3: color-mix(in srgb, var(--t-text) 22%, transparent);
+    --border-subtle: var(--line-1);
+    --border-structural: var(--line-2);
+    --line: var(--line-2);
+    --line2: var(--line-1);
+    --m-line: var(--line-1);
+    font-size-adjust: none;
   }
-  .bubble a { color: var(--cyan); }
+  .message.message-user .bubble.user { background: color-mix(in oklab, var(--t-text) 8%, var(--t-canvas)); }
+  .v4-composer-context { background: var(--t-canvas); }
   .v4-context-chip { color: var(--t-text); }
   .v4-context-chip-x { color: var(--t-muted); }
   .plan-meter.full { border-color: var(--red); }

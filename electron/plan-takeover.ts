@@ -6,7 +6,7 @@
 import { join } from 'node:path';
 import { buildHandoffNote } from '../packages/workspace-host/src/context-handoff.mjs';
 import { resetTime, usageLimit } from '../shared/agent-fallback.js';
-import { TAKEOVER_PLANS, TAKEOVER_STEP, takeoverLabel, type TakeoverPlan, type TakeoverStop, type TakeoverView } from '../shared/plan-takeover.js';
+import { DEFAULT_TAKEOVER_ORDER, TAKEOVER_PLANS, TAKEOVER_STEP, takeoverLabel, type TakeoverPlan, type TakeoverStop, type TakeoverView } from '../shared/plan-takeover.js';
 import { readSaved, writeSaved } from '../shared/saved-data.mjs';
 import type { PlanUsage } from './codex-usage.js';
 
@@ -51,6 +51,8 @@ export interface TakeoverDeps {
   readonly readyLogins?: (plan: string) => number;
   readonly onChange?: (view: TakeoverView) => void;
   readonly now?: () => number;
+  /** When true and no saved file exists yet, seamless failover starts armed with DEFAULT_TAKEOVER_ORDER. */
+  readonly defaultEnabled?: boolean;
 }
 
 interface State { enabled: boolean; order: TakeoverPlan[]; stops: Record<string, TakeoverStop>; carriedOn: string[] }
@@ -84,7 +86,7 @@ export class PlanTakeover {
   constructor(private readonly deps: TakeoverDeps) {
     this.file = join(deps.stateDir, 'plan-takeover.json');
     this.now = deps.now ?? Date.now;
-    const saved = readSaved<Partial<State>>(this.file, 'plan takeover settings'); // stays off without them
+    const saved = readSaved<Partial<State>>(this.file, 'plan takeover settings'); // stays off without them unless defaultEnabled
     if (saved) {
       this.state = {
         enabled: saved.enabled === true,
@@ -94,6 +96,8 @@ export class PlanTakeover {
           ? saved.carriedOn.filter((id): id is string => typeof id === 'string' && id.length > 0).slice(-KEEP)
           : [],
       };
+    } else if (deps.defaultEnabled) {
+      this.state = { enabled: true, order: [...DEFAULT_TAKEOVER_ORDER], stops: {}, carriedOn: [] };
     }
     // Checked against the clock rather than one long timer, which a sleeping Mac would hold back.
     this.timer = setInterval(() => void this.tick(), 30_000);

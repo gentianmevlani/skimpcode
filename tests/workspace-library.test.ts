@@ -28,7 +28,6 @@ const components = vi.fn(async (op: string, what?: { slug?: string; kind?: strin
     : op === 'remove' ? (savedFolderItems = savedFolderItems.filter((c) => c.id !== what?.id), null)
     : op === 'give' ? `.skimpcode/library/${what!.kind}-${what!.slug}`
     : op === 'put' ? `.skimpcode/components/${what!.id}`
-    : op === 'week' ? { friday: '2026-12-25', picks: [] }
     : null);
 const createStarter = vi.fn();
 const createAppProject = vi.fn();
@@ -98,7 +97,7 @@ it('starts completely empty by default with no pre-populated catalog tabs, and o
 });
 
 
-it('also shows saved ComponentFolder items and Canvas creations, supports search, and reports errors', async () => {
+it('hides the old Saved components wall, keeps Canvas creations, and supports search', async () => {
   draft.mockReset(); toast.mockReset();
   savedFolderItems = [{ id: 'neon', name: 'Neon dock', site: null, savedAt: 1, files: ['code.txt'] }];
   canvasItems = [
@@ -107,13 +106,11 @@ it('also shows saved ComponentFolder items and Canvas creations, supports search
   ];
   const ctx = ctxWith();
   await act(async () => { root.render(createElement(Library, { ctx, close: vi.fn() })); });
-  expect(ids()).toEqual(['library-neon', 'library-pic']);
+  expect(ids()).toEqual(['library-pic']);
+  expect(host.textContent).not.toContain('Saved components');
 
   saveDraft(ctx.snap.activeConversationId, 'Make it blue. ');
-  await press('[data-testid="library-neon"] .is-main');
-  expect(draft).toHaveBeenLastCalledWith(expect.stringMatching(/^Make it blue\.\n\nLook at Neon dock, .*\.skimpcode\/components\/neon/));
-
-  await press('[data-testid="library-pic"] .is-main');
+  await press('[data-testid="library-pic"] [aria-label^="Give"]');
   expect(draft).toHaveBeenLastCalledWith(expect.stringContaining('.islx/creative/create/pic.png'));
 
   const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -123,16 +120,11 @@ it('also shows saved ComponentFolder items and Canvas creations, supports search
   });
   expect(ids()).toEqual(['library-pic']);
 
-  // Clear search and verify error toast when giving fails.
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(search, '');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(search, 'missing');
     search.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  components.mockRejectedValueOnce(new Error('Open a project first.'));
-  draft.mockClear();
-  await press('[data-testid="library-neon"] .is-main');
-  expect(ctx.toast).toHaveBeenCalledWith('Open a project first.', 'error');
-  expect(draft).not.toHaveBeenCalled();
+  expect(ids()).toEqual([]);
 });
 
 it('keeps each conversation on one line, folds old ones, and opens the Library beside them', async () => {

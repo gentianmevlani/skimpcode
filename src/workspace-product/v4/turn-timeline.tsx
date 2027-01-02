@@ -1,6 +1,6 @@
 /* A turn as it happened: the agent's paragraphs with its tool steps between them, every step shown,
  * each step's output a click away. */
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { PlanItem, TurnStepTraceItem } from '../workspaceClient';
 import { Check, ChevronRight, CircleAlert, FilePenLine, FileText, GitBranch, Globe, Layers, ListChecks, Radar, RotateCcw, Search, ShieldCheck, SquareChevronRight, Wrench, Zap } from 'lucide-react';
 import { ThinkingShimmer } from './agent-activity';
@@ -51,27 +51,45 @@ export function segmentTurn(text: string, steps: readonly TurnStepTraceItem[]): 
   return out;
 }
 
-/** One short plain paragraph: "Let me check the grader." Code, lists, tables, headings and quotes are content. */
+/** What an agent says before it acts: "Let me check the grader.", "Now the tests." */
+const OPENER = /^(?:(?:ok(?:ay)?|alright|great|good|perfect|now|next|first|then|and|so)\b[,.!: ]*)*(?:(let me|let['’]s|i['’]ll|i will|i['’]m going to|i need to)\b|(checking|looking|reading|running|searching|opening|exploring)\b|(?:now|next|then),? (?:for |to |on to )?the [\w -]+$)/i;
+/** A reason makes it a decision, and a result makes it a finding. Both belong in the reply. */
+const REASON = /\b(?:because|since|so that|instead|otherwise|rather than)\b/i;
+const RESULT = /\d|\b(?:shows?|showed|finds?|found|means|is|are|was|were|has|have|fails?|failed|pass(?:es|ed)?|breaks?|broke)\b/i;
+
+/** Only an announcement of the next step, sentence by sentence. When unsure it is not, so the words stay in the reply. */
 export function isNarration(text: string): boolean {
   const t = text.trim();
-  return t.length > 0 && t.length <= 280 && !/\n\s*\n/.test(t) && !/```|^\s*(#|\||>|[-*+]\s|\d+[.)]\s)/m.test(t);
+  if (!t || t.length > 280 || /\n\s*\n/.test(t) || /```|^\s*(#|\||>|[-*+]\s|\d+[.)]\s)/m.test(t)) return false;
+  return t.split(/(?<=[.!?:])\s+/).every((sentence) => {
+    const opener = OPENER.exec(sentence.replace(/[.!?:…]+$/, ''));
+    return opener !== null && !REASON.test(sentence) && !(opener[2] && RESULT.test(sentence));
+  });
 }
 
 /** Narration between steps ("Let me check X") moves into the steps that follow as a thought, so the reply reads as its
- * result. The last paragraph never moves: it is the answer when the turn is done, and the live line while it runs. */
+ * result. The last paragraph never moves: it is the answer when the turn is done, and the live line while it runs.
+ * Codex sends what it says along the way as a step of its own (`note_`); unless that is narration too, it joins the reply. */
 export function foldNarration(segments: readonly TurnSegment[]): TurnSegment[] {
   let lastText = -1;
   segments.forEach((s, i) => { if (s.kind === 'text') lastText = i; });
   const out: TurnSegment[] = [];
+  const addSteps = (key: string, steps: readonly TurnStepTraceItem[]) => {
+    const last = out[out.length - 1];
+    if (last?.kind === 'steps') out[out.length - 1] = { ...last, steps: [...last.steps, ...steps] };
+    else out.push({ kind: 'steps', key, steps });
+  };
   segments.forEach((seg, i) => {
-    let s = seg;
     if (seg.kind === 'text') {
       if (i === lastText || segments[i + 1]?.kind !== 'steps' || !isNarration(seg.text)) return void out.push(seg);
-      s = { kind: 'steps', key: seg.key, steps: [{ id: `note_${seg.key}`, kind: 'tool', label: `Thought(${seg.text.trim()})`, detail: 'Done', ok: true }] };
+      // A step is shown as plain words, so the marks around them go.
+      return addSteps(seg.key, [{ id: `note_${seg.key}`, kind: 'tool', label: `Thought(${seg.text.trim().replace(/\*\*|`/g, '')})`, detail: 'Done', ok: true }]);
     }
-    const last = out[out.length - 1];
-    if (last?.kind === 'steps' && s.kind === 'steps') out[out.length - 1] = { ...last, steps: [...last.steps, ...s.steps] };
-    else out.push(s);
+    for (const step of seg.steps) {
+      const said = step.id.startsWith('note_') ? splitLabel(step.label).target : '';
+      if (said && !isNarration(said)) out.push({ kind: 'text', key: step.id, text: said });
+      else addSteps(`s${step.id}`, [step]);
+    }
   });
   return out;
 }
@@ -117,6 +135,9 @@ export function skimmerLayers(paths: readonly string[]): readonly { readonly nam
 export function diffStats(diff: string): { readonly added: number; readonly removed: number } {
   let added = 0;
   let removed = 0;
+  // A long live diff starts with the count of the lines above it (newestLines, shared/agent-runtime/turn.mjs).
+  const earlier = /^@ \+(\d+) -(\d+) earlier lines/.exec(diff);
+  if (earlier) { added = Number(earlier[1]); removed = Number(earlier[2]); }
   for (const line of diff.split('\n')) {
     if (line.startsWith('+')) added += 1;
     else if (line.startsWith('-')) removed += 1;
@@ -124,10 +145,15 @@ export function diffStats(diff: string): { readonly added: number; readonly remo
   return { added, removed };
 }
 
-/** The change an edit makes, red and green, as it lands. */
-export function DiffView({ diff }: { readonly diff: string }) {
+/** The change an edit makes, red and green, as it lands — auto-scrolling to newest lines while streaming live. */
+export function DiffView({ diff, live = false }: { readonly diff: string; readonly live?: boolean }) {
+  const preRef = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    if (!live || !preRef.current) return;
+    preRef.current.scrollTop = preRef.current.scrollHeight;
+  }, [diff, live]);
   return (
-    <pre className="step-diff" data-testid="step-diff">
+    <pre ref={preRef} className={`step-diff${live ? ' is-live' : ''}`} data-testid="step-diff">
       {diff.split('\n').map((line, i) => {
         const sign = line[0];
         const cls = sign === '+' ? 'add' : sign === '-' ? 'del' : 'gap';
@@ -138,16 +164,28 @@ export function DiffView({ diff }: { readonly diff: string }) {
           </span>
         );
       })}
+      {live ? <span className="diff-live-caret" aria-hidden="true">▍</span> : null}
     </pre>
   );
 }
 
-const StepRow = memo(function StepRow({ step, working, preview = true }: { readonly step: TurnStepTraceItem; readonly working: boolean; readonly preview?: boolean }) {
+const StepRow = memo(function StepRow({
+  step,
+  working,
+  preview = true,
+  blazing = false,
+}: {
+  readonly step: TurnStepTraceItem;
+  readonly working: boolean;
+  readonly preview?: boolean;
+  readonly blazing?: boolean;
+}) {
   const running = step.detail === 'Running' && step.ok === undefined;
   const state = step.ok === false ? 'failed' : running && working ? 'running' : running ? 'stopped' : 'done';
   const { name, target } = step.kind === 'tool' ? splitLabel(step.label) : { name: step.label, target: '' };
   const thought = name === 'Thought';
   const skimmerPhase = /^skimmer(?:\s*·\s*.+)?$/i.test(name);
+  const bloodPhase = /^blood(?:\s*·\s*.+)?$/i.test(name);
   // Files and Contract targets are workspace paths only — never a model or provider name.
   const skimmerSafeTarget = /^skimmer\s*·\s*(?:files|contract)$/i.test(name);
   const command = COMMAND_TOOL.test(name);
@@ -175,7 +213,7 @@ const StepRow = memo(function StepRow({ step, working, preview = true }: { reado
     : /^skimmer\s*·\s*contract$/i.test(name) ? Layers
     : /^skimmer\s*·\s*scout$/i.test(name) ? Radar
     : /^skimmer\s*·\s*verify$/i.test(name) ? ShieldCheck
-    : skimmerPhase ? Zap
+    : skimmerPhase || bloodPhase ? Zap
     : name === 'git_inspect' ? GitBranch
     : name === 'rollback_edits' ? RotateCcw
     : name === 'update_plan' ? ListChecks
@@ -191,7 +229,7 @@ const StepRow = memo(function StepRow({ step, working, preview = true }: { reado
           ? step.detail
           : '';
   const time = typeof step.durationMs === 'number' && step.durationMs > 0
-    ? (skimmerSafeTarget ? formatSubSecond(step.durationMs) : step.durationMs >= 1000 ? formatElapsed(step.durationMs) : '')
+    ? (skimmerSafeTarget || bloodPhase || blazing ? formatSubSecond(step.durationMs) : step.durationMs >= 1000 ? formatElapsed(step.durationMs) : '')
     : '';
   const head = (
     <>
@@ -208,24 +246,85 @@ const StepRow = memo(function StepRow({ step, working, preview = true }: { reado
       {note || time ? <span className="step-meta" title={note || undefined}>{[note, time].filter(Boolean).join(' · ')}</span> : null}
     </>
   );
+  const userToggledDiff = useRef(false);
   const [diffExpanded, setDiffExpanded] = useState(Boolean(step.diff && working && preview));
+  const [thoughtExpanded, setThoughtExpanded] = useState(false);
+  const thoughtBodyRef = useRef<HTMLDivElement>(null);
+  const liveThought = thought && (blazing || (running && working));
+  const thoughtText = (step.output || target || '').trim();
+
+  // Auto-open live streaming diffs the moment code starts arriving on an active Write/Edit step.
+  useEffect(() => {
+    if (step.diff && working && preview && !userToggledDiff.current) {
+      setDiffExpanded(true);
+    }
+  }, [Boolean(step.diff), working, preview]);
+
+  // Keep live streaming thought text scrolled to the latest reasoning line.
+  useEffect(() => {
+    if (liveThought && running && working && thoughtBodyRef.current) {
+      thoughtBodyRef.current.scrollTop = thoughtBodyRef.current.scrollHeight;
+    }
+  }, [thoughtText, liveThought, running, working]);
+
   if (step.diff) {
     const { added, removed } = diffStats(step.diff);
+    const liveDiff = running && working;
     return (
-      <li className={`step ${state} edit`} data-testid="turn-step">
-        <details className="step-edit" open={diffExpanded} onToggle={(e) => setDiffExpanded(e.currentTarget.open)}>
+      <li className={`step ${state} edit${liveDiff ? ' is-writing' : ''}`} data-testid="turn-step">
+        <details
+          className="step-edit"
+          open={diffExpanded}
+          onToggle={(e) => {
+            const next = e.currentTarget.open;
+            if (next !== diffExpanded) userToggledDiff.current = true;
+            setDiffExpanded(next);
+          }}
+        >
           <summary>
             <ChevronRight className="step-chevron" size={13} aria-hidden="true" />
             {head}
+            {liveDiff ? <span className="step-live-tag">Coding</span> : null}
             <span className="diff-stats"><b className="add">+{added}</b> <b className="del">−{removed}</b></span>
           </summary>
-          {diffExpanded ? <DiffView diff={step.diff} /> : null}
+          {diffExpanded ? <DiffView diff={step.diff} live={liveDiff} /> : null}
         </details>
       </li>
     );
   }
+  if (liveThought && thoughtText) {
+    const isLong = thoughtText.length > 360;
+    const liveStreaming = running && working;
+    return (
+      <li className={`step ${state} thought is-blazing`} data-testid="turn-step">
+        <div
+          className={`step-thought-card${liveStreaming ? ' is-streaming' : ''}${thoughtExpanded ? ' is-expanded' : ''}`}
+          data-testid="live-thought-card"
+        >
+          <div className="step-thought-head">
+            <span className="step-thought-dot" aria-hidden="true" />
+            <span className="step-thought-label">{liveStreaming ? 'Thinking live' : 'Thought'}</span>
+            {time ? <span className="step-meta">{time}</span> : null}
+            {isLong && !liveStreaming ? (
+              <button
+                type="button"
+                className="step-thought-more"
+                onClick={() => setThoughtExpanded((v) => !v)}
+              >
+                {thoughtExpanded ? 'Less' : 'Full thought'}
+              </button>
+            ) : null}
+          </div>
+          <div ref={thoughtBodyRef} className="step-thought-body">
+            {thoughtText}
+            {liveStreaming ? <span className="diff-live-caret" aria-hidden="true">▍</span> : null}
+          </div>
+        </div>
+      </li>
+    );
+  }
   return (
-    <li className={`step ${state}${thought ? ' thought' : ''}${skimmerPhase ? ' skimmer-phase' : ''}`} data-testid="turn-step">
+    <li className={`step ${state}${thought ? ' thought' : ''}${skimmerPhase || bloodPhase ? ' skimmer-phase' : ''}`} data-testid="turn-step">
       {step.output || (command && target && !running) ? (
         <details>
           <summary><ChevronRight className="step-chevron" size={13} aria-hidden="true" />{head}</summary>
@@ -428,22 +527,45 @@ export function ProgressSummary({ steps, text }: { readonly steps: readonly Turn
   );
 }
 
-/** Summarize confirmed work only. The live activity line handles general progress. */
+/** High-precision live stopwatch shown while Skim / Bloody Skim is actively coding. */
+function LiveVelocityClock({ since }: { readonly since?: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const iv = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(iv);
+  }, []);
+  const started = since ? Date.parse(since) : NaN;
+  if (!Number.isFinite(started)) return null;
+  const ms = Math.max(0, now - started);
+  return <span className="skimmer-velocity-clock">{ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`}</span>;
+}
+
+/** Summarize confirmed work AND live velocity telemetry for Skim & Bloody Skim. */
 export const SkimmerPulseStrip = memo(function SkimmerPulseStrip({
   steps,
   working,
   openFile,
+  bloody = false,
+  since,
 }: {
   readonly steps: readonly TurnStepTraceItem[];
   readonly working: boolean;
   readonly openFile?: (path: string) => void;
+  readonly bloody?: boolean;
+  readonly since?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const parsed = steps.map((s) => ({ step: s, ...(s.kind === 'tool' ? splitLabel(s.label) : { name: s.label, target: '' }) }));
-  const localAst = parsed.find((x) => /^skimmer\s*·\s*local/i.test(x.name));
+  const localAst = parsed.find((x) => /^(?:skimmer\s*·\s*local|blood\s*·\s*0-token\s*lookup)/i.test(x.name));
   const filesStep = parsed.findLast((x) => /^skimmer\s*·\s*files$/i.test(x.name));
+  const bloodSliceStep = parsed.findLast((x) => /^blood\s*·\s*slice$/i.test(x.name));
+  const bloodRepairStep = parsed.findLast((x) => /^blood\s*·\s*auto-repair$/i.test(x.name));
+  const bloodCheckStep = parsed.findLast((x) => /^blood\s*·\s*check$/i.test(x.name));
+  const bloodTestStep = parsed.findLast((x) => /^blood\s*·\s*test$/i.test(x.name));
   const contractStep = parsed.findLast((x) => /^skimmer\s*·\s*contract$/i.test(x.name));
   const verifyStep = parsed.findLast((x) => /^skimmer\s*·\s*verify$/i.test(x.name));
+  const isBloodStrip = bloody || Boolean(bloodSliceStep || bloodRepairStep || bloodCheckStep || bloodTestStep || (localAst && /^blood\b/i.test(localAst.name)));
+  const activeStep = working ? steps.findLast(isRunning) : undefined;
   const locatedFiles = filesStep?.step.ok && filesStep.target
     ? filesStep.target.split(',').map((s) => s.trim()).filter(Boolean)
     : [];
@@ -457,25 +579,25 @@ export const SkimmerPulseStrip = memo(function SkimmerPulseStrip({
   let diffRemoved = 0;
   let editCount = 0;
   for (const { step, name } of parsed) {
-    if (!step.ok || step.kind !== 'tool') continue;
+    if (step.kind !== 'tool' || step.ok === false) continue;
     if (step.diff) {
       const st = diffStats(step.diff);
       diffAdded += st.added;
       diffRemoved += st.removed;
       editCount += 1;
-    } else if (/^(?:edit|write|multi_?edit|apply|patch|create)/i.test(name)) {
+    } else if (step.ok && /^(?:edit|write|multi_?edit|apply|patch|create)/i.test(name)) {
       editCount += 1;
     }
   }
 
-  // Instant 0-token AST resolution gets a single crisp badge.
+  // Instant 0-token AST or Blood compiler resolution gets a single crisp badge.
   if (localAst?.step.ok) {
     return (
-      <div className="skimmer-pulse is-local" data-testid="skimmer-pulse">
+      <div className={`skimmer-pulse is-local${isBloodStrip ? ' is-bloody' : ''}`} data-testid="skimmer-pulse">
         <div className="skimmer-beats">
           <span className="skimmer-beat done">
             <Zap size={12} aria-hidden="true" />
-            <span>Resolved locally</span>
+            <span>{isBloodStrip ? 'Blood lookup' : 'Resolved locally'}</span>
             <span className="skimmer-chip-meta">0 tokens</span>
           </span>
         </div>
@@ -491,7 +613,8 @@ export const SkimmerPulseStrip = memo(function SkimmerPulseStrip({
   const checkLabel = checking ? 'Verifying' : stale ? 'Edited after check' : verified ? 'Verified'
     : verifyStep?.step.ok === false ? 'Check flagged' : 'Check stopped';
   const compileFailed = contractStep?.step.ok === false;
-  const showBeats = locatedFiles.length || editCount || verifyStep || compileFailed;
+  const showBloodBeats = Boolean(bloodSliceStep || bloodRepairStep || bloodCheckStep || bloodTestStep);
+  const showBeats = working || locatedFiles.length || editCount || verifyStep || compileFailed || showBloodBeats;
   if (!showBeats && !compiled) return null;
 
   const locateMeta =
@@ -512,11 +635,46 @@ export const SkimmerPulseStrip = memo(function SkimmerPulseStrip({
       : '';
   const visibleFiles = expanded ? locatedFiles : locatedFiles.slice(0, 5);
   const hiddenFiles = Math.max(0, locatedFiles.length - visibleFiles.length);
+  const liveVerb = activeStep ? stepLine(activeStep, true) : (isBloodStrip ? 'Bloody SKIM · Thinking' : 'SKIM · Thinking');
 
   return (
-    <div className={`skimmer-pulse${working ? ' is-live' : ' is-done'}`} data-testid="skimmer-pulse">
+    <div className={`skimmer-pulse${working ? ' is-live' : ' is-done'}${isBloodStrip ? ' is-bloody' : ''}`} data-testid="skimmer-pulse">
+      {working ? <span className="skimmer-beam" aria-hidden="true" /> : null}
       {showBeats ? (
         <div className="skimmer-beats" role="status">
+          {working && (
+            <span className="skimmer-beat active skimmer-live-verb">
+              <Zap size={12} aria-hidden="true" />
+              <ThinkingShimmer key={liveVerb}>{liveVerb}</ThinkingShimmer>
+              <LiveVelocityClock since={since} />
+            </span>
+          )}
+          {bloodSliceStep && (
+            <span className="skimmer-beat done" title={bloodSliceStep.target}>
+              <Zap size={12} aria-hidden="true" />
+              <span>Blood slice</span>
+              <span className="skimmer-chip-meta">0 tok</span>
+            </span>
+          )}
+          {bloodRepairStep && (
+            <span className={`skimmer-beat ${bloodRepairStep.step.ok ? 'done' : 'failed'}`} title={bloodRepairStep.target}>
+              <Zap size={12} aria-hidden="true" />
+              <span>Blood auto-repair</span>
+              <span className="skimmer-chip-meta">0 tok</span>
+            </span>
+          )}
+          {bloodCheckStep && (
+            <span className={`skimmer-beat ${bloodCheckStep.step.ok ? 'done' : 'failed'}`} title={bloodCheckStep.target}>
+              {bloodCheckStep.step.ok ? <ShieldCheck size={12} aria-hidden="true" /> : <CircleAlert size={12} aria-hidden="true" />}
+              <span>{bloodCheckStep.step.ok ? 'blood check' : 'blood check failed'}</span>
+            </span>
+          )}
+          {bloodTestStep && (
+            <span className={`skimmer-beat ${bloodTestStep.step.ok ? 'done' : 'failed'}`} title={bloodTestStep.target}>
+              {bloodTestStep.step.ok ? <Check size={12} aria-hidden="true" /> : <CircleAlert size={12} aria-hidden="true" />}
+              <span>{bloodTestStep.step.ok ? 'blood test' : 'blood test failed'}</span>
+            </span>
+          )}
           {locatedFiles.length > 0 && (
             <span className="skimmer-beat done">
               <Check size={12} aria-hidden="true" />
@@ -587,43 +745,48 @@ export const SkimmerPulseStrip = memo(function SkimmerPulseStrip({
   );
 });
 
-/** The last few things the agent did, in view while it works. Its private thoughts and the output stay in the disclosure. */
-export const LiveSteps = memo(function LiveSteps({ steps }: { readonly steps: readonly TurnStepTraceItem[] }) {
-  const lines = steps.flatMap((step) => {
-    const { name, target } = splitLabel(step.label);
-    const note = step.id.startsWith('note_'); // what the agent told the user along the way
-    if (name === 'Thought' && !note) return [];
-    const running = isRunning(step);
-    return [{ id: step.id, note, running, text: note ? target : stepLine(step, running) }];
-  }).slice(-4);
-  if (!lines.length) return null;
-  return (
-    <ul className="live-steps" data-testid="live-steps">
-      {lines.map((l) => <li key={l.id} data-note={l.note || undefined} data-running={l.running || undefined}>{l.text}</li>)}
-    </ul>
-  );
-});
-
 /** Which login, model or lane took the turn is not the reader's concern. */
 const ROUTING = /^(?:skimmer|model|guidance|account)$/i;
-const LIVE_ROWS = 6;
+const LIVE_ROWS = 14;
 
-/** Skim's work, in the reply where it happened: its thinking, each step and each change while it works, one line with the edits after. */
-export const SkimWork = memo(function SkimWork({ steps, working }: { readonly steps: readonly TurnStepTraceItem[]; readonly working: boolean }) {
+/** Skim's work, in the reply where it happened: live thinking stream, every step and live-streaming code diffs while it works. */
+export const SkimWork = memo(function SkimWork({
+  steps,
+  working,
+  bloody = false,
+}: {
+  readonly steps: readonly TurnStepTraceItem[];
+  readonly working: boolean;
+  readonly bloody?: boolean;
+}) {
   const [all, setAll] = useState(false);
   const work = steps.filter((s) => !s.todos && s.kind !== 'route' && !ROUTING.test(splitLabel(s.label).name));
   if (!work.length) return null;
-  if (!working) return <div className="skim-work"><StepList steps={work} working={false} /></div>;
+  if (!working) {
+    const thoughts = work.filter((s) => splitLabel(s.label).name === 'Thought');
+    const lastThought = thoughts.at(-1);
+    const rest = lastThought ? work.filter((s) => s.id !== lastThought.id) : work;
+    return (
+      <div className={`skim-work is-done${bloody ? ' is-bloody' : ''}`} data-testid="skim-work">
+        {lastThought ? (
+          <ul className="tool-steps turn-steps">
+            <StepRow step={lastThought} working={false} blazing />
+          </ul>
+        ) : null}
+        {rest.length ? <StepList steps={rest} working={false} /> : null}
+      </div>
+    );
+  }
   const earlier = work.length - LIVE_ROWS;
   return (
-    <div className="skim-work" data-testid="skim-work">
+    <div className={`skim-work is-live${bloody ? ' is-bloody' : ''}`} data-testid="skim-work">
       {earlier > 0 ? (
         <button type="button" className="skim-earlier" aria-expanded={all} onClick={() => setAll(!all)}>
           <ChevronRight size={13} aria-hidden="true" />{earlier} earlier {earlier === 1 ? 'step' : 'steps'}
         </button>
       ) : null}
       <ul className="tool-steps turn-steps">
-        {(all ? work : work.slice(-LIVE_ROWS)).map((s) => <StepRow key={s.id} step={s} working />)}
+        {(all ? work : work.slice(-LIVE_ROWS)).map((s) => <StepRow key={s.id} step={s} working blazing />)}
       </ul>
     </div>
   );
@@ -640,7 +803,7 @@ function Elapsed({ since }: { readonly since: string }) {
   return ms >= 10_000 ? <span className="activity-time">{formatElapsed(ms)}</span> : null;
 }
 
-/** Keep the control mounted across tool calls. Output stays in the disclosure. */
+/** One line for a turn's work: what is happening now, or how many steps it took. The steps and their output open from it. */
 export const TurnActivity = memo(function TurnActivity({
   steps, working, writing, stopped, expanded, toggle, panelId, since,
 }: {
@@ -659,15 +822,14 @@ export const TurnActivity = memo(function TurnActivity({
   const count = steps.length;
   const countText = `${count} ${count === 1 ? 'step' : 'steps'}`;
   const label = working
-    ? active ? stepAction(active) : writing ? 'Writing' : count ? 'Working' : 'Thinking'
+    ? active ? stepLine(active, true) : writing ? 'Writing' : count ? 'Working' : 'Thinking'
     : interrupted ? 'Stopped' : countText;
-  const file = active && /^(Reading|Editing) files$/.test(label) ? splitLabel(active.label).target.split('/').pop() : '';
   if (!working && !count && !stopped) return null;
   const content = (
     <>
       {/* The agent's own mark moves beside this line, so the words only shimmer. */}
       <span className="activity-label" role="status" aria-atomic="true">
-        {working ? <ThinkingShimmer key={label}>{label}{file ? ` · ${file}` : ''}</ThinkingShimmer> : label}
+        {working ? <ThinkingShimmer key={label}>{label}</ThinkingShimmer> : label}
       </span>
       {working && count > 1 && <span className="activity-count">{countText}</span>}
       {working && since && <Elapsed since={since} />}

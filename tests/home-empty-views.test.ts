@@ -9,7 +9,7 @@ import type { V4Ctx } from '../src/workspace-product/v4/model';
 // The message box has its own tests and needs a whole project behind it.
 vi.mock('../src/workspace-product/v4/work', async (real) => ({ ...(await real<object>()), Composer: () => null }));
 
-const ctx = { snap: { project: { name: 'desk', repoPath: '/desk', openedAt: '' }, conversations: [], accounts: [], activeModelConfig: { providerId: 'skimmer', modelId: 'auto', name: 'Auto' }, pendingApprovals: [], approvalHistory: [] }, toast: vi.fn(), draft: vi.fn(), openSettings: vi.fn(), client: {} } as unknown as V4Ctx;
+const ctx = { snap: { project: { name: 'desk', repoPath: '/desk', openedAt: '' }, conversations: [], accounts: [], activeModelConfig: { providerId: 'skimmer', modelId: 'auto', name: 'Auto' }, pendingApprovals: [], approvalHistory: [] }, toast: vi.fn(), draft: vi.fn(), go: vi.fn(), openSettings: vi.fn(), client: {} } as unknown as V4Ctx;
 let host: HTMLElement;
 let root: ReturnType<typeof createRoot>;
 let run: ReturnType<typeof vi.fn>;
@@ -42,15 +42,40 @@ const show = (el: React.ReactElement) => act(async () => { root.render(el); awai
 
 
 
-it('the dashboard ends in frontier and open-weight models, without a click', async () => {
+it('keeps the dashboard focused on SkimpCode and puts model comparisons and media rankings on Stats', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{"data":[]}')));
+  bridge({
+    components: vi.fn(async (op: string) =>
+      op === 'stats'
+        ? {
+          fetchedAt: Date.now(),
+          boards: [{ id: 'tts', title: 'Text-to-Speech (TTS)', shortTitle: 'TTS', subtitle: 'Speech Arena', group: 'voice', metricLabel: 'Elo', higherIsBetter: true, sourceName: 'Artificial Analysis', sourceUrl: 'https://artificialanalysis.ai/text-to-speech/leaderboard', updatedAt: Date.now(), items: [{ id: 'm1', name: 'Voice 1', creator: 'Lab', rank: 1, score: 1180, openWeights: false }] }],
+        }
+        : op === 'models' ? []
+        : op === 'harnesses' ? { url: 'https://huggingface.co', models: ['GLM'], items: [] }
+        : []),
+  });
   const { AccountProvider } = await import('../src/workspace-product/v4/account-sources');
+  await import('../src/workspace-product/v4/modes/Stats');
   const { MissionControl } = await import('../src/workspace-product/v4/modes/MissionControl');
   await show(createElement(AccountProvider, null, createElement(MissionControl, { ctx, canvas: false, waiting: 0 } as never)));
-  const outlook = host.querySelector('[data-testid="mission-outlook"]')!;
-  expect(outlook).not.toBeNull();
-  expect(outlook.closest('details')).toBeNull();
-  expect(outlook.textContent).toContain('Frontier');
-  expect(outlook.textContent).toContain('Open-weight');
-  expect(outlook.parentElement!.lastElementChild).toBe(outlook);
+  // Dashboard is 100% SkimpCode-focused: no markets, no model map, no harness leaderboard, no frontier outlook.
+  expect(host.querySelector('[data-testid="mission-outlook"]')).toBeNull();
+  expect(host.querySelector('[data-testid="mission-markets"]')).toBeNull();
+  expect(host.querySelector('[data-testid="home-skim-card"]')?.textContent).toContain('21 / 60');
+  expect(host.querySelector('[data-testid="home-announcements"]')?.textContent).toContain('Bloody SKIM1.0');
+  expect(host.querySelector('[data-testid="home-announcements"]')?.textContent).toContain('Banzai');
+
+  // Clicking Stats reveals the model comparisons and media rankings.
+  const statsTab = host.querySelector<HTMLButtonElement>('[data-testid="home-view-stats"]')!;
+  expect(statsTab).not.toBeNull();
+  await act(async () => { statsTab.click(); });
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(host.querySelector('[data-testid="home-stats"]')).not.toBeNull();
+  }, { timeout: 5000 });
+  const stats = host.querySelector('[data-testid="home-stats"]')!;
+  expect(stats.textContent).toContain('Closed models against open ones');
+  expect(stats.textContent).toContain('Smartest with open weights');
+  expect(stats.textContent).toContain('Text-to-Speech');
 });
